@@ -1,0 +1,66 @@
+day: 4
+order: 5
+title: Abschlussprüfung
+hours: 1
+steps:
+  - Projekt neu starten und je eine Runde im 1- und 2-Spieler-Modus bis zum Sieg spielen.
+  - Prüfen, ob Projekt, Klassendiagramm, Sequenzdiagramm und Erklärung vorhanden sind.
+  - Festhalten, was du gelernt hast und was du noch nachschlagen möchtest.
+topics: []
+refs: []
+walkthrough:
+  - text: Starte alles neu und spiel je eine Runde allein und zu zweit, bis jemand gewinnt.
+    scene:
+      type: court
+      ball:
+        - 300
+        - 300
+      ghost:
+        - - 420
+          - 240
+        - - 360
+          - 270
+      left: 250
+      right: 180
+      score: "4 : 4"
+  - text: Kontrolliere, ob alles für die Abgabe da ist.
+    scene:
+      type: list
+      title: Abgabe
+      items:
+        - Projekt
+        - Klassendiagramm
+        - Sequenzdiagramm
+        - Erklärung
+  - text: Schreib drei Dinge auf, die du jetzt kannst, und eines, das du noch nachschlagen willst.
+    scene:
+      type: table
+      head:
+        - Kann ich
+        - Schaue ich noch an
+      rows:
+        - - Klassen und Objekte
+          - Threads und InvokeAsync
+        - - Events verwenden
+          - ""
+        - - MVVM erklären
+          - ""
+quiz:
+  - q: Du willst später einen dritten Schwierigkeitsgrad einbauen. Wo änderst du etwas an der Regel?
+    options:
+      - t: Im Model
+        ok: true
+        why: Genau. Die View bekommt nur eine Schaltfläche mehr.
+      - t: In der View
+        why: Dort kommt nur die Schaltfläche hin, nicht die Regel.
+      - t: Im Sequenzdiagramm
+        why: Das Diagramm beschreibt den Ablauf, es ändert ihn nicht.
+  - q: Was ist der grösste Vorteil von MVVM in deinem Pong?
+    options:
+      - t: Du kannst die Anzeige ändern, ohne die Regeln anzufassen
+        ok: true
+        why: Richtig. Jeder Teil hat seine eigene Aufgabe.
+      - t: Das Spiel läuft schneller
+        why: Das Tempo ändert sich dadurch nicht.
+      - t: Es braucht weniger Dateien
+        why: Es sind sogar mehr, dafür ist jede einfacher.

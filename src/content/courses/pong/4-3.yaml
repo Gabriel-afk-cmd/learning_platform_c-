@@ -1,0 +1,88 @@
+day: 4
+order: 3
+title: Testen und Fehler beheben
+hours: 2
+steps:
+  - Deine Checkliste von Level 2 in beiden Modi durchspielen.
+  - "Zusätzlich prüfen: Fokus nach dem Start, Neustart nach Game Over, Menü und wieder zurück, Einstellungen wirken im nächsten Spiel."
+  - "Fehler nach Wichtigkeit sortieren: zuerst Spielfehler, dann Darstellung."
+topics:
+  - if
+refs:
+  - to: hilfe
+    label: Häufige Probleme
+walkthrough:
+  - text: Spiel deine Checkliste in beiden Modi durch und schreib auf, was nicht stimmt.
+    scene:
+      type: table
+      head:
+        - Fall
+        - 1 Spieler
+        - 2 Spieler
+      rows:
+        - - Ball prallt ab
+          - ok
+          - ok
+        - - Neustart
+          - ok
+          - zu schnell
+        - - Fokus nach Start
+          - ok
+          - ok
+      hi: 1
+  - text: "Prüfe auch die Wege dazwischen: ins Menü, zurück, Einstellungen ändern, neu starten."
+    scene:
+      type: flow
+      nodes:
+        - t: Menü
+          sub: starten
+          c: view
+        - t: Spiel
+          sub: bis zum Sieg
+          c: vm
+        - t: Game Over
+          sub: nochmal
+          c: model
+      active: -1
+      labels: []
+  - text: Behebe zuerst, was das Spiel kaputt macht. Schönheitsfehler kommen am Schluss.
+    scene:
+      type: table
+      head:
+        - Fehler
+        - Reihenfolge
+      rows:
+        - - Ball fliegt durch den Schläger
+          - zuerst
+        - - Neustart zu schnell
+          - zuerst
+        - - Titel nicht ganz mittig
+          - später
+  - text: Ändere immer nur eine Sache und teste sofort wieder. So weisst du, was geholfen hat.
+    scene:
+      type: list
+      title: So gehst du vor
+      items:
+        - Fehler auslösen
+        - Eine Sache ändern
+        - Nochmals testen
+        - Abhaken
+quiz:
+  - q: Welchen Fehler behebst du zuerst?
+    options:
+      - t: Der Ball fliegt durch den Schläger
+        ok: true
+        why: Genau. Damit ist das Spiel nicht spielbar.
+      - t: Der Titel steht 3 Pixel zu weit links
+        why: Das stört kaum. Es kann warten.
+      - t: Die Hintergrundfarbe gefällt dir nicht
+        why: Das ist Geschmack, kein Fehler.
+  - q: Warum änderst du immer nur eine Sache auf einmal?
+    options:
+      - t: Damit du weisst, was den Fehler behoben hat
+        ok: true
+        why: Richtig. Sonst rätst du, welche Änderung geholfen hat.
+      - t: Weil C# nur eine Änderung erlaubt
+        why: Du könntest beliebig viel ändern. Es hilft nur nicht.
+      - t: Damit der Code kürzer bleibt
+        why: Die Länge hat damit nichts zu tun.

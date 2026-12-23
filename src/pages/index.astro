@@ -1,0 +1,24 @@
+---
+import { getCollection } from 'astro:content';
+import CourseMap from '../components/CourseMap';
+import NextUp from '../components/NextUp';
+import PongGame from '../components/PongGame';
+import Base from '../layouts/Base.astro';
+import { findVideo, getTaskMeta } from '../lib/course';
+import { taskUrl, url } from '../lib/paths';
+
+const levels = (await getCollection('levels')).map((l) => l.data).sort((a, b) => a.day - b.day)
+  .map(({ day, title, short, goal }) => ({ day, title, short, goal }));
+const tasks = (await getTaskMeta()).map((t) => ({ ...t, url: taskUrl(t.id), video: findVideo(t.id) !== null }));
+---
+<Base>
+  <div class="hero">
+    <div class="hero-text">
+      <h1>Bau dein eigenes Pong</h1>
+      <p>In vier Levels programmierst du das Spiel mit C# und Blazor. Mit jeder Etappe wächst auch dieser Automat, bis du darauf spielen kannst.</p>
+      <NextUp client:load tasks={tasks} profileUrl={url('erfolge')} />
+    </div>
+    <PongGame client:load />
+  </div>
+  <CourseMap client:load levels={levels} tasks={tasks} />
+</Base>

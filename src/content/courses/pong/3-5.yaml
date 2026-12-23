@@ -1,0 +1,63 @@
+day: 3
+order: 5
+title: Tagesabschluss
+hours: 1
+steps:
+  - Eine ganze 2-Spieler-Runde spielen.
+  - Die Fälle von deiner Checkliste aus Level 2 im Spiel ausprobieren.
+  - "Prüfen: Enthalten die .razor-Dateien nur Anzeige und Weiterleitung – keine Spielregeln?"
+topics:
+  - zugriff
+refs: []
+walkthrough:
+  - text: Spielt zu zweit eine ganze Runde. Allein geht es auch, mit beiden Händen.
+    scene:
+      type: court
+      ball:
+        - 560
+        - 180
+      ghost:
+        - - 440
+          - 240
+        - - 500
+          - 210
+      left: 220
+      right: 140
+      score: "2 : 3"
+  - text: Hol deine Checkliste von Level 2 hervor und probiere jeden Fall im Spiel aus.
+    scene:
+      type: list
+      title: Checkliste
+      items:
+        - Ball prallt oben und unten ab
+        - Ball trifft Schläger
+        - Tor links, Tor rechts
+        - Schläger bleibt im Feld
+  - text: "Such in den .razor-Dateien nach Regeln. So etwas gehört ins Model:"
+    scene:
+      type: code
+      file: GameBoardComponent.razor
+      lines:
+        - "// gehört nicht hierher:"
+        - if (Vm.BallX > 800) { score++; }
+      hi:
+        - 1
+quiz:
+  - q: In einer .razor-Datei steht <code>if (BallX > 800) score++</code>. Ist das gut?
+    options:
+      - t: Nein, das gehört ins Model
+        ok: true
+        why: Genau. Punkte zählen ist eine Spielregel.
+      - t: Ja, dort sieht man den Ball ja
+        why: Die View zeigt den Ball nur an.
+      - t: Ja, wenn es kurz ist
+        why: Auch kurze Regeln gehören ins Model.
+  - q: Was testest du heute zuerst?
+    options:
+      - t: Die Fälle auf deiner Checkliste
+        ok: true
+        why: Richtig. Du weisst schon, was herauskommen muss.
+      - t: Das Menü
+        why: Das baust du erst morgen.
+      - t: Den Computergegner im Spiel
+        why: Der wird erst in Level 4 angeschlossen.

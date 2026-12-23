@@ -1,0 +1,84 @@
+---
+import { Code } from 'astro:components';
+import Base from '../layouts/Base.astro';
+import board from '../content/snippets/GameBoardComponent.razor.txt?raw';
+
+const setup = [
+  ['Vorlage', 'Blazor Web App', ''],
+  ['Interaktivität', 'Interactive Server', 'Nötig, damit Klicks und Tasten verarbeitet werden.'],
+  ['Anmeldung', 'Keine (None)', 'Dein Spiel braucht kein Login.'],
+  ['Zusätzliche Pakete', 'Keine', 'Auch der Timer ist schon in .NET enthalten.'],
+];
+const terminal = `# Prüfen, ob das .NET SDK installiert ist
+dotnet --version
+
+# Projekt erstellen
+dotnet new blazor --interactivity Server --auth None -o Pong
+
+# Starten, dann im Browser /pong öffnen
+cd Pong
+dotnet run`;
+const files = [
+  ['view', 'Components/Pages/PongPage.razor', 'Hauptseite'],
+  ['view', 'Components/MenuComponent.razor', 'Menü'],
+  ['view', 'Components/GameBoardComponent.razor', 'Spielfeld'],
+  ['vm', 'ViewModels/PongViewModel.cs', 'Zustand, Game-Loop, Events'],
+  ['model', 'Models/GameEngine.cs', 'Spiellogik'],
+  ['model', 'Models/Ball.cs, Paddle.cs, GameSettings.cs', 'Daten'],
+];
+const problems = [
+  ['Klicks und Tasten tun nichts', 'Die Seite ist nicht interaktiv. Prüfe, ob in <code>PongPage.razor</code> ganz oben <code>@rendermode InteractiveServer</code> steht.'],
+  ['Ball und Schläger sind unsichtbar', 'Ihre Grösse ist 0. Gib <code>Width</code> und <code>Height</code> in den Klassen Startwerte: Ball 20 × 20, Schläger 15 × 100. Prüfe auch die Grösse im CSS.'],
+  ['Fehler «The current thread is not associated with the Dispatcher»', 'Der Timer läuft auf einem anderen Thread. Nimm <code>InvokeAsync(StateHasChanged)</code> statt <code>StateHasChanged()</code>.'],
+  ['Tasten kommen nicht an', 'Das Spielfeld braucht <code>tabindex="0"</code> und den Fokus. Klick einmal ins Feld. Geht es dann, fehlt nur <code>FocusAsync()</code>.'],
+  ['Die Seite scrollt bei den Pfeiltasten', 'Ergänze am Spielfeld <code>@onkeydown:preventDefault</code>.'],
+  ['Der Bildschirm wechselt nicht', 'Die PongPage muss auf OnScreenChanged hören und <code>InvokeAsync(StateHasChanged)</code> aufrufen.'],
+  ['Nach einem Neustart läuft das Spiel schneller', 'Der alte Timer läuft noch. Stoppe ihn vor jedem Start und räume in <code>Dispose()</code> auf.'],
+  ['Der Ball steht an der falschen Stelle', 'CSS versteht «12,5px» nicht. Gib Positionen im ViewModel als <code>int</code> weiter.'],
+  ['Der Ball ruckelt', 'Jedes Bild geht über die Verbindung zum Server. 30 Bilder pro Sekunde (Timer alle 33 ms) reichen völlig.'],
+  ['<code>dotnet</code> wird nicht gefunden', 'Das .NET SDK fehlt oder ist nicht richtig installiert. Hol dir früh Hilfe, statt lange zu suchen.'],
+];
+const order = [
+  ['Ball bewegt sich und prallt oben und unten ab', 'Kern'], ['Schläger lassen sich steuern, der Ball prallt daran ab', 'Kern'], ['Tore zählen und Punktestand anzeigen', 'Kern'],
+  ['UML-Diagramme und Erklärung', 'Abgabe'], ['Sieg bei MaxScore und Neustart', 'Muss'], ['Startmenü mit 1 oder 2 Spielern', 'Muss'], ['Computergegner', 'Muss'], ['Einstellungen und Anleitung', 'Muss'], ['Schöneres Aussehen', 'Wenn Zeit bleibt'],
+];
+const short = [
+  ['Computergegner', 'Er folgt der Höhe des Balls, nur etwas langsamer. Mehr braucht es nicht.'],
+  ['Einstellungen', 'Nur «Punkte bis zum Sieg» mit 3, 5 oder 10.'],
+  ['Anleitung', 'Ein kurzer Text direkt im Menü.'],
+  ['Game Over', 'Gewinner und «Nochmal» direkt über dem Spielfeld.'],
+];
+---
+<Base title="Hilfe">
+  <div class="page">
+    <h1>Hilfe</h1>
+    <p class="lead">Lösungen für häufige Probleme, die richtigen Einstellungen und ein Plan, wenn die Zeit knapp wird.</p>
+    <p class="refs"><a href="#probleme">Häufige Probleme</a><a href="#einrichten">Projekt einrichten</a><a href="#spielfeld">Code-Beispiel</a><a href="#zeit">Wenig Zeit</a></p>
+
+    <section id="probleme"><h2>Häufige Probleme</h2>
+      <div class="faq">{problems.map(([q, a]) => <details><summary set:html={q} /><p set:html={a} /></details>)}</div>
+    </section>
+
+    <section id="einrichten" class="sheet prose"><h2>Projekt einrichten</h2>
+      <p>In Visual Studio wählst du bei «Neues Projekt» diese Einstellungen:</p>
+      <table><tbody>{setup.map(([k, v, w]) => <tr><th scope="row">{k}</th><td><b>{v}</b>{w && <><br />{w}</>}</td></tr>)}</tbody></table>
+      <p>Im Terminal geht es auch, mit .NET 8 oder neuer:</p>
+      <Code code={terminal} lang="bash" theme="github-dark-high-contrast" />
+      <h3>Welche Datei kommt wohin?</h3>
+      <ul class="files">{files.map(([c, f, t]) => <li class={`tone-${c}`}><code>{f}</code><span>{t}</span></li>)}</ul>
+    </section>
+
+    <section id="spielfeld" class="sheet prose"><h2>Code-Beispiel: Spielfeld</h2>
+      <p>Nur das Grundmuster. Die Spiellogik schreibst du selbst.</p>
+      <Code code={board} lang="razor" theme="github-dark-high-contrast" />
+    </section>
+
+    <section id="zeit" class="sheet"><h2>Wenn die Zeit knapp wird</h2>
+      <p>Arbeite in dieser Reihenfolge. Was oben steht, muss zuerst funktionieren.</p>
+      <ol class="order">{order.map(([t, k]) => <li><span>{t}</span><b class="tag">{k}</b></li>)}</ol>
+      <h3>Sparversionen</h3>
+      <dl class="short">{short.map(([t, x]) => <div><dt>{t}</dt><dd>{x}</dd></div>)}</dl>
+      <p>Weglassen kannst du Sounds, Animationen, Power-ups, Highscores und einen Online-Modus.</p>
+    </section>
+  </div>
+</Base>

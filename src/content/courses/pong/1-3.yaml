@@ -1,0 +1,90 @@
+day: 1
+order: 3
+title: Spielregeln festlegen
+hours: 2
+steps:
+  - "Spielfeld: feste Grösse, z. B. 800 × 500 Pixel. (0, 0) ist oben links, Y wird nach unten grösser – genau wie in CSS."
+  - "Ball: bewegt sich in jedem Frame um seine Geschwindigkeit und prallt oben, unten und an den Schlägern ab."
+  - "Punkte: Ball geht links hinaus → Punkt für rechts, und umgekehrt. Danach startet der Ball in der Mitte."
+  - "Sieg: Wer zuerst die eingestellte Punktzahl (MaxScore) erreicht, gewinnt."
+  - "Steuerung: Spieler links <code>W</code>/<code>S</code>, Spieler rechts <code>↑</code>/<code>↓</code>. Im 1-Spieler-Modus steuert der Computer den rechten Schläger."
+  - "Bildschirme auflisten: Menü, Spiel, Game Over, Einstellungen, Anleitung."
+topics:
+  - variable
+  - const
+refs: []
+walkthrough:
+  - text: Das Feld ist 800 breit und 500 hoch. Der Punkt (0, 0) liegt oben links.
+    scene:
+      type: court
+      marks:
+        - x: 95
+          y: 45
+          t: (0, 0)
+        - x: 690
+          y: 460
+          t: (800, 500)
+  - text: "X zählt nach rechts, Y zählt nach <b>unten</b>. Ein grösseres Y heisst also: weiter unten."
+    scene:
+      type: court
+      ball:
+        - 500
+        - 350
+      guides: true
+      marks:
+        - x: 590
+          y: 310
+          t: X 500, Y 350
+  - text: In jedem Bild bewegt sich der Ball ein kleines Stück um seine Geschwindigkeit.
+    scene:
+      type: court
+      ball:
+        - 480
+        - 300
+      ghost:
+        - - 300
+          - 210
+        - - 360
+          - 240
+        - - 420
+          - 270
+      left: 200
+      right: 200
+  - text: Links spielt mit W und S, rechts mit den Pfeiltasten.
+    scene:
+      type: keys
+      pressed:
+        - W
+        - S
+        - ↑
+        - ↓
+      note: links und rechts
+  - text: Dein Spiel braucht fünf Bildschirme. Schreib sie auf, du brauchst die Liste später wieder.
+    scene:
+      type: list
+      title: Bildschirme
+      items:
+        - Menü
+        - Spiel
+        - Game Over
+        - Einstellungen
+        - Anleitung
+quiz:
+  - q: Wo liegt der Punkt (0, 0)?
+    options:
+      - t: Oben links
+        ok: true
+        why: Genau, wie in CSS.
+      - t: Unten links
+        why: Das kennst du aus der Mathematik. Am Bildschirm ist es oben links.
+      - t: In der Mitte
+        why: Die Mitte liegt bei (400, 250).
+  - q: Der Ball soll nach unten fliegen. Was gilt für SpeedY?
+    options:
+      - t: SpeedY ist positiv
+        ok: true
+        why: Richtig, denn Y wird nach unten grösser.
+      - t: SpeedY ist negativ
+        why: Dann fliegt er nach oben, weil Y kleiner wird.
+      - t: SpeedY ist 0
+        why: Dann bewegt er sich gar nicht nach oben oder unten.

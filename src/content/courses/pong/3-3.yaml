@@ -1,0 +1,95 @@
+day: 3
+order: 3
+title: Spielfeld anzeigen
+hours: 2
+steps:
+  - <code>PongPage.razor</code> erstellt eine Instanz des ViewModels und zeigt je nach CurrentScreen die passende Komponente.
+  - "<code>GameBoardComponent.razor</code>: ein Spielfeld-<code>div</code> mit fester Grösse. Ball und Schläger sind <code>div</code>s mit <code>position: absolute</code>; die Position kommt aus dem ViewModel."
+  - Den Punktestand mit ScoreDisplayText anzeigen.
+  - Auf die Events hören und sich beim Verlassen wieder abmelden (<code>IDisposable</code>).
+hint: Nimm CSS-Positionierung statt <code>&lt;canvas&gt;</code>. Canvas braucht JavaScript – das macht das Projekt unnötig schwierig.
+topics:
+  - interface
+  - event
+refs:
+  - to: hilfe
+    label: "Code-Beispiel: Spielfeld"
+walkthrough:
+  - text: Die PongPage schaut auf CurrentScreen und zeigt die passende Komponente.
+    scene:
+      type: code
+      file: PongPage.razor
+      lines:
+        - "@if (vm.CurrentScreen == Screen.Game)"
+        - "{"
+        - '    <GameBoardComponent Vm="vm" />'
+        - "}"
+      hi:
+        - 0
+        - 2
+  - text: Das Spielfeld ist ein Kasten mit fester Grösse. Der Ball liegt absolut darin.
+    scene:
+      type: code
+      file: GameBoardComponent.razor.css
+      lines:
+        - ".board { position: relative;"
+        - "         width: 800px; height: 500px; }"
+        - ".ball  { position: absolute;"
+        - "         width: 20px; height: 20px; }"
+      hi:
+        - 0
+        - 2
+  - text: Die Position kommt aus dem ViewModel direkt in den Style.
+    scene:
+      type: code
+      file: GameBoardComponent.razor
+      lines:
+        - <div class="ball"
+        - '     style="left:@(Vm.BallX)px;'
+        - '            top:@(Vm.BallY)px"></div>'
+      hi:
+        - 1
+        - 2
+  - text: Melde dich beim Event an, und beim Verlassen wieder ab.
+    scene:
+      type: code
+      file: GameBoardComponent.razor
+      lines:
+        - Vm.OnStateChanged += Refresh;   // anmelden
+        - Vm.OnStateChanged -= Refresh;   // abmelden
+      hi:
+        - 0
+        - 1
+  - text: "Der grosse Moment: Dein Ball fliegt im Browser."
+    scene:
+      type: court
+      ball:
+        - 430
+        - 260
+      ghost:
+        - - 310
+          - 200
+        - - 370
+          - 230
+      left: 200
+      right: 200
+      score: "0 : 0"
+quiz:
+  - q: Der Timer meldet ein neues Bild. Was ruft die Komponente auf?
+    options:
+      - t: <code>InvokeAsync(StateHasChanged)</code>
+        ok: true
+        why: Genau. Der Timer läuft auf einem anderen Thread.
+      - t: <code>StateHasChanged()</code>
+        why: Vom Timer aus gibt das einen Fehler. Es braucht InvokeAsync.
+      - t: <code>Dispose()</code>
+        why: Das räumt auf, wenn die Komponente verschwindet.
+  - q: Warum meldest du dich in <code>Dispose()</code> vom Event ab?
+    options:
+      - t: Sonst wird eine verschwundene Komponente weiter benachrichtigt
+        ok: true
+        why: Richtig. Das kostet Speicher und kann Fehler auslösen.
+      - t: Sonst stoppt der Timer
+        why: Den Timer stoppst du im ViewModel, nicht über das Abmelden.
+      - t: Sonst gehen die Punkte verloren
+        why: Die Punkte liegen im Model und sind davon nicht betroffen.

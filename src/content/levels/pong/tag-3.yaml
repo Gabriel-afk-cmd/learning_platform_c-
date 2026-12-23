@@ -1,0 +1,6 @@
+day: 3
+title: ViewModel, Game-Loop und Spielfeld
+short: ViewModel & Spielfeld
+goal: Heute bewegt sich der Ball zum ersten Mal im Browser – und zwei Personen können gegeneinander spielen.
+result: "ein spielbares Pong für zwei Personen: Ball, Schläger, Tastatur und Punktestand."
+tip: Der Timer läuft auf einem eigenen Thread. Rufe in der Komponente deshalb <code>InvokeAsync(StateHasChanged)</code> auf, nicht nur <code>StateHasChanged()</code> – sonst gibt es einen Fehler.

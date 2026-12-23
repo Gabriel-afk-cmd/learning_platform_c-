@@ -1,0 +1,34 @@
+day: 2
+order: 2
+title: GameEngine-Grundgerüst
+hours: 1
+steps:
+  - "Eigenschaften: Ball, PaddleLeft, PaddleRight, ScoreLeft, ScoreRight, IsGameOver und Winner."
+  - "<code>Reset()</code>: Punkte auf 0, Schläger und Ball in die Startposition."
+  - "<code>ResetBall()</code>: Ball in die Mitte setzen und wieder losschicken."
+note: <b>Kurz kontrollieren:</b> Die Rechnung im Video nimmt einen Ball mit Breite 20 an. Das stimmt nur, wenn du in <code>Ball.cs</code> die Startgrösse 20 × 20 gesetzt hast.
+topics:
+  - variable
+  - konstruktor
+  - methode
+refs: []
+walkthrough: []
+quiz:
+  - q: Links macht einen Punkt. Welche Methode rufst du auf?
+    options:
+      - t: <code>ResetBall()</code>
+        ok: true
+        why: Genau. Nur der Ball startet neu, die Punkte bleiben.
+      - t: <code>Reset()</code>
+        why: Damit wären auch alle Punkte weg.
+      - t: <code>StartGame()</code>
+        why: Die gehört ins ViewModel und startet ein ganz neues Spiel.
+  - q: Der Ball ist 20 breit, das Feld 800. Welches PositionX ist genau die Mitte?
+    options:
+      - t: "390"
+        ok: true
+        why: "Richtig: (800 − 20) / 2."
+      - t: "400"
+        why: Dort läge die linke Kante des Balls in der Mitte, nicht der Ball.
+      - t: "380"
+        why: Du hast die ganze Breite von 400 abgezogen. Es ist nur die halbe.

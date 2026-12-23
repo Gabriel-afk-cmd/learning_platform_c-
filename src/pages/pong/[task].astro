@@ -1,0 +1,83 @@
+---
+import type { GetStaticPaths } from 'astro';
+import Finish from '../../components/Finish';
+import Quiz from '../../components/Quiz';
+import Scene from '../../components/Scene';
+import Steps from '../../components/Steps';
+import Walkthrough from '../../components/Walkthrough';
+import Base from '../../layouts/Base.astro';
+import { findVideo, getTaskMeta, getTasks, getTopics } from '../../lib/course';
+import { refUrl, taskUrl, url } from '../../lib/paths';
+import { getCollection } from 'astro:content';
+
+export const getStaticPaths = (async () => (await getTasks()).map((task) => ({ params: { task: task.id }, props: { task } }))) satisfies GetStaticPaths;
+
+const { task } = Astro.props;
+const t = task.data;
+const metas = await getTaskMeta();
+const index = metas.findIndex((m) => m.id === task.id);
+const prev = metas[index - 1];
+const next = metas[index + 1];
+const level = (await getCollection('levels')).find((l) => l.data.day === t.day)!.data;
+const topics = await getTopics();
+const own = t.topics.map((id) => {
+  const topic = topics.find((x) => x.id === id);
+  if (!topic) throw new Error(`Aufgabe ${task.id}: Das Thema «${id}» gibt es nicht in src/content/theory.`);
+  return topic;
+});
+const video = findVideo(task.id);
+---
+<Base title={t.title} description={`Level ${t.day}: ${t.title}`}>
+  <div class="page">
+    <nav class="crumb" aria-label="Du bist hier"><a href={url()}>Kurs</a><span>Level {t.day}, Aufgabe {t.order}</span></nav>
+    <h1>{t.title}</h1>
+    <p class="lead">Rechne mit etwa {t.hours} {t.hours === 1 ? 'Stunde' : 'Stunden'}.</p>
+    {t.order === 1 && <div class="sheet day"><p><b>Ziel von Level {t.day}:</b> {level.goal}</p><p>Am Schluss hast du {level.result}</p><p set:html={level.tip} /></div>}
+
+    <section class="stage">
+      <h2>Anschauen</h2>
+      {video && (
+        <video controls preload="metadata" playsinline poster={video.poster} aria-label={`Video: ${t.title}`}>
+          <source src={video.src} type="video/mp4" />
+          {video.captions && <track kind="captions" src={video.captions} srclang="de" label="Deutsch" default />}
+        </video>
+      )}
+      {t.walkthrough.length > 0 && <Walkthrough client:visible slides={t.walkthrough} />}
+      {!video && <p class="soon">Zu dieser Aufgabe kommt noch ein Video. Bis dahin führen dich die Bilder durch.</p>}
+      {t.note && <p class="note" set:html={t.note} />}
+    </section>
+
+    {(own.length > 0 || t.refs.length > 0) && (
+      <section class="stage">
+        <h2>Verstehen</h2>
+        {own.length > 0 && (
+          <ul class="topics">
+            {own.map((x) => <li><a href={url(`theorie/${x.id}`)}><Scene scene={x.data.scene} thumb /><b>{x.data.title}</b><span>{x.data.short}</span></a></li>)}
+          </ul>
+        )}
+        {t.refs.length > 0 && <p class="refs">{t.refs.map((r) => <a href={refUrl(r.to)}>{r.label}</a>)}</p>}
+      </section>
+    )}
+
+    <section class="stage sheet">
+      <h2>Machen</h2>
+      <Steps client:load taskId={task.id} steps={t.steps} />
+      {t.hint && <details class="hint"><summary>Tipp anzeigen</summary><p set:html={t.hint} /></details>}
+    </section>
+
+    <section class="stage sheet">
+      <h2>Testen</h2>
+      <Quiz client:load taskId={task.id} questions={t.quiz} />
+    </section>
+
+    <section class="stage">
+      <h2>Abschliessen</h2>
+      <Finish client:load task={metas[index]} tasks={metas} topicCount={topics.length} homeUrl={url()} nextUrl={next && taskUrl(next.id)} nextTitle={next?.title} />
+    </section>
+
+    <nav class="pager" aria-label="Weitere Aufgaben">
+      {prev ? <a href={taskUrl(prev.id)}><small>Vorherige Aufgabe</small>{prev.title}</a> : <span></span>}
+      {next && <a href={taskUrl(next.id)}><small>Nächste Aufgabe</small>{next.title}</a>}
+    </nav>
+  </div>
+</Base>

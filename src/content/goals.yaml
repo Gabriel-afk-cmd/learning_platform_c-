@@ -1,0 +1,21 @@
+- id: ziel-1
+  text: Spielfeld mit Ball und zwei Schlägern, der Ball prallt ab
+  task: 3-3
+- id: ziel-2
+  text: Steuerung per Tastatur für zwei Personen
+  task: 3-4
+- id: ziel-3
+  text: Punktestand und Sieg bei der eingestellten Punktzahl
+  task: 4-1
+- id: ziel-4
+  text: Startmenü mit 1- oder 2-Spieler-Modus
+  task: 4-1
+- id: ziel-5
+  text: Computergegner im 1-Spieler-Modus
+  task: 4-2
+- id: ziel-6
+  text: Einstellungen und Anleitung
+  task: 4-2
+- id: ziel-7
+  text: Klassendiagramm, Sequenzdiagramm und Erklärung
+  task: 4-4

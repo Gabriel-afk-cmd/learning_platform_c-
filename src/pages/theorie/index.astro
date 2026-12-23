@@ -1,0 +1,30 @@
+---
+import { getEntry } from 'astro:content';
+import Quiz from '../../components/Quiz';
+import Scene from '../../components/Scene';
+import Base from '../../layouts/Base.astro';
+import { getTopics } from '../../lib/course';
+import { url } from '../../lib/paths';
+
+const topics = await getTopics();
+const groups = [...new Set(topics.map((t) => t.data.group))];
+const quiz = (await getEntry('quizzes', 'csharp'))!.data;
+---
+<Base title="Theorie">
+  <div class="page wide">
+    <h1>Theorie</h1>
+    <p class="lead">Jedes Thema passt auf eine Seite: ein Bild, eine kurze Erklärung und ein Beispiel aus deinem Pong. Lies es dann, wenn du es brauchst.</p>
+    <a class="feature" href={url('theorie/mvvm')}>
+      <b>MVVM &amp; Abläufe</b><span>Wie Model, ViewModel und View zusammenarbeiten. Am besten liest du das zuerst.</span>
+    </a>
+    {groups.map((g) => (
+      <section>
+        <h2>{g}</h2>
+        <ul class="topics">
+          {topics.filter((t) => t.data.group === g).map((x) => <li><a href={url(`theorie/${x.id}`)}><Scene scene={x.data.scene} thumb /><b>{x.data.title}</b><span>{x.data.short}</span></a></li>)}
+        </ul>
+      </section>
+    ))}
+    <section class="sheet" id="test"><h2>{quiz.title}</h2><Quiz client:visible questions={quiz.questions} /></section>
+  </div>
+</Base>

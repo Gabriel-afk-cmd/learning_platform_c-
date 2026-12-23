@@ -1,0 +1,70 @@
+day: 1
+order: 2
+title: Arbeitsumgebung prüfen
+hours: 1
+steps:
+  - Prüfen, ob das .NET SDK und Visual Studio oder VS Code eingerichtet sind.
+  - Eine <b>Blazor Web App</b> mit <b>Interactive Server</b> und <b>ohne Anmeldung</b> erstellen und einmal starten.
+  - 'Eine Seite <code>PongPage.razor</code> anlegen. Ganz oben: <code>@page "/pong"</code> und <code>@rendermode InteractiveServer</code>. Dann <code>/pong</code> im Browser öffnen.'
+hint: Ohne <code>@rendermode InteractiveServer</code> reagiert die Seite weder auf Klicks noch auf Tasten.
+topics:
+  - namespace
+refs:
+  - to: hilfe
+    label: Projekt-Einstellungen ansehen
+walkthrough:
+  - text: Prüfe zuerst, ob .NET installiert ist. Öffne dazu das Terminal und frag nach der Version. Es sollte 8 oder höher sein.
+    scene:
+      type: code
+      file: Terminal
+      lines:
+        - dotnet --version
+      hi:
+        - 0
+  - text: Dieser Befehl erstellt dein Projekt. <code>Server</code> sorgt dafür, dass die Seite auf Klicks und Tasten reagiert.
+    scene:
+      type: code
+      file: Terminal
+      lines:
+        - dotnet new blazor
+        - "  --interactivity Server"
+        - "  --auth None"
+        - "  -o Pong"
+      hi:
+        - 1
+  - text: Lege die Datei <code>PongPage.razor</code> an. Zeile 1 bestimmt die Adresse, Zeile 2 macht die Seite lebendig.
+    scene:
+      type: code
+      file: PongPage.razor
+      lines:
+        - '@page "/pong"'
+        - "@rendermode InteractiveServer"
+        - ""
+        - <h1>Pong</h1>
+      hi:
+        - 0
+        - 1
+  - text: Starte das Projekt und öffne <code>/pong</code>. Siehst du deine Überschrift, ist alles bereit.
+    scene:
+      type: window
+      url: localhost/pong
+      view: titel
+quiz:
+  - q: Wofür brauchst du <code>@rendermode InteractiveServer</code>?
+    options:
+      - t: Damit die Seite auf Klicks und Tasten reagiert
+        ok: true
+        why: Genau. Ohne diese Zeile bleibt die Seite stumm.
+      - t: Damit die Seite schneller lädt
+        why: Mit dem Tempo hat es nichts zu tun. Es geht um Klicks und Tasten.
+      - t: Damit die Seite unter /pong erreichbar ist
+        why: Das macht <code>@page "/pong"</code>.
+  - q: Wo legst du fest, dass die Seite unter <code>/pong</code> liegt?
+    options:
+      - t: In der Zeile <code>@page "/pong"</code>
+        ok: true
+        why: Richtig, sie steht ganz oben in der Datei.
+      - t: Im Dateinamen
+        why: Der Dateiname allein bestimmt in Blazor keine Adresse.
+      - t: Beim Befehl <code>dotnet run</code>
+        why: Der startet nur das Projekt.

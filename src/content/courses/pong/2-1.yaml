@@ -1,0 +1,35 @@
+day: 2
+order: 1
+title: Datenklassen anlegen
+hours: 1
+steps:
+  - "<b>Ball</b> und <b>Paddle</b> mit PositionX, PositionY, SpeedX, SpeedY, Width und Height. Startgrösse gleich mitgeben: Ball 20 × 20, Schläger 15 × 100."
+  - <b>GameSettings</b> mit MaxScore (Punkte bis zum Sieg) und der Startgeschwindigkeit des Balls.
+  - Die Spielfeldgrösse als Konstanten festhalten, z. B. 800 × 500.
+note: <b>Ergänzung zum Video:</b> Gib Ball und Schläger gleich eine Startgrösse mit. Ohne Wert sind <code>Width</code> und <code>Height</code> 0, und du siehst später nichts auf dem Feld. Gut passen beim Ball 20 × 20 und beim Schläger 15 × 100, zum Beispiel <code>public double Width { get; set; } = 20;</code>
+topics:
+  - klasse
+  - objekt
+  - property
+  - const
+refs: []
+walkthrough: []
+quiz:
+  - q: Du hast die Klassen Ball und Paddle. Wie viele Objekte brauchst du für ein Spiel?
+    options:
+      - t: "3"
+        ok: true
+        why: "Genau: ein Ball und zwei Schläger, beide aus demselben Bauplan."
+      - t: "2"
+        why: Zwei Klassen stimmt. Aber aus Paddle baust du zwei Schläger.
+      - t: "1"
+        why: Jedes Ding auf dem Feld ist ein eigenes Objekt.
+  - q: Du schreibst <code>public double Width { get; set; }</code> ohne Startwert. Wie breit ist der Ball?
+    options:
+      - t: 0, also unsichtbar
+        ok: true
+        why: Richtig. Darum gibst du mit <code>= 20</code> einen Startwert mit.
+      - t: "20"
+        why: Nur, wenn du <code>= 20</code> dahinter schreibst.
+      - t: Es gibt einen Fehler
+        why: C# meldet nichts. Zahlen ohne Startwert sind einfach 0.

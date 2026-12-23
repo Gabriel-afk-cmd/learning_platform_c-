@@ -1,0 +1,84 @@
+day: 3
+order: 1
+title: PongViewModel-Grundgerüst
+hours: 1
+steps:
+  - Eine einfache C#-Klasse, die eine Instanz der GameEngine verwendet.
+  - "Eigenschaften: CurrentScreen, IsTwoPlayerMode, ScoreDisplayText, BallX, BallY, Paddle1Y, Paddle2Y."
+  - Die zwei Events <b>OnStateChanged</b> und <b>OnScreenChanged</b> anlegen.
+hint: Gib Positionen als ganze Zahlen (<code>int</code>) an die View. Mit Kommazahlen kann je nach Spracheinstellung «12,5px» entstehen – das versteht CSS nicht.
+topics:
+  - attribut
+  - zugriff
+  - enum
+  - event
+refs: []
+walkthrough:
+  - text: Das ViewModel steht in der Mitte. Es besitzt die GameEngine und liefert der View fertige Werte.
+    scene:
+      type: flow
+      nodes:
+        - t: View
+          sub: zeigt an
+          c: view
+        - t: ViewModel
+          sub: PongViewModel
+          c: vm
+        - t: Model
+          sub: GameEngine
+          c: model
+      active: 1
+      labels:
+        - liest
+        - benutzt
+  - text: Die Engine ist ein privates Feld. So kommt die View nicht direkt an die Spiellogik.
+    scene:
+      type: code
+      file: PongViewModel.cs
+      lines:
+        - private readonly GameEngine engine
+        - "    = new GameEngine();"
+      hi:
+        - 0
+  - text: Diese Werte rechnet das ViewModel für die Anzeige um. Positionen gibst du als ganze Zahl weiter.
+    scene:
+      type: code
+      file: PongViewModel.cs
+      lines:
+        - public string ScoreDisplayText =>
+        - '  $"{engine.ScoreLeft} : {engine.ScoreRight}";'
+        - ""
+        - public int BallX =>
+        - "  (int)Math.Round(engine.Ball.PositionX);"
+      hi:
+        - 0
+        - 3
+  - text: "Zwei Events melden Änderungen: eines für jedes Bild, eines für den Bildschirmwechsel."
+    scene:
+      type: code
+      file: PongViewModel.cs
+      lines:
+        - public event Action? OnStateChanged;
+        - public event Action? OnScreenChanged;
+      hi:
+        - 0
+        - 1
+quiz:
+  - q: Warum gibst du BallX als <code>int</code> weiter?
+    options:
+      - t: Weil «12,5px» in CSS nicht funktioniert
+        ok: true
+        why: Genau. Je nach Sprache entsteht ein Komma, und CSS versteht das nicht.
+      - t: Weil <code>double</code> zu langsam ist
+        why: Das Tempo spielt hier keine Rolle.
+      - t: Weil der Ball sonst zu gross wird
+        why: Die Position ändert nichts an der Grösse.
+  - q: Wie erfährt die View, dass sich etwas geändert hat?
+    options:
+      - t: Über ein Event wie OnStateChanged
+        ok: true
+        why: Richtig. So muss das ViewModel die View nicht kennen.
+      - t: Das ViewModel ruft die View direkt auf
+        why: Dann müsste es die View kennen. Das verbietet MVVM.
+      - t: Die View fragt das Model
+        why: Die View spricht nur mit dem ViewModel.

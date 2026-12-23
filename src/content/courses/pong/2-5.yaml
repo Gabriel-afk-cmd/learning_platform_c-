@@ -1,0 +1,87 @@
+day: 2
+order: 5
+title: Computergegner
+hours: 1
+steps:
+  - Eine Methode <code>MoveComputerPaddle()</code>, die den rechten Schläger in Richtung Ball bewegt.
+  - Seine Geschwindigkeit begrenzen (langsamer als der Ball) – sonst ist er unschlagbar.
+  - Der Computergegner gehört ins Model, weil er Spiellogik ist.
+topics:
+  - methode
+refs: []
+walkthrough:
+  - text: "Der Computer schaut auf eine einzige Sache: Ist der Ball über oder unter der Mitte seines Schlägers?"
+    scene:
+      type: court
+      ball:
+        - 480
+        - 110
+      left: 200
+      right: 300
+      rightDir: -1
+      marks:
+        - x: 610
+          y: 440
+          t: Ball ist höher, also hoch
+  - text: Daraus wird eine kurze Methode mit zwei Fällen.
+    scene:
+      type: code
+      file: GameEngine.cs
+      lines:
+        - double mitte = PaddleRight.PositionY
+        - "             + PaddleRight.Height / 2;"
+        - ""
+        - if (Ball.PositionY < mitte) nach oben
+        - else                        nach unten
+      hi:
+        - 0
+        - 3
+        - 4
+  - text: Gib ihm eine Höchstgeschwindigkeit, die kleiner ist als die des Balls. So kommt er manchmal zu spät.
+    scene:
+      type: table
+      head:
+        - Tempo des Computers
+        - Ergebnis
+      rows:
+        - - so schnell wie der Ball
+          - unschlagbar
+        - - etwas langsamer
+          - fair
+        - - sehr langsam
+          - langweilig
+      hi: 1
+  - text: Die Methode kommt in die GameEngine, denn sie ist eine Spielregel.
+    scene:
+      type: flow
+      nodes:
+        - t: View
+          sub: zeigt an
+          c: view
+        - t: ViewModel
+          sub: steuert
+          c: vm
+        - t: Model
+          sub: MoveComputerPaddle()
+          c: model
+      active: 2
+      labels: []
+quiz:
+  - q: Warum ist der Computer etwas langsamer als der Ball?
+    options:
+      - t: Damit man ihn schlagen kann
+        ok: true
+        why: Genau. Sonst trifft er jeden Ball.
+      - t: Damit das Programm weniger rechnet
+        why: Die Rechnung ist gleich gross, egal wie schnell er ist.
+      - t: Weil Schläger nicht schneller sein können
+        why: Könnten sie schon. Es wäre nur nicht fair.
+  - q: Wohin gehört <code>MoveComputerPaddle()</code>?
+    options:
+      - t: In die GameEngine
+        ok: true
+        why: Richtig. Was der Computer tut, ist Spiellogik.
+      - t: In die GameBoardComponent
+        why: Die View zeigt nur an und entscheidet nichts.
+      - t: In die GameSettings
+        why: Dort stehen Werte wie MaxScore, aber keine Abläufe.

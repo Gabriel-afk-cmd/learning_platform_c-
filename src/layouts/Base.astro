@@ -1,0 +1,44 @@
+---
+import '@fontsource/jersey-10/400.css';
+import '@fontsource/atkinson-hyperlegible/400.css';
+import '@fontsource/atkinson-hyperlegible/700.css';
+import '@fontsource/jetbrains-mono/400.css';
+import '@fontsource/jetbrains-mono/700.css';
+import '../styles/global.css';
+import Status from '../components/Status';
+import { SITE } from '../config';
+import { getTaskMeta } from '../lib/course';
+import { url } from '../lib/paths';
+
+interface Props { title?: string; description?: string }
+const { title, description = SITE.description } = Astro.props;
+const tasks = await getTaskMeta();
+const nav = [['', 'Kurs'], ['theorie', 'Theorie'], ['begriffe', 'Begriffe'], ['hilfe', 'Hilfe'], ['erfolge', 'Erfolge']];
+const here = Astro.url.pathname;
+const active = (p: string) => (p ? here.startsWith(url(p)) : here === url() || here.startsWith(url('pong')));
+---
+<!doctype html>
+<html lang="de-CH">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>{title ? `${title} | ${SITE.name}` : SITE.name}</title>
+    <meta name="description" content={description} />
+    <meta name="theme-color" content="#2a2170" />
+    <link rel="icon" href={url('favicon.svg')} type="image/svg+xml" />
+  </head>
+  <body>
+    <a class="skip" href="#inhalt">Zum Inhalt</a>
+    <header class="top">
+      <a class="logo" href={url()}>
+        <svg viewBox="0 0 28 20" aria-hidden="true"><rect width="4" height="12" y="2" fill="#ff5fae" /><rect x="24" y="6" width="4" height="12" fill="#2ed39b" /><rect x="12" y="8" width="5" height="5" fill="#ff8a1f" /></svg>
+        {SITE.name}
+      </a>
+      <nav aria-label="Hauptmenü">
+        {nav.map(([p, label]) => <a href={url(p)} aria-current={active(p) ? 'page' : undefined}>{label}</a>)}
+      </nav>
+      <Status client:load tasks={tasks} />
+    </header>
+    <main id="inhalt"><slot /></main>
+  </body>
+</html>

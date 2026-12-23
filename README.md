@@ -1,1 +1,50 @@
-# learning_platform_c-
+# Pong Quest
+
+Eine Lernplattform auf Deutsch: In vier Levels und 22 Aufgaben entsteht ein Pong mit Blazor, C# und MVVM. Jede Aufgabe führt durch Anschauen, Verstehen, Machen, Testen und Abschliessen. Dafür gibt es Punkte, Abzeichen und neue Teile für das Spiel auf der Startseite.
+
+Es gibt keinen Server und kein Login. Der Fortschritt liegt nur im Browser der lernenden Person und lässt sich auf der Seite «Erfolge» als Datei sichern.
+
+## Starten
+
+Du brauchst Node.js 22.23.4 oder neuer.
+
+```powershell
+npm install
+npm run dev      # Vorschau mit Live-Aktualisierung
+npm test         # Tests
+npm run build    # fertige Seite im Ordner dist
+```
+
+## Video zu einer Aufgabe hinzufügen
+
+1. Speichere das Video als `public/videos/<Aufgabe>.mp4`, zum Beispiel `2-3.mp4` für Level 2, Aufgabe 3.
+2. Optional: ein Vorschaubild `2-3.jpg` und Untertitel `2-3.vtt` daneben legen.
+3. Pushen. Die Seite findet das Video beim Bauen von selbst.
+
+GitHub nimmt keine Dateien über 100 MB an, und die ganze Seite darf höchstens 1 GB gross sein.
+
+## Inhalte ändern
+
+| Ordner | Inhalt |
+| --- | --- |
+| `src/content/courses/pong/` | eine Datei pro Aufgabe: Schritte, Bilder, Test |
+| `src/content/levels/pong/` | Ziel und Tipp pro Level |
+| `src/content/theory/` | eine Datei pro Theorie-Thema |
+| `src/content/quizzes/` | freie Übungen |
+| `src/content/glossary.yaml` | Begriffe |
+| `src/config.ts` | Name der Plattform |
+
+Bei Testfragen steht `ok: true` bei der richtigen Antwort. Die Seite verschiebt die Reihenfolge selbst. Die Bildtypen für `scene` stehen in `src/lib/scenes.ts`.
+
+## Aufbau
+
+- `src/lib/progress.ts`: Punkte, Abzeichen, Lerntage und Spielteile, ohne Anzeige
+- `src/lib/game.ts`: Regeln des Spiels auf der Startseite
+- `src/components/`: interaktive Teile in React
+- `src/pages/`: Seiten in Astro
+
+## Veröffentlichen
+
+**GitHub Pages:** In den Repository-Einstellungen unter «Pages» als Quelle «GitHub Actions» wählen. Danach baut und veröffentlicht `.github/workflows/deploy.yml` die Seite bei jedem Push auf `main`.
+
+**Eigener Server:** `npm run build` ausführen und den Inhalt von `dist` auf einen beliebigen Webserver kopieren. Liegt die Seite in einem Unterordner, vorher `BASE_PATH` setzen, in PowerShell: `$env:BASE_PATH="/ordner"`.

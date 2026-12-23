@@ -1,0 +1,102 @@
+day: 3
+order: 2
+title: Game-Loop mit Timer
+hours: 2
+steps:
+  - "<code>StartGame(twoPlayers)</code>: GameEngine zurücksetzen, CurrentScreen = Game, Timer starten (alle 16 ms ≈ 60 Bilder pro Sekunde)."
+  - "<code>UpdateGameFrame()</code>: <code>CalculateNextStep()</code> aufrufen, Anzeigewerte übernehmen, OnStateChanged auslösen."
+  - "Bei Game Over: Timer stoppen, CurrentScreen = GameOver, OnScreenChanged auslösen."
+  - Vor jedem Start einen alten Timer stoppen – sonst läuft das Spiel plötzlich doppelt so schnell.
+topics:
+  - event
+  - methode
+refs:
+  - to: mvvm
+    label: Ein Bild im Game-Loop
+walkthrough:
+  - text: "Ein Game-Loop funktioniert wie ein Daumenkino: viele Bilder, jedes ein kleines bisschen anders."
+    scene:
+      type: court
+      ball:
+        - 500
+        - 300
+      ghost:
+        - - 260
+          - 180
+        - - 320
+          - 210
+        - - 380
+          - 240
+        - - 440
+          - 270
+      left: 200
+      right: 230
+  - text: Ein Timer klingelt alle 16 Millisekunden. Das sind rund 60 Bilder pro Sekunde.
+    scene:
+      type: code
+      file: PongViewModel.cs
+      lines:
+        - timer = new System.Timers.Timer(16);
+        - timer.Elapsed += (_, _) => UpdateGameFrame();
+        - timer.Start();
+      hi:
+        - 0
+  - text: "Bei jedem Klingeln passiert dasselbe: rechnen, dann melden."
+    scene:
+      type: code
+      file: PongViewModel.cs
+      lines:
+        - private void UpdateGameFrame()
+        - "{"
+        - "    engine.CalculateNextStep();"
+        - "    OnStateChanged?.Invoke();"
+        - "}"
+      hi:
+        - 2
+        - 3
+  - text: Ist das Spiel vorbei, hält der Timer an und der Bildschirm wechselt.
+    scene:
+      type: code
+      file: PongViewModel.cs
+      lines:
+        - if (engine.IsGameOver)
+        - "{"
+        - "    timer?.Stop();"
+        - "    CurrentScreen = Screen.GameOver;"
+        - "    OnScreenChanged?.Invoke();"
+        - "}"
+      hi:
+        - 2
+        - 3
+        - 4
+  - text: Stoppe vor jedem Start den alten Timer. Sonst laufen zwei, und der Ball ist doppelt so schnell.
+    scene:
+      type: table
+      head:
+        - Aktive Timer
+        - Bilder pro Sekunde
+      rows:
+        - - "1"
+          - "60"
+        - - "2"
+          - 120, viel zu schnell
+      hi: 1
+quiz:
+  - q: Nach dem Neustart ist der Ball doppelt so schnell. Warum?
+    options:
+      - t: Der alte Timer läuft noch
+        ok: true
+        why: Genau. Zwei Timer rechnen das Spiel doppelt so oft weiter.
+      - t: Der Ball merkt sich das alte Tempo
+        why: <code>ResetBall()</code> setzt das Tempo neu. Es liegt am Timer.
+      - t: MaxScore ist zu hoch
+        why: MaxScore bestimmt nur, wann jemand gewinnt.
+  - q: In welcher Reihenfolge läuft ein Bild ab?
+    options:
+      - t: Rechnen, dann melden, dann zeichnen
+        ok: true
+        why: "Richtig: CalculateNextStep, OnStateChanged, dann die View."
+      - t: Zeichnen, dann rechnen, dann melden
+        why: So würde immer das alte Bild gezeigt.
+      - t: Melden, dann rechnen, dann zeichnen
+        why: Dann gäbe es beim Melden noch gar nichts Neues.

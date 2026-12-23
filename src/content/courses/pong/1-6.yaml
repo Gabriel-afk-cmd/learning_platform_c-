@@ -1,0 +1,56 @@
+day: 1
+order: 6
+title: Tagesabschluss
+hours: 1
+steps:
+  - "Projekt starten: Öffnet sich die Seite <code>/pong</code>?"
+  - "Notieren: Was ist klar? Wobei brauchst du morgen Unterstützung?"
+topics: []
+refs:
+  - to: hilfe
+    label: Häufige Probleme
+walkthrough:
+  - text: Starte dein Projekt noch einmal von vorn und öffne <code>/pong</code>.
+    scene:
+      type: window
+      url: localhost/pong
+      view: titel
+  - text: Geh kurz durch, was du heute geschafft hast.
+    scene:
+      type: list
+      title: Heute fertig
+      items:
+        - Projekt läuft
+        - Spielregeln stehen
+        - Klassendiagramm
+        - Sequenzdiagramm
+  - text: Schreib einen Satz zu dem, was noch unklar ist. So weisst du morgen, wo du fragen musst.
+    scene:
+      type: table
+      head:
+        - Klar
+        - Noch unklar
+      rows:
+        - - Wo (0, 0) liegt
+          - Was ein Event genau macht
+        - - Wer die Regeln kennt
+          - Warum das Feld Fokus braucht
+quiz:
+  - q: Was hilft dir morgen am meisten?
+    options:
+      - t: Eine genaue Notiz, was noch unklar ist
+        ok: true
+        why: Genau. Mit einer konkreten Frage bekommst du schnell Hilfe.
+      - t: Alles nochmals von vorn anfangen
+        why: Nicht nötig. Du baust morgen auf heute auf.
+      - t: Unklare Stellen überspringen
+        why: Die holen dich in Level 3 wieder ein. Lieber jetzt notieren.
+  - q: Was brauchst du aus Level 1 für das Model in Level 2?
+    options:
+      - t: Die Spielregeln und das Klassendiagramm
+        ok: true
+        why: Richtig. Daraus entstehen morgen die Klassen.
+      - t: Das fertige Menü
+        why: Das Menü kommt erst in Level 4.
+      - t: Die Tastatur-Steuerung
+        why: Die folgt in Level 3.

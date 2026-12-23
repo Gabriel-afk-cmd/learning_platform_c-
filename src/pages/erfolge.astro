@@ -1,0 +1,10 @@
+---
+import { getCollection } from 'astro:content';
+import Profile from '../components/Profile';
+import Base from '../layouts/Base.astro';
+import { getTaskMeta, getTopics } from '../lib/course';
+const goals = (await getCollection('goals')).map((g) => g.data);
+---
+<Base title="Erfolge">
+  <div class="page"><h1>Erfolge</h1><Profile client:load tasks={await getTaskMeta()} topicCount={(await getTopics()).length} goals={goals} /></div>
+</Base>

@@ -1,0 +1,75 @@
+---
+import { getEntry } from 'astro:content';
+import Quiz from '../../components/Quiz';
+import Scene from '../../components/Scene';
+import Base from '../../layouts/Base.astro';
+import type { Scene as SceneData } from '../../lib/scenes';
+import { url } from '../../lib/paths';
+
+const quiz = (await getEntry('quizzes', 'mvvm'))!.data;
+const overview: SceneData = { type: 'flow', active: -1, labels: ['ruft auf', 'benutzt'], nodes: [
+  { t: 'View', sub: 'was du siehst', c: 'view' }, { t: 'ViewModel', sub: 'die Regie', c: 'vm' }, { t: 'Model', sub: 'das Spiel selbst', c: 'model' } ] };
+
+const parts = [
+  { c: 'view', name: 'View', files: '.razor-Dateien', jobs: ['Menü, Spielfeld und Punktestand zeigen', 'Ball und Schläger zeichnen', 'Klicks und Tasten weiterleiten'] },
+  { c: 'vm', name: 'ViewModel', files: 'eine C#-Klasse', jobs: ['Wissen, welcher Bildschirm aktiv ist', 'Den Game-Loop mit dem Timer steuern', 'Werte für die Anzeige vorbereiten'] },
+  { c: 'model', name: 'Model', files: 'mehrere C#-Klassen', jobs: ['Ball und Schläger bewegen', 'Kollisionen, Punkte und Sieg prüfen', 'Den Computergegner steuern'] },
+];
+const NAME: Record<string, string> = { user: 'Du', view: 'View', vm: 'ViewModel', model: 'Model' };
+const flows = [
+  { title: 'Ablauf 1: Das Spiel startet', steps: [
+    ['user', 'Du klickst im Menü auf «2 Spieler».'],
+    ['view', 'Die MenuComponent ruft <code>StartGame(true)</code> auf.'],
+    ['vm', 'Setzt die GameEngine mit <code>Reset()</code> zurück.'],
+    ['vm', 'Setzt CurrentScreen auf Game, startet den Timer und löst OnScreenChanged aus.'],
+    ['view', 'Die PongPage zeigt jetzt die GameBoardComponent.'],
+    ['view', 'Das Spielfeld bekommt mit <code>FocusAsync()</code> den Fokus, damit Tasten ankommen.']] },
+  { title: 'Ablauf 2: Ein Bild im Game-Loop', steps: [
+    ['vm', 'Der Timer ruft <code>UpdateGameFrame()</code> auf, etwa 60-mal pro Sekunde.'],
+    ['model', 'Nur im 1-Spieler-Modus: <code>MoveComputerPaddle()</code> bewegt den rechten Schläger.'],
+    ['model', '<code>CalculateNextStep()</code> bewegt alles, prüft Kollisionen, Punkte und Sieg.'],
+    ['vm', 'Übernimmt Positionen und Punktestand und löst OnStateChanged aus.'],
+    ['view', 'Die GameBoardComponent ruft <code>InvokeAsync(StateHasChanged)</code> auf und zeichnet neu.']] },
+  { title: 'Ablauf 3: Du drückst eine Taste', steps: [
+    ['user', 'Du drückst <code>W</code>.'],
+    ['view', '<code>@onkeydown</code> ruft <code>SetPaddleDirection(1, -1)</code> auf.'],
+    ['vm', 'Gibt die Richtung an den linken Schläger weiter.'],
+    ['model', 'Bewegt den Schläger in jedem Bild nach oben, solange die Richtung −1 ist.'],
+    ['user', 'Du lässt <code>W</code> los. Die Richtung wird 0, und der Schläger bleibt stehen.']] },
+];
+const classes = [
+  { c: 'view', name: 'PongPage.razor', text: 'Hauptseite. Zeigt je nach CurrentScreen das passende Bild und hört auf OnScreenChanged.' },
+  { c: 'view', name: 'MenuComponent.razor', text: 'Schaltflächen: 1 Spieler, 2 Spieler, Einstellungen, Anleitung.' },
+  { c: 'view', name: 'GameBoardComponent.razor', text: 'Spielfeld mit Ball, Schlägern und Punktestand. Empfängt Tasten und hört auf OnStateChanged.' },
+  { c: 'vm', name: 'PongViewModel', text: 'CurrentScreen, IsTwoPlayerMode, ScoreDisplayText, BallX, BallY, Paddle1Y, Paddle2Y. StartGame(), RestartGame(), OpenMenu(), OpenSettings(), OpenInstructions(), SetPaddleDirection(), UpdateGameFrame().' },
+  { c: 'vm', name: 'enum Screen', text: 'Menu, Game, GameOver, Settings, Instructions.' },
+  { c: 'model', name: 'GameEngine', text: 'Ball, PaddleLeft, PaddleRight, ScoreLeft, ScoreRight, IsGameOver, Winner. Reset(), ResetBall(), CalculateNextStep(), CheckCollisions(), CheckWinCondition(), MoveComputerPaddle().' },
+  { c: 'model', name: 'Ball und Paddle', text: 'PositionX, PositionY, SpeedX, SpeedY, Width, Height.' },
+  { c: 'model', name: 'GameSettings', text: 'MaxScore, BallStartSpeed, FieldWidth, FieldHeight.' },
+];
+---
+<Base title="MVVM & Abläufe">
+  <div class="page">
+    <nav class="crumb" aria-label="Du bist hier"><a href={url('theorie')}>Theorie</a><span>Grundidee</span></nav>
+    <h1>MVVM &amp; Abläufe</h1>
+    <p class="lead">Dein Pong besteht aus drei Teilen, und jeder hat genau eine Aufgabe.</p>
+    <Scene scene={overview} />
+    <ul class="parts">
+      {parts.map((p) => <li class={`tone-${p.c}`}><h2>{p.name}</h2><p>{p.files}</p><ul>{p.jobs.map((j) => <li>{j}</li>)}</ul></li>)}
+    </ul>
+    <p class="analogy"><b>Stell dir ein Stadion vor:</b> Das Model ist das Spiel auf dem Rasen, mit Schiedsrichter. Das ViewModel ist die Regie, die den Spielstand vorbereitet. Die View ist die Anzeigetafel. Das Spiel auf dem Rasen weiss nicht, dass es eine Anzeigetafel gibt.</p>
+    <p class="merke"><b>Goldene Regel:</b> Die View kennt das ViewModel, das ViewModel kennt das Model, nie umgekehrt. Änderungen meldet das ViewModel nur über Events.</p>
+
+    {flows.map((f) => (
+      <section class="sheet"><h2>{f.title}</h2>
+        <ol class="seq">{f.steps.map(([who, text]) => <li class={`tone-${who}`}><b class="tag">{NAME[who]}</b><span set:html={text} /></li>)}</ol>
+      </section>
+    ))}
+
+    <section>
+      <h2>Alle Klassen im Überblick</h2>
+      <dl class="gloss one">{classes.map((c) => <div class={`tone-${c.c}`}><dt>{c.name}<span class="tag">{NAME[c.c]}</span></dt><dd>{c.text}</dd></div>)}</dl>
+    </section>
+    <section class="sheet"><h2>{quiz.title}</h2><Quiz client:visible questions={quiz.questions} /></section>
+  </div>
+</Base>

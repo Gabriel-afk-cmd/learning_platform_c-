@@ -1,0 +1,82 @@
+title: Was gehört wohin?
+questions:
+  - q: Prüfen, ob der Ball den Schläger trifft
+    fixed: true
+    options:
+      - t: View
+        why: "Nicht ganz. Frag dich: Sieht man es, steuert es, oder ist es eine Regel?"
+      - t: ViewModel
+        why: "Nicht ganz. Frag dich: Sieht man es, steuert es, oder ist es eine Regel?"
+      - t: Model
+        ok: true
+        why: Das ist eine Spielregel, also Model.
+  - q: Einen Punkt geben, wenn der Ball links hinausgeht
+    fixed: true
+    options:
+      - t: View
+        why: "Nicht ganz. Frag dich: Sieht man es, steuert es, oder ist es eine Regel?"
+      - t: ViewModel
+        why: "Nicht ganz. Frag dich: Sieht man es, steuert es, oder ist es eine Regel?"
+      - t: Model
+        ok: true
+        why: Das ist eine Spielregel, also Model.
+  - q: Den Computer-Schläger dem Ball folgen lassen
+    fixed: true
+    options:
+      - t: View
+        why: "Nicht ganz. Frag dich: Sieht man es, steuert es, oder ist es eine Regel?"
+      - t: ViewModel
+        why: "Nicht ganz. Frag dich: Sieht man es, steuert es, oder ist es eine Regel?"
+      - t: Model
+        ok: true
+        why: Das ist eine Spielregel, also Model.
+  - q: "Den Text «3 : 1» für die Anzeige zusammenbauen"
+    fixed: true
+    options:
+      - t: View
+        why: "Nicht ganz. Frag dich: Sieht man es, steuert es, oder ist es eine Regel?"
+      - t: ViewModel
+        ok: true
+        why: Steuern und Werte für die Anzeige vorbereiten macht das ViewModel.
+      - t: Model
+        why: "Nicht ganz. Frag dich: Sieht man es, steuert es, oder ist es eine Regel?"
+  - q: Merken, ob gerade das Menü oder das Spiel angezeigt wird
+    fixed: true
+    options:
+      - t: View
+        why: "Nicht ganz. Frag dich: Sieht man es, steuert es, oder ist es eine Regel?"
+      - t: ViewModel
+        ok: true
+        why: Steuern und Werte für die Anzeige vorbereiten macht das ViewModel.
+      - t: Model
+        why: "Nicht ganz. Frag dich: Sieht man es, steuert es, oder ist es eine Regel?"
+  - q: Den Timer starten, der 60-mal pro Sekunde einen Frame auslöst
+    fixed: true
+    options:
+      - t: View
+        why: "Nicht ganz. Frag dich: Sieht man es, steuert es, oder ist es eine Regel?"
+      - t: ViewModel
+        ok: true
+        why: Steuern und Werte für die Anzeige vorbereiten macht das ViewModel.
+      - t: Model
+        why: "Nicht ganz. Frag dich: Sieht man es, steuert es, oder ist es eine Regel?"
+  - q: Den Ball als runden Kreis mit CSS zeichnen
+    fixed: true
+    options:
+      - t: View
+        ok: true
+        why: Alles, was man sieht oder drückt, gehört in die View.
+      - t: ViewModel
+        why: "Nicht ganz. Frag dich: Sieht man es, steuert es, oder ist es eine Regel?"
+      - t: Model
+        why: "Nicht ganz. Frag dich: Sieht man es, steuert es, oder ist es eine Regel?"
+  - q: Einen Tastendruck mit @onkeydown empfangen
+    fixed: true
+    options:
+      - t: View
+        ok: true
+        why: Alles, was man sieht oder drückt, gehört in die View.
+      - t: ViewModel
+        why: "Nicht ganz. Frag dich: Sieht man es, steuert es, oder ist es eine Regel?"
+      - t: Model
+        why: "Nicht ganz. Frag dich: Sieht man es, steuert es, oder ist es eine Regel?"

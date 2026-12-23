@@ -1,0 +1,98 @@
+day: 1
+order: 1
+title: MVVM verstehen
+hours: 1
+steps:
+  - "Falls du schon Notizen zu MVVM hast, lies sie durch. Sonst starte mit der Seite «MVVM & Abläufe»: Was machen Model, ViewModel und View?"
+  - "Für dein Pong aufschreiben: Was gehört ins Model, was ins ViewModel, was in die View? Vergleiche es mit der Übersicht auf «MVVM & Abläufe»."
+  - "Diese Regel einprägen: Trifft der Ball die Wand <b>oben oder unten</b>, prallt er ab. Geht er <b>links oder rechts</b> hinaus, bekommt der Gegner einen Punkt und der Ball startet wieder in der Mitte."
+topics: []
+refs:
+  - to: mvvm
+    label: MVVM & Abläufe
+walkthrough:
+  - text: Dein Programm hat drei Teile. Jeder Teil hat genau eine Aufgabe.
+    scene:
+      type: flow
+      nodes:
+        - &a1
+          t: View
+          sub: zeigt an
+          c: view
+        - &a2
+          t: ViewModel
+          sub: steuert
+          c: vm
+        - &a3
+          t: Model
+          sub: rechnet
+          c: model
+      active: -1
+      labels: []
+  - text: "Das <b>Model</b> ist das Spiel selbst: Ball, Schläger, Punkte und Regeln."
+    scene:
+      type: flow
+      nodes:
+        - *a1
+        - *a2
+        - *a3
+      active: 2
+      labels: []
+  - text: "Das <b>ViewModel</b> führt Regie. Es startet das Spiel und bereitet Werte wie «3 : 1» für die Anzeige vor."
+    scene:
+      type: flow
+      nodes:
+        - *a1
+        - *a2
+        - *a3
+      active: 1
+      labels: []
+  - text: Die <b>View</b> ist alles, was du siehst. Sie rechnet nichts, sie zeigt nur an und meldet deine Tasten.
+    scene:
+      type: flow
+      nodes:
+        - *a1
+        - *a2
+        - *a3
+      active: 0
+      labels: []
+  - text: "Die wichtigste Pong-Regel dazu: Oben und unten prallt der Ball ab. Links und rechts gibt es einen Punkt für die andere Seite."
+    scene:
+      type: court
+      ball:
+        - 400
+        - 40
+      v:
+        - 90
+        - 90
+      left: 200
+      right: 200
+      marks:
+        - x: 400
+          y: 120
+          t: prallt ab
+        - x: 110
+          y: 440
+          t: Punkt rechts
+        - x: 690
+          y: 440
+          t: Punkt links
+quiz:
+  - q: Welcher Teil weiss, ob der Ball den Schläger trifft?
+    options:
+      - t: Das Model
+        ok: true
+        why: Genau. Spielregeln gehören immer ins Model.
+      - t: Die View
+        why: Die View zeigt nur an. Sie kennt keine Regeln.
+      - t: Das ViewModel
+        why: Das ViewModel startet und verbindet. Die Regel selbst steht im Model.
+  - q: Der Ball fliegt links aus dem Feld. Was passiert?
+    options:
+      - t: Rechts bekommt einen Punkt
+        ok: true
+        why: Richtig. Danach startet der Ball wieder in der Mitte.
+      - t: Der Ball prallt ab
+        why: Abprallen tut er nur oben, unten und an den Schlägern.
+      - t: Links bekommt einen Punkt
+        why: "Umgekehrt: Links hat den Ball verpasst."

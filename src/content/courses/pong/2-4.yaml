@@ -1,0 +1,82 @@
+day: 2
+order: 4
+title: Punkte und Sieg
+hours: 1
+steps:
+  - Ball links hinaus → ScoreRight + 1, rechts hinaus → ScoreLeft + 1. Danach <code>ResetBall()</code>.
+  - "<code>CheckWinCondition()</code>: Hat jemand MaxScore erreicht? Dann IsGameOver = true und Winner setzen."
+topics:
+  - if
+  - zugriff
+refs: []
+walkthrough:
+  - text: Verlässt der Ball links das Feld, bekommt rechts einen Punkt.
+    scene:
+      type: court
+      ball:
+        - -6
+        - 260
+      ghost:
+        - - 160
+          - 200
+        - - 80
+          - 230
+      left: 60
+      right: 200
+      score: "0 : 1"
+  - text: Im Code prüfst du beide Seiten und startest danach nur den Ball neu.
+    scene:
+      type: code
+      file: GameEngine.cs
+      lines:
+        - if (Ball.PositionX + Ball.Width < 0)
+        - "{"
+        - "    ScoreRight++;"
+        - "    ResetBall();"
+        - "}"
+      hi:
+        - 0
+        - 2
+        - 3
+  - text: "Nach jedem Punkt fragst du: Hat jemand MaxScore erreicht?"
+    scene:
+      type: code
+      file: GameEngine.cs
+      lines:
+        - if (ScoreLeft >= Settings.MaxScore)
+        - "{"
+        - "    IsGameOver = true;"
+        - '    Winner = "Links";'
+        - "}"
+      hi:
+        - 0
+        - 2
+  - text: Ist <code>IsGameOver</code> true, bleibt das Spiel stehen. Die Anzeige dazu baust du in Level 4.
+    scene:
+      type: court
+      left: 200
+      right: 200
+      score: "5 : 3"
+      marks:
+        - x: 400
+          y: 260
+          t: Links gewinnt
+quiz:
+  - q: MaxScore ist 5, links hat 5 Punkte. Welche Bedingung erkennt den Sieg?
+    options:
+      - t: <code>ScoreLeft >= MaxScore</code>
+        ok: true
+        why: Genau. 5 ist grösser oder gleich 5.
+      - t: <code>ScoreLeft > MaxScore</code>
+        why: 5 ist nicht grösser als 5. Es ginge bis 6 weiter.
+      - t: <code>ScoreLeft = MaxScore</code>
+        why: Ein einzelnes <code>=</code> setzt einen Wert, statt zu vergleichen.
+  - q: Was machst du direkt nach einem Tor?
+    options:
+      - t: Punkt zählen, dann <code>ResetBall()</code>
+        ok: true
+        why: Richtig. Danach prüfst du noch, ob jemand gewonnen hat.
+      - t: <code>Reset()</code> aufrufen
+        why: Dann wäre der neue Punkt gleich wieder gelöscht.
+      - t: Die Seite neu laden
+        why: Das Spiel läuft einfach weiter, nur der Ball startet neu.

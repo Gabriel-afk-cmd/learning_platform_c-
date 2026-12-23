@@ -1,0 +1,32 @@
+day: 1
+order: 5
+title: Sequenzdiagramm zeichnen
+hours: 1
+steps:
+  - "Die drei Abläufe zeichnen: Spielstart, ein Frame im Game-Loop und ein Tastendruck."
+  - Einplanen, dass das Spielfeld beim Start automatisch den Fokus bekommt – sonst kommen keine Tastendrücke an.
+topics:
+  - methode
+refs:
+  - to: mvvm
+    label: Abläufe Schritt für Schritt
+walkthrough: []
+quiz:
+  - q: Was zeigt ein Sequenzdiagramm?
+    options:
+      - t: Wer wann wen aufruft
+        ok: true
+        why: Genau. Die Zeit läuft von oben nach unten.
+      - t: Welche Klassen es gibt
+        why: Das zeigt das Klassendiagramm.
+      - t: Wie das Spiel aussieht
+        why: Dafür würdest du eine Skizze der Oberfläche zeichnen.
+  - q: Du drückst W, aber nichts passiert. Was fehlt dem Spielfeld?
+    options:
+      - t: Der Fokus
+        ok: true
+        why: Richtig. Tasten gehen nur an das Element, das gerade den Fokus hat.
+      - t: Ein zweiter Spieler
+        why: Tasten funktionieren auch allein.
+      - t: Ein schnellerer Timer
+        why: Der Timer bewegt das Spiel, aber er empfängt keine Tasten.

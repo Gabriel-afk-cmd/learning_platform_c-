@@ -1,0 +1,56 @@
+title: C#-Selbsttest
+questions:
+  - q: Was ist der Unterschied zwischen einer Klasse und einem Objekt?
+    options:
+      - t: Die Klasse ist der Bauplan, das Objekt das gebaute Exemplar
+        ok: true
+        why: Genau. Mit <code>new</code> baust du beliebig viele Objekte.
+      - t: Das Objekt ist der Bauplan
+        why: "Umgekehrt: Der Bauplan ist die Klasse."
+      - t: Es ist dasselbe
+        why: Aus einer Klasse Paddle entstehen zwei verschiedene Schläger.
+  - q: Wann läuft der Konstruktor?
+    options:
+      - t: Einmal, automatisch bei <code>new</code>
+        ok: true
+        why: Richtig, genau einmal pro Objekt.
+      - t: Bei jedem Aufruf einer Methode
+        why: Nur beim Erstellen des Objekts.
+      - t: Beim Beenden des Programms
+        why: Zum Aufräumen ist <code>Dispose()</code> da.
+  - q: Warum ist <code>ScoreLeft { get; private set; }</code> besser als <code>{ get; set; }</code>?
+    options:
+      - t: Nur die eigene Klasse kann den Wert ändern
+        ok: true
+        why: Genau. Alle anderen dürfen ihn nur lesen.
+      - t: Der Wert kann nie geändert werden
+        why: Die eigene Klasse darf ihn ändern.
+      - t: Niemand sonst kann den Wert lesen
+        why: Lesen dürfen ihn alle.
+  - q: Wie greifst du auf die Konstante <code>FieldWidth</code> zu?
+    options:
+      - t: <code>GameSettings.FieldWidth</code>
+        ok: true
+        why: Richtig, über den Klassennamen.
+      - t: <code>settings.FieldWidth</code>
+        why: Konstanten gehören zur Klasse, nicht zum Objekt.
+      - t: <code>new FieldWidth()</code>
+        why: FieldWidth ist ein Wert, keine Klasse.
+  - q: Warum meldet das ViewModel Änderungen über ein Event?
+    options:
+      - t: Weil es die View nicht kennen darf
+        ok: true
+        why: Genau. Es meldet nur, und wer zuhört, entscheidet selbst.
+      - t: Weil Events schneller sind
+        why: Es geht nicht um Tempo, sondern um Trennung.
+      - t: Weil die View keine Methoden hat
+        why: Sie hätte welche. Das ViewModel soll sie nur nicht kennen.
+  - q: Was ergibt <code>7 / 2</code> in C#?
+    options:
+      - t: <code>3</code>
+        ok: true
+        why: Richtig. Bei zwei <code>int</code> fällt der Rest weg.
+      - t: <code>3.5</code>
+        why: Dafür müsste eine Zahl <code>7.0</code> sein.
+      - t: <code>4</code>
+        why: C# rundet nicht, es schneidet ab.

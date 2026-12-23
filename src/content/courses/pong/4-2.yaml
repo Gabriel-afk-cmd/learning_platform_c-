@@ -1,0 +1,82 @@
+day: 4
+order: 2
+title: 1-Spieler-Modus, Einstellungen, Anleitung
+hours: 2
+steps:
+  - Im 1-Spieler-Modus ruft <code>UpdateGameFrame()</code> den Computergegner aus dem Model auf.
+  - "Einstellungen: Punkte bis zum Sieg und Ballgeschwindigkeit mit festen Auswahl-Schaltflächen (z. B. 3 / 5 / 10) – keine freien Eingabefelder, dann kann nichts Ungültiges eingegeben werden."
+  - "Anleitung: kurzer Text mit Ziel und Tasten, dazu «Zurück zum Menü»."
+topics:
+  - property
+  - const
+refs:
+  - to: hilfe#zeit
+    label: Sparversionen, wenn die Zeit knapp ist
+walkthrough:
+  - text: Im 1-Spieler-Modus lässt du vor jedem Schritt den Computer ziehen.
+    scene:
+      type: code
+      file: PongViewModel.cs
+      lines:
+        - if (!IsTwoPlayerMode)
+        - "{"
+        - "    engine.MoveComputerPaddle();"
+        - "}"
+        - engine.CalculateNextStep();
+      hi:
+        - 0
+        - 2
+  - text: Für die Einstellungen nimmst du feste Auswahl-Schaltflächen. So kann niemand «abc» als Punktzahl eintippen.
+    scene:
+      type: window
+      url: localhost/pong
+      view: menu
+      title: Punkte bis zum Sieg
+      buttons:
+        - "3"
+        - "5"
+        - "10"
+      selected: 1
+  - text: Die Auswahl landet in GameSettings und gilt ab dem nächsten Spiel.
+    scene:
+      type: flow
+      nodes:
+        - t: View
+          sub: Klick auf 10
+          c: view
+        - t: ViewModel
+          sub: gibt weiter
+          c: vm
+        - t: Model
+          sub: MaxScore = 10
+          c: model
+      active: 2
+      labels: []
+  - text: "Die Anleitung braucht nur drei Dinge: Ziel, Tasten und einen Weg zurück."
+    scene:
+      type: window
+      url: localhost/pong
+      view: menu
+      title: Anleitung
+      text: "Triff den Ball. Links: W und S. Rechts: Pfeiltasten."
+      buttons:
+        - Zurück zum Menü
+quiz:
+  - q: Warum feste Schaltflächen statt eines Eingabefelds?
+    options:
+      - t: Es kann nichts Ungültiges eingegeben werden
+        ok: true
+        why: Genau. Fehler, die nicht möglich sind, musst du nicht abfangen.
+      - t: Eingabefelder gibt es in Blazor nicht
+        why: Doch, die gibt es. Sie machen hier nur mehr Arbeit.
+      - t: Schaltflächen laden schneller
+        why: Das macht keinen Unterschied.
+  - q: Wann bewegt sich der rechte Schläger von selbst?
+    options:
+      - t: Wenn <code>IsTwoPlayerMode</code> false ist
+        ok: true
+        why: Richtig, dann spielt der Computer rechts.
+      - t: Immer
+        why: Zu zweit steuert ihn die zweite Person.
+      - t: Wenn <code>IsGameOver</code> true ist
+        why: Dann steht das Spiel still.

@@ -1,0 +1,17 @@
+---
+import { getCollection } from 'astro:content';
+import Base from '../layouts/Base.astro';
+const NAMES = { view: 'View', vm: 'ViewModel', model: 'Model', all: 'Überall' };
+const terms = await getCollection('glossary');
+---
+<Base title="Begriffe">
+  <div class="page wide">
+    <h1>Begriffe</h1>
+    <p class="lead">Die wichtigsten Wörter aus dem Kurs, kurz erklärt. Die Farbe zeigt, zu welchem Teil sie gehören.</p>
+    <dl class="gloss">
+      {terms.map(({ data: x }) => (
+        <div class={`tone-${x.part}`}><dt>{x.term}<span class="tag">{NAMES[x.part]}</span></dt><dd set:html={x.text} /><dd class="ex"><b>Beispiel:</b> <span set:html={x.example} /></dd></div>
+      ))}
+    </dl>
+  </div>
+</Base>

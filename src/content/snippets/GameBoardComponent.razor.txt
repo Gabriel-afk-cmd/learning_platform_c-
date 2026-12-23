@@ -1,0 +1,37 @@
+@* GameBoardComponent.razor *@
+@implements IDisposable
+
+<div class="board" tabindex="0" @ref="board"
+     @onkeydown="KeyDown" @onkeyup="KeyUp" @onkeydown:preventDefault>
+    <div class="ball" style="left:@(Vm.BallX)px; top:@(Vm.BallY)px"></div>
+    @* ... Schläger und Punktestand genauso *@
+</div>
+
+@code {
+    [Parameter] public PongViewModel Vm { get; set; } = default!;
+    private ElementReference board;
+
+    protected override void OnInitialized() => Vm.OnStateChanged += Refresh;
+
+    protected override async Task OnAfterRenderAsync(bool firstRender)
+    {
+        if (firstRender) await board.FocusAsync();   // Fokus, damit Tasten ankommen
+    }
+
+    // Der Timer läuft auf einem eigenen Thread, darum InvokeAsync
+    private void Refresh() => InvokeAsync(StateHasChanged);
+
+    private void KeyDown(KeyboardEventArgs e)
+    {
+        if (e.Code == "KeyW") Vm.SetPaddleDirection(1, -1);
+        // ... KeyS, ArrowUp, ArrowDown
+    }
+
+    private void KeyUp(KeyboardEventArgs e)
+    {
+        if (e.Code == "KeyW" || e.Code == "KeyS") Vm.SetPaddleDirection(1, 0);
+        // ... ArrowUp, ArrowDown für Spieler 2
+    }
+
+    public void Dispose() => Vm.OnStateChanged -= Refresh;   // abmelden!
+}

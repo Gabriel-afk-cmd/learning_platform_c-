@@ -1,0 +1,74 @@
+day: 3
+order: 4
+title: Steuerung per Tastatur
+hours: 2
+steps:
+  - 'Spielfeld fokussierbar machen: <code>tabindex="0"</code> und beim Start automatisch fokussieren (<code>FocusAsync()</code>).'
+  - "<code>@onkeydown</code>: Taste gedrückt → Richtung setzen, z. B. <code>SetPaddleDirection(1, -1)</code>. <code>@onkeyup</code>: Taste losgelassen → Richtung 0."
+  - Bewegt werden die Schläger im Game-Loop. So ist die Bewegung flüssig, und beide Spieler können gleichzeitig drücken.
+  - <code>@onkeydown:preventDefault</code> ergänzen, damit die Pfeiltasten die Seite nicht scrollen.
+hint: Bewege den Schläger nicht direkt bei jedem Tastendruck. Das ruckelt, weil der Browser eine gedrückte Taste nur langsam wiederholt. Merk dir darum die Richtung.
+topics:
+  - methode
+  - if
+refs:
+  - to: hilfe
+    label: Tasten kommen nicht an?
+walkthrough:
+  - text: Tasten kommen nur an, wenn das Feld den Fokus hat. <code>tabindex="0"</code> macht das möglich.
+    scene:
+      type: code
+      file: GameBoardComponent.razor
+      lines:
+        - <div class="board" tabindex="0" @ref="board"
+        - '     @onkeydown="KeyDown"'
+        - '     @onkeyup="KeyUp"'
+        - "     @onkeydown:preventDefault>"
+      hi:
+        - 0
+  - text: "W gedrückt: Merk dir nur die Richtung. −1 heisst nach oben."
+    scene:
+      type: keys
+      pressed:
+        - W
+      note: SetPaddleDirection(1, −1)
+  - text: In jedem Bild rutscht der Schläger ein Stück weiter, solange die Richtung −1 ist.
+    scene:
+      type: court
+      left: 120
+      leftDir: -1
+      right: 200
+      ball:
+        - 420
+        - 260
+  - text: "W losgelassen: Richtung 0, der Schläger bleibt stehen."
+    scene:
+      type: keys
+      pressed: []
+      note: SetPaddleDirection(1, 0)
+  - text: So können beide gleichzeitig drücken, und die Bewegung ist flüssig.
+    scene:
+      type: keys
+      pressed:
+        - W
+        - ↓
+      note: beide Spieler zusammen
+quiz:
+  - q: Warum bewegst du den Schläger nicht direkt beim Tastendruck?
+    options:
+      - t: Weil das ruckelt
+        ok: true
+        why: Genau. Der Browser wiederholt eine gedrückte Taste nur langsam.
+      - t: Weil Blazor das verbietet
+        why: Es ginge schon, es sieht nur schlecht aus.
+      - t: Weil W und S reserviert sind
+        why: Diese Tasten kannst du frei verwenden.
+  - q: Was passiert beim Loslassen von W?
+    options:
+      - t: Die Richtung wird 0
+        ok: true
+        why: Richtig, der Schläger bleibt dort stehen, wo er ist.
+      - t: Der Schläger springt zurück
+        why: Er bleibt stehen. Die Position ändert sich nicht.
+      - t: Die Richtung wird 1
+        why: Dann würde er nach unten weiterfahren.

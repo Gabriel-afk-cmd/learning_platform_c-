@@ -1,0 +1,87 @@
+day: 2
+order: 6
+title: Model prüfen und Tagesabschluss
+hours: 2
+steps:
+  - "Eine Checkliste mit Fällen und erwarteten Ergebnissen schreiben: Ball prallt oben ab, Ball trifft Schläger, Tor links, Tor rechts, Sieg bei MaxScore, Schläger bleibt im Feld, Reset."
+  - Zwei, drei Fälle mit Beispielzahlen von Hand durchrechnen (z. B. Ball bei Y = 2 mit SpeedY = −5).
+  - "Prüfen: Steht im Model irgendetwas von Blazor? Wenn ja, entfernen."
+  - UML-Diagramm anpassen, falls sich etwas geändert hat.
+topics:
+  - namespace
+refs: []
+walkthrough:
+  - text: Schreib für jede Regel einen Fall und das erwartete Ergebnis auf.
+    scene:
+      type: table
+      head:
+        - Fall
+        - Erwartet
+      rows:
+        - - Ball trifft oben
+          - prallt ab
+        - - Ball links hinaus
+          - Punkt rechts
+        - - MaxScore erreicht
+          - Spiel vorbei
+        - - Schläger am Rand
+          - bleibt im Feld
+  - text: "Rechne von Hand: Y ist 2, SpeedY ist −5. Nach dem Schritt ist Y −3."
+    scene:
+      type: table
+      head:
+        - ""
+        - Vorher
+        - Nachher
+      rows:
+        - - PositionY
+          - "2"
+          - −3
+        - - SpeedY
+          - −5
+          - "?"
+      hi: 0
+  - text: −3 liegt über dem Rand. Also muss SpeedY auf +5 springen, und der Ball fliegt nach unten.
+    scene:
+      type: table
+      head:
+        - ""
+        - Vorher
+        - Nachher
+      rows:
+        - - PositionY
+          - "2"
+          - −3
+        - - SpeedY
+          - −5
+          - "+5"
+      hi: 1
+  - text: Schau zum Schluss auf die obersten Zeilen im Model. Steht dort etwas von Blazor, muss es weg.
+    scene:
+      type: code
+      file: GameEngine.cs
+      lines:
+        - using Microsoft.AspNetCore.Components;
+        - ""
+        - namespace Pong.Models;
+      hi:
+        - 0
+quiz:
+  - q: Der Ball ist bei Y = 2 mit SpeedY = −5. Was ist nach einem Schritt richtig?
+    options:
+      - t: Y = −3 und SpeedY wird +5
+        ok: true
+        why: Genau. Er ist über den Rand und wird umgedreht.
+      - t: Y = 7 und SpeedY bleibt −5
+        why: 2 + (−5) ergibt −3, nicht 7.
+      - t: Y = −3 und SpeedY bleibt −5
+        why: Dann flöge er immer weiter nach oben hinaus.
+  - q: Im Model steht <code>using Microsoft.AspNetCore…</code>. Was tust du?
+    options:
+      - t: Entfernen
+        ok: true
+        why: Richtig. Das Model darf nichts von Blazor wissen.
+      - t: Stehen lassen, es stört nicht
+        why: Das Model hängt dann an Blazor. Das verletzt MVVM.
+      - t: Ins ViewModel kopieren
+        why: Auch das ViewModel kommt in diesem Projekt ohne Blazor aus.

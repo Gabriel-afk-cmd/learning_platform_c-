@@ -1,0 +1,70 @@
+- id: blazor
+  part: view
+  term: Blazor
+  text: Framework von Microsoft, mit dem du Web-Oberflächen mit C# statt mit JavaScript baust.
+  example: Dein Spielfeld läuft im Browser, die Logik schreibst du in C#.
+- id: interactive-server
+  part: view
+  term: Interactive Server
+  text: Einstellung, damit die Seite auf Klicks und Tasten reagiert. Der C#-Code läuft auf dem Server, der Browser zeigt das Ergebnis.
+  example: Ohne sie bewegt sich kein Schläger.
+- id: razor-komponente
+  part: view
+  term: Razor-Komponente
+  text: "Eine <code>.razor</code>-Datei: HTML für das Aussehen plus etwas C#. In deinem Projekt ist sie die View."
+  example: GameBoardComponent.razor zeichnet das Spielfeld.
+- id: onclick-onkeydown-onkeyup
+  part: view
+  term: "@onclick, @onkeydown, @onkeyup"
+  text: Damit legst du fest, was bei einem Klick, beim Drücken oder beim Loslassen einer Taste passiert.
+  example: "@onkeydown setzt die Richtung des Schlägers."
+- id: tabindex-und-fokus
+  part: view
+  term: tabindex und Fokus
+  text: Ein HTML-Element bekommt Tastendrücke nur, wenn es fokussiert ist. <code>tabindex="0"</code> macht ein <code>div</code> fokussierbar.
+  example: Das Spielfeld wird beim Start mit <code>FocusAsync()</code> fokussiert.
+- id: statehaschanged-invokeasync
+  part: view
+  term: StateHasChanged / InvokeAsync
+  text: "<code>StateHasChanged</code> sagt Blazor: Zeichne diese Komponente neu. <code>InvokeAsync</code> braucht es, wenn der Aufruf von einem anderen Thread kommt."
+  example: <code>InvokeAsync(StateHasChanged)</code>, wenn der Timer einen Frame meldet.
+- id: game-loop
+  part: vm
+  term: Game-Loop
+  text: Eine Schleife, die das Spiel immer wieder einen Schritt weiterrechnet und neu anzeigt.
+  example: "Alle 16 ms: rechnen, dann anzeigen."
+- id: frame
+  part: vm
+  term: Frame
+  text: Ein einzelner Rechen- und Anzeigeschritt des Spiels. 60 Frames pro Sekunde = alle ca. 16 ms einer.
+  example: In jedem Frame bewegt sich der Ball ein kleines Stück.
+- id: timer
+  part: vm
+  term: Timer
+  text: Ruft eine Methode in festen Abständen auf.
+  example: <code>System.Timers.Timer</code> ruft alle 16 ms <code>UpdateGameFrame()</code> auf.
+- id: event
+  part: vm
+  term: Event
+  text: Eine Meldung, auf die andere Klassen hören können, ohne dass der Absender sie kennt.
+  example: Das ViewModel löst OnStateChanged aus, das Spielfeld hört zu – so kennt das ViewModel die View nicht.
+- id: enum
+  part: vm
+  term: enum
+  text: Eine feste Liste von möglichen Werten.
+  example: <code>enum Screen { Menu, Game, GameOver, Settings, Instructions }</code>
+- id: kollision
+  part: model
+  term: Kollision
+  text: "Zwei Objekte berühren sich. Bei Rechtecken heisst das: Sie überlappen sich."
+  example: Ball trifft Schläger → SpeedX umdrehen.
+- id: mvvm
+  part: all
+  term: MVVM
+  text: "Model–View–ViewModel: ein Programm in drei Teile aufteilen, damit Anzeige und Logik getrennt bleiben."
+  example: Die GameEngine zählt den Punkt, die View zeigt ihn an.
+- id: klassen-und-sequenzdiagramm
+  part: all
+  term: Klassen- und Sequenzdiagramm
+  text: Das Klassendiagramm zeigt, welche Klassen es gibt und wer wen kennt. Das Sequenzdiagramm zeigt, wer wann wen aufruft.
+  example: Spielstart, ein Frame, ein Tastendruck.

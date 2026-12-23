@@ -1,0 +1,37 @@
+---
+import type { GetStaticPaths } from 'astro';
+import { render } from 'astro:content';
+import Scene from '../../components/Scene';
+import TopicDone from '../../components/TopicDone';
+import Base from '../../layouts/Base.astro';
+import { getTasks, getTopics } from '../../lib/course';
+import { taskUrl, url } from '../../lib/paths';
+
+export const getStaticPaths = (async () => {
+  const topics = await getTopics();
+  return topics.map((topic, i) => ({ params: { topic: topic.id }, props: { topic, prev: topics[i - 1], next: topics[i + 1] } }));
+}) satisfies GetStaticPaths;
+
+const { topic, prev, next } = Astro.props;
+const d = topic.data;
+const { Content } = await render(topic);
+const used = (await getTasks()).filter((t) => t.data.topics.includes(topic.id));
+---
+<Base title={d.title} description={d.short}>
+  <div class="page">
+    <nav class="crumb" aria-label="Du bist hier"><a href={url('theorie')}>Theorie</a><span>{d.group}</span></nav>
+    <h1>{d.title}</h1>
+    <p class="lead">{d.short}</p>
+    <Scene scene={d.scene} />
+    {d.analogy && <p class="analogy"><b>Stell dir vor:</b> <span set:html={d.analogy} /></p>}
+    <div class="sheet prose"><Content /></div>
+    {d.warn && <p class="note" set:html={d.warn} />}
+    {d.merke && <p class="merke"><b>Merke:</b> <span set:html={d.merke} /></p>}
+    <div class="row"><TopicDone client:load id={topic.id} /></div>
+    {used.length > 0 && <p class="refs"><span>Brauchst du hier:</span>{used.map((t) => <a href={taskUrl(t.id)}>{t.data.title}</a>)}</p>}
+    <nav class="pager" aria-label="Weitere Themen">
+      {prev ? <a href={url(`theorie/${prev.id}`)}><small>Vorheriges Thema</small>{prev.data.title}</a> : <span></span>}
+      {next && <a href={url(`theorie/${next.id}`)}><small>Nächstes Thema</small>{next.data.title}</a>}
+    </nav>
+  </div>
+</Base>
