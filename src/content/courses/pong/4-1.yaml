@@ -9,6 +9,9 @@ steps:
 topics:
   - enum
   - event
+  - textformatierung
+  - layout
+  - bootstrap
 refs: []
 walkthrough:
   - text: Das Menü besteht aus vier Schaltflächen. Jede ruft eine Methode im ViewModel auf.

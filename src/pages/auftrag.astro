@@ -1,0 +1,52 @@
+---
+import GoalMeter from '../components/GoalMeter';
+import Resources from '../components/Resources.astro';
+import Base from '../layouts/Base.astro';
+import { getMission, getResources, getTasks } from '../lib/course';
+import { refUrl, taskUrl, url } from '../lib/paths';
+
+const goals = await getMission();
+const tasks = new Map((await getTasks()).map((t) => [t.id, t.data.title === 'Tagesabschluss' ? `Tagesabschluss Level ${t.data.day}` : t.data.title]));
+for (const g of goals) for (const t of g.tasks) if (!tasks.has(t)) throw new Error(`auftrag.yaml, ${g.id}: Die Aufgabe ${t} gibt es nicht.`);
+const parts = [...new Set(goals.map((g) => g.part))];
+const resources = await getResources();
+const groups = [...new Set(resources.map((r) => r.group))];
+---
+<Base title="Auftrag" description="Die Ziele des Kurses und alle Links zum Nachlesen.">
+  <div class="page">
+    <h1>Dein Auftrag</h1>
+    <p class="lead">Lerne MVVM kennen, und baue damit dein eigenes Spiel. Diese acht Ziele führen dich durch den ganzen Kurs.</p>
+    <p class="refs"><a href="#ziele">Ziele</a><a href="#vorgehen">Vorgehen</a><a href="#ressourcen">Ressourcen</a></p>
+
+    <div id="ziele" class="mission-parts">
+      {parts.map((part) => (
+        <section><h2>{part}</h2>
+          {goals.filter((g) => g.part === part).map((g) => (
+            <article class="sheet goal" id={g.id}>
+              <h3>{g.text}</h3>
+              <GoalMeter client:load goal={{ id: g.id, part: g.part, text: g.text, tasks: g.tasks }} />
+              <dl>
+                <div><dt>Lesen</dt><dd>{g.learn.map((l) => <a href={refUrl(l.to)}>{l.label}</a>)}</dd></div>
+                <div><dt>Machen</dt><dd>{g.tasks.map((t) => <a href={taskUrl(t)}>{tasks.get(t)}</a>)}</dd></div>
+              </dl>
+              <div class="check"><p><b>Kannst du es erklären?</b> {g.ask}</p>
+                <details class="hint"><summary>Antwort vergleichen</summary><p set:html={g.answer} /></details>
+              </div>
+            </article>
+          ))}
+        </section>
+      ))}
+    </div>
+
+    <section id="vorgehen" class="sheet"><h2>So gehst du vor</h2>
+      <p>Am Anfang ist vieles neu. Du musst nicht alles zu 100 % verstehen. Wichtig ist, dass du weisst, wo du nachschlagen kannst.</p>
+      <p>Am besten lernst du, wenn du etwas direkt anwendest, statt lange darüber zu lesen. Darum haben die Themen zu HTML und CSS <a href={url('theorie#web')}>Übungen, die du gleich auf der Seite löst</a>.</p>
+      <p>Das Ziel ist nicht, möglichst schnell fertig zu sein, sondern möglichst viel zu lernen.</p>
+    </section>
+
+    <section id="ressourcen"><h2>Ressourcen</h2>
+      <p>Zu jedem Link gibt es hier auch ein kurzes Thema auf Deutsch, mit Beispielen aus Pong. Du findest es unter <a href={url('theorie')}>Theorie</a>.</p>
+      {groups.map((g) => <><h3>{g}</h3><Resources items={resources.filter((r) => r.group === g)} /></>)}
+    </section>
+  </div>
+</Base>

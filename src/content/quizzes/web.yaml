@@ -1,0 +1,32 @@
+title: HTML- und CSS-Selbsttest
+questions:
+  - q: 'Welche Schreibweise ist richtig?'
+    options:
+      - { t: "<code>&lt;p&gt;Tor!&lt;/p&gt;</code>", ok: true, why: "Genau. Start-Tag, Inhalt, End-Tag mit Schrägstrich." }
+      - { t: "<code>&lt;p&gt;Tor!&lt;p&gt;</code>", why: "Beim End-Tag fehlt der Schrägstrich. So beginnt ein zweiter Absatz." }
+      - { t: "<code>(p)Tor!(/p)</code>", why: "HTML nimmt spitze Klammern, keine runden." }
+  - q: 'Wie sprichst du in CSS alle Elemente mit <code>class="paddle"</code> an?'
+    options:
+      - { t: "<code>.paddle { … }</code>", ok: true, why: "Richtig. Der Punkt steht für «Klasse»." }
+      - { t: "<code>paddle { … }</code>", why: "Ohne Punkt sucht CSS ein Element namens paddle." }
+      - { t: "<code>#paddle { … }</code>", why: "Das # steht für eine id, und die gibt es nur einmal pro Seite." }
+  - q: 'Du öffnest <code>/pnog</code> statt <code>/pong</code>. Welchen Statuscode erwartest du?'
+    options:
+      - { t: "404", ok: true, why: "Genau: nicht gefunden. Der Server läuft, aber diese Seite gibt es nicht." }
+      - { t: "200", why: "200 heisst, dass alles geklappt hat." }
+      - { t: "500", why: "500 bedeutet, dass im Programm auf dem Server etwas abgestürzt ist." }
+  - q: 'Was macht eine Media Query wie <code>@media (max-width: 600px)</code>?'
+    options:
+      - { t: "Ihre Regeln gelten nur bis zu dieser Fensterbreite", ok: true, why: "Richtig. So sieht die Seite auf dem Handy anders aus." }
+      - { t: "Sie lädt Bilder und Videos", why: "Der Name täuscht. Gemeint ist das Gerät, nicht ein Video." }
+      - { t: "Sie macht jedes Element 600 Pixel breit", why: "Sie prüft nur eine Bedingung und ändert selbst keine Grösse." }
+  - q: 'Dein Spielfeld besteht aus <code>div</code>s statt aus <code>&lt;canvas&gt;</code>. Warum?'
+    options:
+      - { t: "Canvas brauchte zusätzlich JavaScript", ok: true, why: "Genau. Mit divs und CSS bleibst du bei C#." }
+      - { t: "Canvas kann keine Rechtecke zeichnen", why: "Doch, mit fillRect. Es braucht dafür aber JavaScript." }
+      - { t: "Canvas läuft in keinem Browser mehr", why: "Alle heutigen Browser können es, auch das Spiel auf der Startseite nutzt es." }
+  - q: 'Woher kommt das Aussehen bei <code>class="btn btn-primary"</code>?'
+    options:
+      - { t: "Aus dem CSS von Bootstrap", ok: true, why: "Richtig. Bootstrap liefert fertige Klassen." }
+      - { t: "Aus dem HTML-Standard", why: "HTML kennt diese Namen nicht. Ohne Bootstrap passiert nichts." }
+      - { t: "Aus deinem ViewModel", why: "Das ViewModel weiss nichts vom Aussehen." }

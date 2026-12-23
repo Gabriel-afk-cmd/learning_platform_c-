@@ -6,7 +6,7 @@ import Scene from '../../components/Scene';
 import Steps from '../../components/Steps';
 import Walkthrough from '../../components/Walkthrough';
 import Base from '../../layouts/Base.astro';
-import { findVideo, getTaskMeta, getTasks, getTopics } from '../../lib/course';
+import { findVideo, getMission, getTaskMeta, getTasks, getTopics } from '../../lib/course';
 import { refUrl, taskUrl, url } from '../../lib/paths';
 import { getCollection } from 'astro:content';
 
@@ -25,6 +25,7 @@ const own = t.topics.map((id) => {
   if (!topic) throw new Error(`Aufgabe ${task.id}: Das Thema «${id}» gibt es nicht in src/content/theory.`);
   return topic;
 });
+const goals = (await getMission()).filter((g) => g.tasks.includes(task.id));
 const video = findVideo(task.id);
 ---
 <Base title={t.title} description={`Level ${t.day}: ${t.title}`}>
@@ -32,6 +33,7 @@ const video = findVideo(task.id);
     <nav class="crumb" aria-label="Du bist hier"><a href={url()}>Kurs</a><span>Level {t.day}, Aufgabe {t.order}</span></nav>
     <h1>{t.title}</h1>
     <p class="lead">Rechne mit etwa {t.hours} {t.hours === 1 ? 'Stunde' : 'Stunden'}.</p>
+    {goals.length > 0 && <p class="refs"><span>Ziel aus dem Auftrag:</span>{goals.map((g) => <a href={url(`auftrag#${g.id}`)}>{g.text}</a>)}</p>}
     {t.order === 1 && <div class="sheet day"><p><b>Ziel von Level {t.day}:</b> {level.goal}</p><p>Am Schluss hast du {level.result}</p><p set:html={level.tip} /></div>}
 
     <section class="stage">

@@ -6,7 +6,8 @@ steps:
   - "Falls du schon Notizen zu MVVM hast, lies sie durch. Sonst starte mit der Seite «MVVM & Abläufe»: Was machen Model, ViewModel und View?"
   - "Für dein Pong aufschreiben: Was gehört ins Model, was ins ViewModel, was in die View? Vergleiche es mit der Übersicht auf «MVVM & Abläufe»."
   - "Diese Regel einprägen: Trifft der Ball die Wand <b>oben oder unten</b>, prallt er ab. Geht er <b>links oder rechts</b> hinaus, bekommt der Gegner einen Punkt und der Ball startet wieder in der Mitte."
-topics: []
+topics:
+  - mvc-mvp-mvvm
 refs:
   - to: mvvm
     label: MVVM & Abläufe

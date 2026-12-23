@@ -15,6 +15,13 @@ export async function getTopics() {
   return (await getCollection('theory')).sort((a, b) => a.data.order - b.data.order);
 }
 
+export async function getMission() {
+  return (await getCollection('auftrag')).map((g) => ({ id: g.id, ...g.data })).sort((a, b) => a.order - b.order);
+}
+export async function getResources() {
+  return (await getCollection('resources')).map((r) => r.data).sort((a, b) => a.order - b.order);
+}
+
 /** Sucht beim Bauen nach public/videos/<Aufgabe>.mp4, dazu optional .jpg (Vorschaubild) und .vtt (Untertitel). */
 export function findVideo(id: string) {
   const has = (ext: string) => existsSync(join(process.cwd(), 'public', 'videos', `${id}.${ext}`));

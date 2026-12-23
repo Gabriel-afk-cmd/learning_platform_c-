@@ -9,6 +9,8 @@ steps:
 topics:
   - property
   - const
+  - datenstrukturen
+  - formulare
 refs:
   - to: hilfe#zeit
     label: Sparversionen, wenn die Zeit knapp ist

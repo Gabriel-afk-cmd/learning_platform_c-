@@ -8,7 +8,7 @@ import { url } from '../../lib/paths';
 
 const topics = await getTopics();
 const groups = [...new Set(topics.map((t) => t.data.group))];
-const quiz = (await getEntry('quizzes', 'csharp'))!.data;
+const quizzes = [(await getEntry('quizzes', 'csharp'))!.data, (await getEntry('quizzes', 'web'))!.data];
 ---
 <Base title="Theorie">
   <div class="page wide">
@@ -18,13 +18,13 @@ const quiz = (await getEntry('quizzes', 'csharp'))!.data;
       <b>MVVM &amp; Abläufe</b><span>Wie Model, ViewModel und View zusammenarbeiten. Am besten liest du das zuerst.</span>
     </a>
     {groups.map((g) => (
-      <section>
+      <section id={g.startsWith('HTML') ? 'web' : undefined}>
         <h2>{g}</h2>
         <ul class="topics">
-          {topics.filter((t) => t.data.group === g).map((x) => <li><a href={url(`theorie/${x.id}`)}><Scene scene={x.data.scene} thumb /><b>{x.data.title}</b><span>{x.data.short}</span></a></li>)}
+          {topics.filter((t) => t.data.group === g).map((x) => <li><a href={url(`theorie/${x.id}`)}><Scene scene={x.data.scene} thumb /><b>{x.data.title}</b><span>{x.data.short}</span>{x.data.lab && <em class="tag">mit Übung</em>}</a></li>)}
         </ul>
       </section>
     ))}
-    <section class="sheet" id="test"><h2>{quiz.title}</h2><Quiz client:visible questions={quiz.questions} /></section>
+    {quizzes.map((quiz) => <section class="sheet"><h2>{quiz.title}</h2><Quiz client:visible questions={quiz.questions} /></section>)}
   </div>
 </Base>

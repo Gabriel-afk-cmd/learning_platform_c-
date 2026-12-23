@@ -1,0 +1,8 @@
+---
+interface Props { items: { title: string; by: string; lang: 'de' | 'en'; url: string; text: string }[] }
+---
+<ul class="links">
+  {Astro.props.items.map((r) => (
+    <li><a href={r.url} target="_blank" rel="noreferrer">{r.title}<span class="sr"> (neuer Tab)</span></a><span>{r.text}</span><small>{r.by}, {r.lang === 'de' ? 'Deutsch' : 'Englisch'}</small></li>
+  ))}
+</ul>

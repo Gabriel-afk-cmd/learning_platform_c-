@@ -8,6 +8,7 @@ steps:
   - "Fehler nach Wichtigkeit sortieren: zuerst Spielfehler, dann Darstellung."
 topics:
   - if
+  - responsive
 refs:
   - to: hilfe
     label: Häufige Probleme

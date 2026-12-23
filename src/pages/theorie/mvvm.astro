@@ -1,8 +1,10 @@
 ---
 import { getEntry } from 'astro:content';
 import Quiz from '../../components/Quiz';
+import Resources from '../../components/Resources.astro';
 import Scene from '../../components/Scene';
 import Base from '../../layouts/Base.astro';
+import { getResources } from '../../lib/course';
 import type { Scene as SceneData } from '../../lib/scenes';
 import { url } from '../../lib/paths';
 
@@ -47,6 +49,12 @@ const classes = [
   { c: 'model', name: 'Ball und Paddle', text: 'PositionX, PositionY, SpeedX, SpeedY, Width, Height.' },
   { c: 'model', name: 'GameSettings', text: 'MaxScore, BallStartSpeed, FieldWidth, FieldHeight.' },
 ];
+const links = (await getResources()).filter((r) => r.topic === 'mvvm');
+const others = [
+  ['Wecker', 'Weckzeiten, Regel «klingelt um 7:00»', 'Text «noch 6 Std. 20 Min.», Methode zum Ausschalten', 'Zifferblatt, Schalter'],
+  ['Musik-App', 'Songs, Playlist, Lautstärke', 'Aktueller Titel als Text, Weiter und Pause', 'Cover, Fortschrittsbalken, Tasten'],
+  ['Webshop', 'Artikel, Preis, Rabattregel', 'Total als «CHF 49.90», Artikel hinzufügen', 'Produktliste, Warenkorb-Knopf'],
+];
 ---
 <Base title="MVVM & Abläufe">
   <div class="page">
@@ -60,16 +68,22 @@ const classes = [
     <p class="analogy"><b>Stell dir ein Stadion vor:</b> Das Model ist das Spiel auf dem Rasen, mit Schiedsrichter. Das ViewModel ist die Regie, die den Spielstand vorbereitet. Die View ist die Anzeigetafel. Das Spiel auf dem Rasen weiss nicht, dass es eine Anzeigetafel gibt.</p>
     <p class="merke"><b>Goldene Regel:</b> Die View kennt das ViewModel, das ViewModel kennt das Model, nie umgekehrt. Änderungen meldet das ViewModel nur über Events.</p>
 
-    {flows.map((f) => (
-      <section class="sheet"><h2>{f.title}</h2>
+    {flows.map((f, i) => (
+      <section class="sheet" id={i === 0 ? 'ablaeufe' : undefined}><h2>{f.title}</h2>
         <ol class="seq">{f.steps.map(([who, text]) => <li class={`tone-${who}`}><b class="tag">{NAME[who]}</b><span set:html={text} /></li>)}</ol>
       </section>
     ))}
 
-    <section>
+    <section id="klassen">
       <h2>Alle Klassen im Überblick</h2>
       <dl class="gloss one">{classes.map((c) => <div class={`tone-${c.c}`}><dt>{c.name}<span class="tag">{NAME[c.c]}</span></dt><dd>{c.text}</dd></div>)}</dl>
     </section>
+    <section class="sheet prose" id="beispiele">
+      <h2>Beispiele aus anderen Apps</h2>
+      <p>Die Aufteilung funktioniert nicht nur bei Pong. Überleg dir zuerst selbst, was wohin gehört, und vergleiche dann.</p>
+      <table><thead><tr><th>App</th><th>Model</th><th>ViewModel</th><th>View</th></tr></thead><tbody>{others.map(([a, ...r]) => <tr><th scope="row">{a}</th>{r.map((x) => <td>{x}</td>)}</tr>)}</tbody></table>
+    </section>
+    <section><h2>Mehr dazu</h2><Resources items={links} /></section>
     <section class="sheet"><h2>{quiz.title}</h2><Quiz client:visible questions={quiz.questions} /></section>
   </div>
 </Base>

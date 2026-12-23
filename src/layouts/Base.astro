@@ -13,7 +13,7 @@ import { url } from '../lib/paths';
 interface Props { title?: string; description?: string }
 const { title, description = SITE.description } = Astro.props;
 const tasks = await getTaskMeta();
-const nav = [['', 'Kurs'], ['theorie', 'Theorie'], ['begriffe', 'Begriffe'], ['hilfe', 'Hilfe'], ['erfolge', 'Erfolge']];
+const nav = [['', 'Kurs'], ['auftrag', 'Auftrag'], ['theorie', 'Theorie'], ['begriffe', 'Begriffe'], ['hilfe', 'Hilfe'], ['erfolge', 'Erfolge']];
 const here = Astro.url.pathname;
 const active = (p: string) => (p ? here.startsWith(url(p)) : here === url() || here.startsWith(url('pong')));
 ---

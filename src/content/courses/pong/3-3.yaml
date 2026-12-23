@@ -8,10 +8,14 @@ steps:
   - "<code>GameBoardComponent.razor</code>: ein Spielfeld-<code>div</code> mit fester Grösse. Ball und Schläger sind <code>div</code>s mit <code>position: absolute</code>; die Position kommt aus dem ViewModel."
   - Den Punktestand mit ScoreDisplayText anzeigen.
   - Auf die Events hören und sich beim Verlassen wieder abmelden (<code>IDisposable</code>).
-hint: Nimm CSS-Positionierung statt <code>&lt;canvas&gt;</code>. Canvas braucht JavaScript – das macht das Projekt unnötig schwierig.
+hint: Nimm CSS-Positionierung statt <code>&lt;canvas&gt;</code>. Canvas braucht JavaScript, und das macht das Projekt unnötig schwierig.
 topics:
   - interface
   - event
+  - css
+  - html-klassen
+  - dom
+  - canvas
 refs:
   - to: hilfe
     label: "Code-Beispiel: Spielfeld"

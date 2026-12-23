@@ -84,6 +84,12 @@ export function toggleTopic(p: Progress, id: string, now: Date): Progress {
   return touchDay({ ...p, theory }, now);
 }
 
+/** Themen mit Übung. Der Test vergleicht die Liste mit den Dateien in src/content/theory. */
+export const LAB_TOPICS = ['bootstrap', 'css', 'formulare', 'html-elemente', 'html-klassen', 'layout', 'responsive', 'textformatierung'];
+
+export interface MissionGoal { id: string; part: string; text: string; tasks: string[] }
+export const goalDone = (p: Progress, g: MissionGoal) => g.tasks.filter((t) => p.done[t]).length;
+
 export function taskPoints(p: Progress, t: TaskMeta): number {
   return t.hours * POINTS.perHour + (p.quiz[t.id]?.firstTry ? POINTS.firstTry : 0);
 }
@@ -146,5 +152,6 @@ export const BADGES: Badge[] = [
   { id: 'day4', name: 'Pong-Profi', text: 'Level 4 abgeschlossen', earned: dayDone(4) },
   { id: 'sharp', name: 'Volltreffer', text: '5 Tests beim ersten Versuch gelöst', earned: (p) => Object.values(p.quiz).filter((q) => q.firstTry).length >= 5 },
   { id: 'streak', name: 'Dranbleiber', text: 'An 3 Tagen gelernt', earned: (p) => p.days.length >= 3 },
+  { id: 'web', name: 'Webwerkstatt', text: 'Alle Übungen zu HTML und CSS gelöst', earned: (p) => LAB_TOPICS.every((id) => p.theory[id]) },
   { id: 'theory', name: 'Nachschlagewerk', text: 'Alle Theorie-Themen verstanden', earned: (p, _t, n) => n > 0 && Object.keys(p.theory).length >= n },
 ];

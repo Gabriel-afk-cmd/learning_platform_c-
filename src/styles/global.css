@@ -123,7 +123,7 @@ body { font-variant-ligatures: none; }
 .topics li { display: grid; }
 .topics a { display: flex; flex-direction: column; background: var(--sheet); color: var(--ink); text-decoration: none; padding: .8rem; gap: .35rem; --edge: var(--cabinet-dark); }
 .topics a:hover { --edge: var(--coin); }
-.topics b { font: 400 1.42rem/1.2 var(--display); margin-top: .4rem; }
+.topics a > b { font: 400 1.42rem/1.2 var(--display); margin-top: .4rem; }
 .feature { background: var(--coin); color: var(--ink); text-decoration: none; padding: 1.1rem 1.3rem; margin: 4px; display: grid; gap: .2rem; --edge: #fff; }
 .feature b { font: 400 1.89rem var(--display); }
 
@@ -238,7 +238,32 @@ body { font-variant-ligatures: none; }
 .goals { display: grid; gap: .5rem; } .goals li { padding-left: 2.2rem; position: relative; } .goals li::before { content: ''; position: absolute; left: 0; top: .15em; width: 1.3rem; height: 1.3rem; border: 3px solid var(--ink); } .goals .got::before { content: '✓'; background: #2ed39b; font: 700 1rem/1 var(--body); display: grid; place-items: center; }
 .warn { background: #ffdfe7; color: var(--ink); padding: 1rem; max-width: none; display: grid; gap: .7rem; }
 
+/* Auftrag */
+.mission { max-width: 1400px; margin: auto; padding: 1rem clamp(1rem, 4vw, 3rem) 3rem; display: grid; grid-template-columns: minmax(0, 4fr) minmax(0, 4.5fr) minmax(0, 4.5fr); gap: 1.25rem 3rem; }
+.mission header { display: grid; gap: .6rem; justify-items: start; align-content: start; color: var(--on-dark-soft); } .mission h2 { color: var(--on-dark); } .mission .level-count { color: var(--coin); font-weight: 700; }
+.mission h3 { margin: 0 0 .4rem; }
+.mission li { display: grid; gap: .3rem; padding: .55rem 0; border-top: 2px solid var(--cabinet-light); } .mission li a { text-underline-offset: .25em; }
+.meter { display: inline-flex; flex-wrap: wrap; align-items: center; gap: .6rem; } .meter > span { display: flex; gap: 4px; } .meter i { width: 12px; height: 12px; background: #6a5fc4; } .meter .on { background: var(--coin); } .meter small { font-size: .95rem; }
+.sheet .meter i { background: #a9b0cc; } .sheet .meter .on { background: var(--ok); }
+.mission-parts { display: grid; grid-template-columns: minmax(0, 1fr); }
+.goal { display: grid; grid-template-columns: minmax(0, 1fr); gap: .9rem; scroll-margin-top: 1.5rem; } .goal h3 { margin: 0; } .goal:target { --edge: var(--coin); }
+.goal dl { display: grid; gap: .5rem; } .goal dl div { display: grid; grid-template-columns: 5.5rem 1fr; } .goal dt { font-weight: 700; } .goal dd { display: flex; flex-wrap: wrap; gap: .2rem 1.2rem; }
+.check { background: #fff0b8; padding: .8rem 1rem; }
+.links { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 300px), 1fr)); gap: 1rem; } .links li { background: var(--sheet); color: var(--ink); padding: .9rem 1.1rem; display: grid; align-content: start; gap: .2rem; } .links a { font: 400 1.42rem/1.2 var(--display); text-underline-offset: .2em; } .links small { font-size: .95rem; color: var(--ink-soft); }
+.links :focus-visible { outline-color: #2147b3; outline-offset: 2px; }
+
+/* Übung mit Vorschau */
+.lab-cols { display: grid; grid-template-columns: minmax(0, 1fr); gap: 1.2rem; } .lab-cols > * { display: grid; grid-template-rows: auto 1fr; gap: .4rem; font-weight: 700; }
+.lab textarea { font: 400 .95rem/1.55 var(--code); width: 100%; background: var(--screen); color: var(--on-dark); border: 0; padding: .9rem 1rem; resize: vertical; tab-size: 2; font-variant-ligatures: none; white-space: pre; overflow: auto; }
+.lab-frame { overflow-x: auto; background: #fff; border: 3px solid var(--ink); min-height: 14rem; display: grid; } .lab iframe { border: 0; height: 100%; min-height: 14rem; background: #fff; }
+.lab pre { background: var(--screen); color: var(--on-dark); padding: 1rem; overflow-x: auto; margin: .4rem 0 0; } .lab .btn[aria-pressed='true'] { background: var(--coin); }
+.lab-won { background: var(--coin); padding: .9rem 1.1rem; max-width: none; font-size: 1.15rem; }
+.prose ul { list-style: square; padding-left: 1.3rem; display: grid; gap: .35rem; } .prose ul.files { list-style: none; padding-left: 0; } .prose li code, .goals code { background: rgb(25 26 63 / .09); padding: .08em .3em; overflow-wrap: anywhere; }
+.topics .tag { justify-self: start; align-self: start; font-style: normal; background: var(--coin); }
+
 @media (max-width: 860px) {
+  .mission { grid-template-columns: minmax(0, 1fr); }
+  .goal dl div { grid-template-columns: 1fr; }
   .hero, .level { grid-template-columns: minmax(0, 1fr); }
   .status { margin-left: 0; width: 100%; }
   .top nav { margin-left: -.75rem; }

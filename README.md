@@ -1,6 +1,6 @@
 # Pong Quest
 
-Eine Lernplattform auf Deutsch: In vier Levels und 22 Aufgaben entsteht ein Pong mit Blazor, C# und MVVM. Jede Aufgabe führt durch Anschauen, Verstehen, Machen, Testen und Abschliessen. Dafür gibt es Punkte, Abzeichen und neue Teile für das Spiel auf der Startseite.
+Eine Lernplattform auf Deutsch: In vier Levels und 22 Aufgaben entsteht ein Pong mit Blazor, C# und MVVM. Den Rahmen bildet ein Auftrag mit acht Zielen: MVVM verstehen, die Architektur planen und das Spiel umsetzen. Jede Aufgabe führt durch Anschauen, Verstehen, Machen, Testen und Abschliessen. Dafür gibt es Punkte, Abzeichen und neue Teile für das Spiel auf der Startseite.
 
 Es gibt keinen Server und kein Login. Der Fortschritt liegt nur im Browser der lernenden Person und lässt sich auf der Seite «Erfolge» als Datei sichern.
 
@@ -30,11 +30,13 @@ GitHub nimmt keine Dateien über 100 MB an, und die ganze Seite darf höchstens 
 | `src/content/courses/pong/` | eine Datei pro Aufgabe: Schritte, Bilder, Test |
 | `src/content/levels/pong/` | Ziel und Tipp pro Level |
 | `src/content/theory/` | eine Datei pro Theorie-Thema |
+| `src/content/auftrag.yaml` | Ziele des Auftrags und die Aufgaben, die dazu gehören |
+| `src/content/resources.yaml` | Links zum Nachlesen, je mit passendem Theorie-Thema |
 | `src/content/quizzes/` | freie Übungen |
 | `src/content/glossary.yaml` | Begriffe |
 | `src/config.ts` | Name der Plattform |
 
-Bei Testfragen steht `ok: true` bei der richtigen Antwort. Die Seite verschiebt die Reihenfolge selbst. Die Bildtypen für `scene` stehen in `src/lib/scenes.ts`.
+Bei Testfragen steht `ok: true` bei der richtigen Antwort. Die Seite verschiebt die Reihenfolge selbst. Ein Theorie-Thema mit `lab` bekommt eine Übung mit Vorschau. Trag seine id dann auch in `LAB_TOPICS` in `src/lib/progress.ts` ein. Die Bildtypen für `scene` stehen in `src/lib/scenes.ts`.
 
 ## Aufbau
 

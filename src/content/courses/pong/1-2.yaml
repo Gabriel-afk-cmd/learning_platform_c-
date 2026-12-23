@@ -9,6 +9,8 @@ steps:
 hint: Ohne <code>@rendermode InteractiveServer</code> reagiert die Seite weder auf Klicks noch auf Tasten.
 topics:
   - namespace
+  - html-elemente
+  - http-status
 refs:
   - to: hilfe
     label: Projekt-Einstellungen ansehen
