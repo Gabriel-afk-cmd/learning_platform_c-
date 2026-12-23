@@ -72,6 +72,12 @@ export function canFinish(p: Progress, t: TaskMeta): boolean {
   return new Set(p.steps[t.id] ?? []).size >= t.steps && p.quiz[t.id]?.solved === true;
 }
 
+/** Wie weit eine Aufgabe ist, von 0 bis 1. Der Test zählt wie ein Schritt. */
+export function taskShare(p: Progress, t: TaskMeta): number {
+  if (p.done[t.id]) return 1;
+  return (new Set(p.steps[t.id] ?? []).size + (p.quiz[t.id]?.solved ? 1 : 0)) / (t.steps + 1);
+}
+
 export function finishTask(p: Progress, t: TaskMeta, now: Date): Progress {
   if (p.done[t.id] || !canFinish(p, t)) return p;
   return touchDay({ ...p, done: { ...p.done, [t.id]: now.toISOString() } }, now);
@@ -118,18 +124,34 @@ export function streak(p: Progress, now: Date): number {
 
 export const nextTask = (p: Progress, tasks: TaskMeta[]) => tasks.find((t) => !p.done[t.id]);
 
-/** Teile des Spiels auf der Startseite. Jeder Teil gehört zu der Aufgabe, in der man ihn selbst baut. */
+/** Teile des Spiels auf der Startseite. Jede Aufgabe bringt genau ein Teil. */
 export const PARTS = [
-  { id: 'power', task: '1-1', name: 'Strom', text: 'Der Bildschirm geht an.' },
-  { id: 'field', task: '1-3', name: 'Spielfeld', text: 'Rand und Mittellinie erscheinen.' },
-  { id: 'figures', task: '2-1', name: 'Ball und Schläger', text: 'Ball und Schläger stehen auf dem Feld.' },
+  { id: 'power', task: '0-1', name: 'Strom', text: 'Der Bildschirm geht an und sagt Hallo.' },
+  { id: 'bars', task: '0-2', name: 'Farben', text: 'Fünf Farbbalken leuchten auf.' },
+  { id: 'title', task: '0-3', name: 'Titel', text: 'Der Schriftzug PONG erscheint.' },
+  { id: 'stars', task: '0-4', name: 'Sterne', text: 'Eine ganze Liste von Sternen im Hintergrund.' },
+  { id: 'border', task: '1-1', name: 'Wände', text: 'Oben und unten bekommt das Feld eine Wand.' },
+  { id: 'tube', task: '1-2', name: 'Bildröhre', text: 'Feine Zeilen wie bei einem alten Fernseher.' },
+  { id: 'field', task: '1-3', name: 'Mittellinie', text: 'Das Feld ist in zwei Seiten geteilt.' },
+  { id: 'plan', task: '1-4', name: 'Umrisse', text: 'Ball und Schläger sind als Plan eingezeichnet.' },
+  { id: 'path', task: '1-5', name: 'Flugbahn', text: 'Du siehst, wohin der Ball fliegen wird.' },
+  { id: 'glow', task: '1-6', name: 'Leuchten', text: 'Alles auf dem Feld leuchtet.' },
+  { id: 'figures', task: '2-1', name: 'Ball und Schläger', text: 'Aus den Umrissen werden echte Figuren.' },
   { id: 'serve', task: '2-2', name: 'Anstoss', text: 'Der Ball startet aus der Mitte.' },
   { id: 'bounce', task: '2-3', name: 'Abprallen', text: 'Der Ball prallt an Wänden und Schlägern ab.' },
   { id: 'score', task: '2-4', name: 'Punkte', text: 'Tore werden gezählt.' },
   { id: 'computer', task: '2-5', name: 'Computergegner', text: 'Der rechte Schläger spielt mit.' },
+  { id: 'trail', task: '2-6', name: 'Ballspur', text: 'Der Ball zieht eine Spur hinter sich her.' },
+  { id: 'names', task: '3-1', name: 'Namen', text: 'Über den Punkten steht, wer spielt.' },
+  { id: 'flash', task: '3-2', name: 'Blitz', text: 'Der Schläger blitzt auf, wenn er trifft.' },
+  { id: 'spin', task: '3-3', name: 'Winkel', text: 'Triffst du am Rand des Schlägers, fliegt der Ball steiler.' },
   { id: 'keys', task: '3-4', name: 'Steuerung', text: 'Du steuerst den linken Schläger.' },
+  { id: 'rally', task: '3-5', name: 'Ballwechsel', text: 'Das Spiel zählt, wie oft ihr den Ball zurückspielt.' },
   { id: 'menu', task: '4-1', name: 'Zwei Spieler', text: 'Du wählst 1 oder 2 Spieler, und jemand kann gewinnen.' },
   { id: 'options', task: '4-2', name: 'Einstellungen', text: 'Du wählst Tempo und Punkte bis zum Sieg.' },
+  { id: 'pause', task: '4-3', name: 'Pausentaste', text: 'Mit P hältst du das Spiel an.' },
+  { id: 'themes', task: '4-4', name: 'Farbwelten', text: 'Du wählst, wie dein Pong aussieht.' },
+  { id: 'fireworks', task: '4-5', name: 'Feuerwerk', text: 'Nach dem Sieg wird gefeiert.' },
 ] as const;
 
 export type PartId = (typeof PARTS)[number]['id'];
@@ -144,6 +166,7 @@ const dayDone = (day: number) => (p: Progress, tasks: TaskMeta[]) => {
 
 export const BADGES: Badge[] = [
   { id: 'start', name: 'Münze eingeworfen', text: 'Erste Aufgabe geschafft', earned: (p, t) => t.some((x) => p.done[x.id]) },
+  { id: 'day0', name: 'Aufgewärmt', text: 'Aufwärmen abgeschlossen', earned: dayDone(0) },
   { id: 'class', name: 'Baumeister', text: 'Erste eigene Klassen gebaut', earned: (p) => !!p.done['2-1'] },
   { id: 'ball', name: 'Er fliegt!', text: 'Der Ball bewegt sich im Browser', earned: (p) => !!p.done['3-3'] },
   { id: 'day1', name: 'Architekt', text: 'Level 1 abgeschlossen', earned: dayDone(1) },

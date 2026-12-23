@@ -3,64 +3,80 @@ order: 5
 title: Abschlussprüfung
 hours: 1
 steps:
-  - Projekt neu starten und je eine Runde im 1- und 2-Spieler-Modus bis zum Sieg spielen.
-  - Prüfen, ob Projekt, Klassendiagramm, Sequenzdiagramm und Erklärung vorhanden sind.
-  - Festhalten, was du gelernt hast und was du noch nachschlagen möchtest.
-topics: []
+- do: Spiel zum Abschluss zwei Runden
+  text: Starte das Projekt frisch und spiel je eine Runde allein und zu zweit, bis jemand gewinnt.
+  tips:
+  - Läuft noch ein altes Programm, stoppe es im Terminal mit Ctrl+C.
+  code:
+  - file: Terminal
+    how: run
+    lang: bash
+    src: dotnet run
+  check: Beide Runden enden mit der Game-Over-Anzeige.
+- do: Prüfe, ob alles da ist
+  text: Leg Projekt, Klassendiagramm, Sequenzdiagramm und deine Erklärung an einem Ort zusammen.
+  tips:
+  - Öffne die Seite «Auftrag». Kannst du bei allen acht Zielen die Frage beantworten?
+  answer: 'Vier Dinge gehören dazu: das Projekt, das Klassendiagramm, das Sequenzdiagramm und die Erklärung.'
+- do: Schreib auf, was du jetzt kannst
+  text: Notiere drei Dinge, die du gelernt hast, und eines, das du noch nachschlagen willst. Vergleich es mit deinen Notizen aus Level 1.
+  tips:
+  - Denk an den ersten Tag zurück. Was hättest du damals nicht verstanden?
+  answer: 'Ein Beispiel: «Ich kann Klassen schreiben, weiss, was ein Event ist, und kann MVVM erklären. Nachschlagen will ich Interfaces.»'
 refs: []
 walkthrough:
-  - text: Starte alles neu und spiel je eine Runde allein und zu zweit, bis jemand gewinnt.
-    scene:
-      type: court
-      ball:
-        - 300
-        - 300
-      ghost:
-        - - 420
-          - 240
-        - - 360
-          - 270
-      left: 250
-      right: 180
-      score: "4 : 4"
-  - text: Kontrolliere, ob alles für die Abgabe da ist.
-    scene:
-      type: list
-      title: Abgabe
-      items:
-        - Projekt
-        - Klassendiagramm
-        - Sequenzdiagramm
-        - Erklärung
-  - text: Schreib drei Dinge auf, die du jetzt kannst, und eines, das du noch nachschlagen willst.
-    scene:
-      type: table
-      head:
-        - Kann ich
-        - Schaue ich noch an
-      rows:
-        - - Klassen und Objekte
-          - Threads und InvokeAsync
-        - - Events verwenden
-          - ""
-        - - MVVM erklären
-          - ""
+- text: Starte alles neu und spiel je eine Runde allein und zu zweit, bis jemand gewinnt.
+  scene:
+    type: court
+    ball:
+    - 300
+    - 300
+    ghost:
+    - - 420
+      - 240
+    - - 360
+      - 270
+    left: 250
+    right: 180
+    score: '4 : 4'
+- text: Kontrolliere, ob alles für die Abgabe da ist.
+  scene:
+    type: list
+    title: Abgabe
+    items:
+    - Projekt
+    - Klassendiagramm
+    - Sequenzdiagramm
+    - Erklärung
+- text: Schreib drei Dinge auf, die du jetzt kannst, und eines, das du noch nachschlagen willst.
+  scene:
+    type: table
+    head:
+    - Kann ich
+    - Schaue ich noch an
+    rows:
+    - - Klassen und Objekte
+      - Threads und InvokeAsync
+    - - Events verwenden
+      - ''
+    - - MVVM erklären
+      - ''
 quiz:
-  - q: Du willst später einen dritten Schwierigkeitsgrad einbauen. Wo änderst du etwas an der Regel?
-    options:
-      - t: Im Model
-        ok: true
-        why: Genau. Die View bekommt nur eine Schaltfläche mehr.
-      - t: In der View
-        why: Dort kommt nur die Schaltfläche hin, nicht die Regel.
-      - t: Im Sequenzdiagramm
-        why: Das Diagramm beschreibt den Ablauf, es ändert ihn nicht.
-  - q: Was ist der grösste Vorteil von MVVM in deinem Pong?
-    options:
-      - t: Du kannst die Anzeige ändern, ohne die Regeln anzufassen
-        ok: true
-        why: Richtig. Jeder Teil hat seine eigene Aufgabe.
-      - t: Das Spiel läuft schneller
-        why: Das Tempo ändert sich dadurch nicht.
-      - t: Es braucht weniger Dateien
-        why: Es sind sogar mehr, dafür ist jede einfacher.
+- q: Du willst später einen dritten Schwierigkeitsgrad einbauen. Wo änderst du etwas an der Regel?
+  options:
+  - t: Im Model
+    ok: true
+    why: Genau. Die View bekommt nur eine Schaltfläche mehr.
+  - t: In der View
+    why: Dort kommt nur die Schaltfläche hin, nicht die Regel.
+  - t: Im Sequenzdiagramm
+    why: Das Diagramm beschreibt den Ablauf, es ändert ihn nicht.
+- q: Was ist der grösste Vorteil von MVVM in deinem Pong?
+  options:
+  - t: Du kannst die Anzeige ändern, ohne die Regeln anzufassen
+    ok: true
+    why: Richtig. Jeder Teil hat seine eigene Aufgabe.
+  - t: Das Spiel läuft schneller
+    why: Das Tempo ändert sich dadurch nicht.
+  - t: Es braucht weniger Dateien
+    why: Es sind sogar mehr, dafür ist jede einfacher.

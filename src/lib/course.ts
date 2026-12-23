@@ -22,6 +22,9 @@ export async function getResources() {
   return (await getCollection('resources')).map((r) => r.data).sort((a, b) => a.order - b.order);
 }
 
+/** Alle Themen einer Aufgabe, in der Reihenfolge der Schritte */
+export const taskTopics = (steps: { topics: string[] }[]) => [...new Set(steps.flatMap((s) => s.topics))];
+
 /** Sucht beim Bauen nach public/videos/<Aufgabe>.mp4, dazu optional .jpg (Vorschaubild) und .vtt (Untertitel). */
 export function findVideo(id: string) {
   const has = (ext: string) => existsSync(join(process.cwd(), 'public', 'videos', `${id}.${ext}`));

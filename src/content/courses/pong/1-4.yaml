@@ -3,99 +3,118 @@ order: 4
 title: Klassendiagramm fertigstellen
 hours: 2
 steps:
-  - "Ein UML-Klassendiagramm zeichnen: View (PongPage, MenuComponent, GameBoardComponent), ViewModel (PongViewModel), Model (GameEngine, Ball, Paddle)."
-  - "Ergänzen: <b>GameSettings</b> (MaxScore, Ballgeschwindigkeit) im Model und ein <b>enum Screen</b> (Menu, Game, GameOver, Settings, Instructions) für CurrentScreen."
-  - "Im ViewModel zwei Events vorsehen: <b>OnStateChanged</b> (jeder Frame, für das Spielfeld) und <b>OnScreenChanged</b> (Bildschirmwechsel, für die PongPage)."
-  - "Pfeile nur in eine Richtung: View → ViewModel → Model. Das Model kennt kein Blazor."
-hint: Nimm <code>PongPage.razor</code> als Hauptseite. <code>MainLayout.razor</code> ist der Rahmen der ganzen App (z. B. die Menüleiste) – das Spiel gehört nicht dort hinein.
-topics:
+- do: Zeichne die Klassen des Models
+  text: 'Ein <b>Klassendiagramm</b> ist ein Plan aus Kästen, auf Papier oder am Computer. Jeder Kasten ist eine Klasse: oben der Name, darunter ihre Werte, unten ihre Methoden. Zeichne <code>Ball</code>, <code>Paddle</code>, <code>GameSettings</code> und <code>GameEngine</code>.'
+  topics:
+  - klasse
   - uml
+  tips:
+  - Schau dir den Kasten im ersten Bild unter «Ansehen» an und mach es gleich.
+  - Ball und Paddle haben eine Position (X und Y), ein Tempo und eine Grösse.
+  - Die GameEngine kennt den Ball, zwei Schläger, die Punkte und die Einstellungen. Sie kann ein Spiel neu starten.
+  answer: <b>Ball</b> und <b>Paddle:</b> PositionX, PositionY, SpeedX, SpeedY, Width, Height<br><b>GameSettings:</b> FieldWidth, FieldHeight, MaxScore, BallStartSpeed<br><b>GameEngine:</b> Ball, PaddleLeft, PaddleRight, ScoreLeft, ScoreRight, IsGameOver, Winner; Reset(), ResetBall(), CalculateNextStep()
+- do: Ergänze das ViewModel
+  text: Zeichne den Kasten <code>PongViewModel</code>. Es merkt sich, welcher Bildschirm gerade gezeigt wird, und meldet, wenn sich etwas ändert. Dazu kommt ein kleiner Kasten für das <code>enum Screen</code> mit deiner Liste aus der letzten Aufgabe.
+  topics:
   - enum
+  - event
+  tips:
+  - Das ViewModel bereitet vor, was die View anzeigt. Welche Werte braucht sie, um ein Bild zu zeichnen?
+  - 'Du brauchst zwei Meldungen: eine für «neues Bild», eine für «anderer Bildschirm».'
+  answer: <b>PongViewModel:</b> CurrentScreen, ScoreDisplayText, BallX, BallY, Paddle1Y, Paddle2Y; StartGame(), OpenMenu(); Events OnStateChanged und OnScreenChanged<br><b>enum Screen:</b> Menu, Game, GameOver, Settings, Instructions
+- do: Zeichne die View und die Pfeile
+  text: 'Zum Schluss kommen die drei sichtbaren Teile dazu: <code>PongPage</code>, <code>MenuComponent</code> und <code>GameBoardComponent</code>. Verbinde die Kästen mit Pfeilen. Ein Pfeil heisst «kennt».'
+  topics:
+  - mvc-mvp-mvvm
+  tips:
+  - Die View kennt das ViewModel, das ViewModel kennt das Model.
+  - Zeigt ein Pfeil zurück, stimmt etwas nicht. Das Spiel muss nicht wissen, wer ihm zuschaut.
+  answer: PongPage → MenuComponent und GameBoardComponent<br>Alle drei → PongViewModel<br>PongViewModel → GameEngine<br>GameEngine → Ball, Paddle, GameSettings<br>Kein Pfeil zeigt zurück.
 refs:
-  - to: mvvm
-    label: Klassen-Übersicht ansehen
+- to: mvvm
+  label: Klassen-Übersicht ansehen
 walkthrough:
-  - text: "Eine Klasse ist ein Kasten mit drei Teilen: Name, Eigenschaften, Methoden."
-    scene:
-      type: uml
-      boxes:
-        - name: GameEngine
-          attrs:
-            - "+ ScoreLeft: int"
-          methods:
-            - "+ Reset(): void"
-          c: model
-      labels: []
-  - text: Zeichne zuerst das Model. Die <b>GameEngine</b> kennt Ball, Paddle und GameSettings.
-    scene:
-      type: uml
-      boxes:
-        - name: GameEngine
-          attrs:
-            - + Ball
-            - + PaddleLeft
-          methods:
-            - + Reset()
-          c: model
-        - name: Ball
-          attrs:
-            - + PositionX
-            - + SpeedX
-          methods: []
-          c: model
-      labels:
-        - kennt
-  - text: Dann kommt das ViewModel dazu. Es kennt die GameEngine, aber nicht umgekehrt.
-    scene:
-      type: uml
-      boxes:
-        - name: PongViewModel
-          attrs:
-            - + CurrentScreen
-          methods:
-            - + StartGame()
-          c: vm
-        - name: GameEngine
-          attrs:
-            - + ScoreLeft
-          methods:
-            - + Reset()
-          c: model
-      labels:
-        - kennt
-  - text: "Zum Schluss die View. Kontrolliere: Zeigen alle Pfeile in dieselbe Richtung?"
-    scene:
-      type: flow
-      nodes:
-        - t: View
-          sub: PongPage
-          c: view
-        - t: ViewModel
-          sub: PongViewModel
-          c: vm
-        - t: Model
-          sub: GameEngine
-          c: model
-      active: -1
-      labels:
-        - kennt
-        - kennt
+- text: 'Eine Klasse ist ein Kasten mit drei Teilen: Name, Eigenschaften, Methoden.'
+  scene:
+    type: uml
+    boxes:
+    - name: GameEngine
+      attrs:
+      - '+ ScoreLeft: int'
+      methods:
+      - '+ Reset(): void'
+      c: model
+    labels: []
+- text: Zeichne zuerst das Model. Die <b>GameEngine</b> kennt Ball, Paddle und GameSettings.
+  scene:
+    type: uml
+    boxes:
+    - name: GameEngine
+      attrs:
+      - + Ball
+      - + PaddleLeft
+      methods:
+      - + Reset()
+      c: model
+    - name: Ball
+      attrs:
+      - + PositionX
+      - + SpeedX
+      methods: []
+      c: model
+    labels:
+    - kennt
+- text: Dann kommt das ViewModel dazu. Es kennt die GameEngine, aber nicht umgekehrt.
+  scene:
+    type: uml
+    boxes:
+    - name: PongViewModel
+      attrs:
+      - + CurrentScreen
+      methods:
+      - + StartGame()
+      c: vm
+    - name: GameEngine
+      attrs:
+      - + ScoreLeft
+      methods:
+      - + Reset()
+      c: model
+    labels:
+    - kennt
+- text: 'Zum Schluss die View. Kontrolliere: Zeigen alle Pfeile in dieselbe Richtung?'
+  scene:
+    type: flow
+    nodes:
+    - t: View
+      sub: PongPage
+      c: view
+    - t: ViewModel
+      sub: PongViewModel
+      c: vm
+    - t: Model
+      sub: GameEngine
+      c: model
+    active: -1
+    labels:
+    - kennt
+    - kennt
 quiz:
-  - q: Welche Pfeilrichtung ist richtig?
-    options:
-      - t: View → ViewModel → Model
-        ok: true
-        why: Genau. So bleibt das Model frei von Blazor.
-      - t: Model → ViewModel → View
-        why: Umgekehrt. Das Model darf niemanden über sich kennen.
-      - t: In beide Richtungen
-        why: Dann hängt alles voneinander ab. Genau das soll MVVM verhindern.
-  - q: Wofür ist das <code>enum Screen</code> da?
-    options:
-      - t: Es merkt sich, welcher Bildschirm gezeigt wird
-        ok: true
-        why: "Richtig: Menu, Game, GameOver, Settings oder Instructions."
-      - t: Es speichert die Bildschirmgrösse
-        why: Die Feldgrösse steht in GameSettings.
-      - t: Es zeichnet das Menü
-        why: Zeichnen ist Aufgabe der View. Das enum ist nur eine Liste von Werten.
+- q: Welche Pfeilrichtung ist richtig?
+  options:
+  - t: View → ViewModel → Model
+    ok: true
+    why: Genau. So bleibt das Model frei von Blazor.
+  - t: Model → ViewModel → View
+    why: Umgekehrt. Das Model darf niemanden über sich kennen.
+  - t: In beide Richtungen
+    why: Dann hängt alles voneinander ab. Genau das soll MVVM verhindern.
+- q: Wofür ist das <code>enum Screen</code> da?
+  options:
+  - t: Es merkt sich, welcher Bildschirm gezeigt wird
+    ok: true
+    why: 'Richtig: Menu, Game, GameOver, Settings oder Instructions.'
+  - t: Es speichert die Bildschirmgrösse
+    why: Die Feldgrösse steht in GameSettings.
+  - t: Es zeichnet das Menü
+    why: Zeichnen ist Aufgabe der View. Das enum ist nur eine Liste von Werten.

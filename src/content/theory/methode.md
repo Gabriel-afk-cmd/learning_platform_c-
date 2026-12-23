@@ -19,6 +19,17 @@ scene:
   active: 1
   labels: []
 merke: "Methodennamen beginnen mit einem Verb und einem Grossbuchstaben: <code>StartGame()</code>, <code>ResetBall()</code>. Eine Methode sollte genau eine Sache tun."
+lines:
+- c: public
+  t: Auch andere Klassen dürfen sie aufrufen.
+- c: void
+  t: Sie gibt nichts zurück.
+- c: ResetBall
+  t: So heisst sie. Mit diesem Namen rufst du sie auf.
+- c: ()
+  t: Hier stünden die Werte, die sie braucht. Diese braucht keine.
+- c: return …;
+  t: 'Bei einer Methode mit Antwort: Das ist die Antwort.'
 ---
 
 <p>Eine <b>Methode</b> ist eine Fähigkeit des Objekts: ein Block Code mit Namen, den du aufrufen kannst. Sie kann <b>Parameter</b> bekommen (Eingabe) und einen <b>Rückgabewert</b> liefern (Ausgabe). <code>void</code> heisst: gibt nichts zurück.</p>

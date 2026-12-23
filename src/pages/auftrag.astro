@@ -18,7 +18,7 @@ const groups = [...new Set(resources.map((r) => r.group))];
     <p class="lead">Lerne MVVM kennen, und baue damit dein eigenes Spiel. Diese acht Ziele führen dich durch den ganzen Kurs.</p>
     <p class="refs"><a href="#ziele">Ziele</a><a href="#vorgehen">Vorgehen</a><a href="#ressourcen">Ressourcen</a></p>
 
-    <div id="ziele" class="mission-parts">
+    <div id="ziele">
       {parts.map((part) => (
         <section><h2>{part}</h2>
           {goals.filter((g) => g.part === part).map((g) => (
@@ -29,7 +29,7 @@ const groups = [...new Set(resources.map((r) => r.group))];
                 <div><dt>Lesen</dt><dd>{g.learn.map((l) => <a href={refUrl(l.to)}>{l.label}</a>)}</dd></div>
                 <div><dt>Machen</dt><dd>{g.tasks.map((t) => <a href={taskUrl(t)}>{tasks.get(t)}</a>)}</dd></div>
               </dl>
-              <div class="check"><p><b>Kannst du es erklären?</b> {g.ask}</p>
+              <div class="merke"><p><b>Kannst du es erklären?</b> {g.ask}</p>
                 <details class="hint"><summary>Antwort vergleichen</summary><p set:html={g.answer} /></details>
               </div>
             </article>

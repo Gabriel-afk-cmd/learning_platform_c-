@@ -19,6 +19,13 @@ scene:
       c: model
 analogy: "Aus dem Bauplan «Paddle» baust du zwei Schläger: links und rechts. Gleicher Bauplan, aber jeder steht an einem anderen Ort."
 merke: "Klasse = Bauplan, Objekt = gebautes Ding. Der Punkt <code>.</code> heisst: «von diesem Objekt»."
+lines:
+- c: Paddle left
+  t: Eine Variable namens left. Hinein passt ein Schläger.
+- c: = new Paddle();
+  t: Baue einen neuen Schläger nach dem Plan.
+- c: left.PositionX = 20;
+  t: Nimm von left die PositionX und setze sie auf 20.
 ---
 
 <p>Ein <b>Objekt</b> ist ein echtes Exemplar, das nach dem Bauplan gebaut wird. Du erstellst es mit <code>new</code>. Aus einer Klasse kannst du beliebig viele Objekte machen – jedes hat seine eigenen Werte. «Instanz» ist nur ein anderes Wort für Objekt.</p>

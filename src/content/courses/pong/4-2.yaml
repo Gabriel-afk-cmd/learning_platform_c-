@@ -3,82 +3,219 @@ order: 2
 title: 1-Spieler-Modus, Einstellungen, Anleitung
 hours: 2
 steps:
-  - Im 1-Spieler-Modus ruft <code>UpdateGameFrame()</code> den Computergegner aus dem Model auf.
-  - "Einstellungen: Punkte bis zum Sieg und Ballgeschwindigkeit mit festen Auswahl-Schaltflächen (z. B. 3 / 5 / 10) – keine freien Eingabefelder, dann kann nichts Ungültiges eingegeben werden."
-  - "Anleitung: kurzer Text mit Ziel und Tasten, dazu «Zurück zum Menü»."
-topics:
-  - property
-  - const
+- do: Lass den Computer mitspielen
+  text: Den Computergegner hast du in Level 2 gebaut. Jetzt rufst du ihn auf, aber nur wenn eine Person allein spielt.
+  topics:
+  - if
+  tips:
+  - '«Nicht» schreibst du mit einem Ausrufezeichen: <code>if (!IsTwoPlayerMode)</code>'
+  - Der Aufruf gehört in UpdateGameFrame, vor CalculateNextStep.
+  code:
+  - file: ViewModels/PongViewModel.cs
+    how: replace
+    name: UpdateGameFrame
+    src: |
+      private void UpdateGameFrame()
+      {
+          if (!IsTwoPlayerMode)
+          {
+              engine.MoveComputerPaddle();
+          }
+
+          engine.CalculateNextStep();
+          OnStateChanged?.Invoke();
+
+          if (engine.IsGameOver)
+          {
+              timer?.Stop();
+              CurrentScreen = Screen.GameOver;
+              OnScreenChanged?.Invoke();
+          }
+      }
+  check: Mit «1 Spieler» bewegt sich der rechte Schläger von selbst.
+- do: Baue die Einstellungen
+  text: 'Man soll wählen können, bis zu wie vielen Punkten gespielt wird. Dafür nimmst du die Liste vom Aufwärmen: 3, 5 und 10. Für jeden Wert entsteht eine Schaltfläche.'
+  topics:
   - datenstrukturen
+  - schleife
   - formulare
+  tips:
+  - 'Das ViewModel braucht drei Dinge: den aktuellen Wert, eine Methode zum Ändern und <code>OpenSettings()</code>.'
+  - In einer .razor-Datei schreibst du <code>@foreach (int points in choices) { … }</code> und darin die Schaltfläche.
+  - 'Der gewählte Wert soll auffallen. Zeig ihn darüber an: <code>Punkte bis zum Sieg: @Vm.MaxScore</code>'
+  code:
+  - file: ViewModels/PongViewModel.cs
+    how: add
+    src: |
+      public int MaxScore => engine.Settings.MaxScore;
+
+      public void SetMaxScore(int points)
+      {
+          engine.Settings.MaxScore = points;
+      }
+
+      public void OpenSettings()
+      {
+          CurrentScreen = Screen.Settings;
+          OnScreenChanged?.Invoke();
+      }
+  - file: Components/SettingsComponent.razor
+    how: new
+    lang: razor
+    src: |
+      <h2>Einstellungen</h2>
+      <p>Punkte bis zum Sieg: <strong>@Vm.MaxScore</strong></p>
+
+      @foreach (int points in choices)
+      {
+          <button class="btn btn-outline-primary" @onclick="() => Vm.SetMaxScore(points)">@points</button>
+      }
+
+      <p class="mt-3">
+          <button class="btn btn-secondary" @onclick="Vm.OpenMenu">Zurück zum Menü</button>
+      </p>
+
+      @code {
+          [Parameter] public PongViewModel Vm { get; set; } = default!;
+          private readonly List<int> choices = new() { 3, 5, 10 };
+      }
+  check: <code>dotnet build</code> meldet 0 Fehler. Sichtbar wird es im übernächsten Schritt.
+- do: Schreib die Anleitung
+  text: 'Ein kurzer Text genügt: Was ist das Ziel, welche Tasten gibt es, und wie kommt man zurück?'
+  topics:
+  - textformatierung
+  - html-elemente
+  tips:
+  - Das ViewModel bekommt <code>OpenInstructions()</code>, gebaut wie OpenSettings.
+  - Tasten kannst du mit <code>&lt;kbd&gt;W&lt;/kbd&gt;</code> hervorheben.
+  code:
+  - file: ViewModels/PongViewModel.cs
+    how: add
+    src: |
+      public void OpenInstructions()
+      {
+          CurrentScreen = Screen.Instructions;
+          OnScreenChanged?.Invoke();
+      }
+  - file: Components/InstructionsComponent.razor
+    how: new
+    lang: razor
+    src: |
+      <h2>Anleitung</h2>
+      <p>Lass den Ball nicht an deinem Schläger vorbei. Wer zuerst @Vm.MaxScore Punkte hat, gewinnt.</p>
+      <p>Links: <kbd>W</kbd> und <kbd>S</kbd></p>
+      <p>Rechts: <kbd>↑</kbd> und <kbd>↓</kbd></p>
+      <button class="btn btn-secondary" @onclick="Vm.OpenMenu">Zurück zum Menü</button>
+
+      @code {
+          [Parameter] public PongViewModel Vm { get; set; } = default!;
+      }
+  check: <code>dotnet build</code> meldet 0 Fehler.
+- do: Verbinde alles mit dem Menü
+  text: Das Menü bekommt zwei weitere Schaltflächen, und die PongPage zeigt die neuen Bildschirme an.
+  topics:
+  - enum
+  tips:
+  - Im Menü rufst du <code>Vm.OpenSettings</code> und <code>Vm.OpenInstructions</code> auf.
+  - In der PongPage kommen zwei weitere <code>@if</code>-Blöcke dazu, einer für Settings und einer für Instructions.
+  code:
+  - file: Components/MenuComponent.razor
+    how: new
+    lang: razor
+    src: |
+      <div class="d-grid gap-2">
+          <button class="btn btn-primary" @onclick="() => Vm.StartGame(false)">1 Spieler</button>
+          <button class="btn btn-primary" @onclick="() => Vm.StartGame(true)">2 Spieler</button>
+          <button class="btn btn-outline-primary" @onclick="Vm.OpenSettings">Einstellungen</button>
+          <button class="btn btn-outline-primary" @onclick="Vm.OpenInstructions">Anleitung</button>
+      </div>
+
+      @code {
+          [Parameter] public PongViewModel Vm { get; set; } = default!;
+      }
+  - file: Components/Pages/PongPage.razor
+    how: before
+    name: '@code {'
+    lang: razor
+    src: |
+      @if (vm.CurrentScreen == Screen.Settings)
+      {
+          <SettingsComponent Vm="vm" />
+      }
+
+      @if (vm.CurrentScreen == Screen.Instructions)
+      {
+          <InstructionsComponent Vm="vm" />
+      }
+  check: 'Alle vier Schaltflächen im Menü funktionieren. Stell 3 Punkte ein und spiel: Nach 3 Toren ist Schluss.'
 refs:
-  - to: hilfe#zeit
-    label: Sparversionen, wenn die Zeit knapp ist
+- to: hilfe#zeit
+  label: Sparversionen, wenn die Zeit knapp ist
 walkthrough:
-  - text: Im 1-Spieler-Modus lässt du vor jedem Schritt den Computer ziehen.
-    scene:
-      type: code
-      file: PongViewModel.cs
-      lines:
-        - if (!IsTwoPlayerMode)
-        - "{"
-        - "    engine.MoveComputerPaddle();"
-        - "}"
-        - engine.CalculateNextStep();
-      hi:
-        - 0
-        - 2
-  - text: Für die Einstellungen nimmst du feste Auswahl-Schaltflächen. So kann niemand «abc» als Punktzahl eintippen.
-    scene:
-      type: window
-      url: localhost/pong
-      view: menu
-      title: Punkte bis zum Sieg
-      buttons:
-        - "3"
-        - "5"
-        - "10"
-      selected: 1
-  - text: Die Auswahl landet in GameSettings und gilt ab dem nächsten Spiel.
-    scene:
-      type: flow
-      nodes:
-        - t: View
-          sub: Klick auf 10
-          c: view
-        - t: ViewModel
-          sub: gibt weiter
-          c: vm
-        - t: Model
-          sub: MaxScore = 10
-          c: model
-      active: 2
-      labels: []
-  - text: "Die Anleitung braucht nur drei Dinge: Ziel, Tasten und einen Weg zurück."
-    scene:
-      type: window
-      url: localhost/pong
-      view: menu
-      title: Anleitung
-      text: "Triff den Ball. Links: W und S. Rechts: Pfeiltasten."
-      buttons:
-        - Zurück zum Menü
+- text: Im 1-Spieler-Modus lässt du vor jedem Schritt den Computer ziehen.
+  scene:
+    type: code
+    file: PongViewModel.cs
+    lines:
+    - if (!IsTwoPlayerMode)
+    - '{'
+    - '    engine.MoveComputerPaddle();'
+    - '}'
+    - engine.CalculateNextStep();
+    hi:
+    - 0
+    - 2
+- text: Für die Einstellungen nimmst du feste Auswahl-Schaltflächen. So kann niemand «abc» als Punktzahl eintippen.
+  scene:
+    type: window
+    url: localhost/pong
+    view: menu
+    title: Punkte bis zum Sieg
+    buttons:
+    - '3'
+    - '5'
+    - '10'
+    selected: 1
+- text: Die Auswahl landet in GameSettings und gilt ab dem nächsten Spiel.
+  scene:
+    type: flow
+    nodes:
+    - t: View
+      sub: Klick auf 10
+      c: view
+    - t: ViewModel
+      sub: gibt weiter
+      c: vm
+    - t: Model
+      sub: MaxScore = 10
+      c: model
+    active: 2
+    labels: []
+- text: 'Die Anleitung braucht nur drei Dinge: Ziel, Tasten und einen Weg zurück.'
+  scene:
+    type: window
+    url: localhost/pong
+    view: menu
+    title: Anleitung
+    text: 'Triff den Ball. Links: W und S. Rechts: Pfeiltasten.'
+    buttons:
+    - Zurück zum Menü
 quiz:
-  - q: Warum feste Schaltflächen statt eines Eingabefelds?
-    options:
-      - t: Es kann nichts Ungültiges eingegeben werden
-        ok: true
-        why: Genau. Fehler, die nicht möglich sind, musst du nicht abfangen.
-      - t: Eingabefelder gibt es in Blazor nicht
-        why: Doch, die gibt es. Sie machen hier nur mehr Arbeit.
-      - t: Schaltflächen laden schneller
-        why: Das macht keinen Unterschied.
-  - q: Wann bewegt sich der rechte Schläger von selbst?
-    options:
-      - t: Wenn <code>IsTwoPlayerMode</code> false ist
-        ok: true
-        why: Richtig, dann spielt der Computer rechts.
-      - t: Immer
-        why: Zu zweit steuert ihn die zweite Person.
-      - t: Wenn <code>IsGameOver</code> true ist
-        why: Dann steht das Spiel still.
+- q: Warum feste Schaltflächen statt eines Eingabefelds?
+  options:
+  - t: Es kann nichts Ungültiges eingegeben werden
+    ok: true
+    why: Genau. Fehler, die nicht möglich sind, musst du nicht abfangen.
+  - t: Eingabefelder gibt es in Blazor nicht
+    why: Doch, die gibt es. Sie machen hier nur mehr Arbeit.
+  - t: Schaltflächen laden schneller
+    why: Das macht keinen Unterschied.
+- q: Wann bewegt sich der rechte Schläger von selbst?
+  options:
+  - t: Wenn <code>IsTwoPlayerMode</code> false ist
+    ok: true
+    why: Richtig, dann spielt der Computer rechts.
+  - t: Immer
+    why: Zu zweit steuert ihn die zweite Person.
+  - t: Wenn <code>IsGameOver</code> true ist
+    why: Dann steht das Spiel still.

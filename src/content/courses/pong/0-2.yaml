@@ -1,0 +1,119 @@
+day: 0
+order: 2
+title: Entscheidungen und Methoden
+hours: 1
+steps:
+- do: Lass dein Programm entscheiden
+  text: Mit <code>if</code> läuft Code nur, wenn etwas stimmt. Prüfe, ob links schon 5 Punkte hat. Wenn ja, schreib «Links gewinnt!», sonst «Weiterspielen».
+  topics:
+  - if
+  tips:
+  - Der Aufbau ist <code>if (Bedingung) { … } else { … }</code>. In die Klammern kommt die Frage, in die geschweiften Klammern die Antwort.
+  - «Mindestens 5» schreibst du als <code>scoreLeft &gt;= 5</code>.
+  code:
+  - file: Program.cs
+    how: new
+    src: |
+      int scoreLeft = 5;
+
+      if (scoreLeft >= 5)
+      {
+          Console.WriteLine("Links gewinnt!");
+      }
+      else
+      {
+          Console.WriteLine("Weiterspielen");
+      }
+  check: Mit 5 erscheint «Links gewinnt!», mit 4 erscheint «Weiterspielen».
+- do: Gib dem Code einen Namen
+  text: Eine <b>Methode</b> ist ein Stück Code mit Namen. Du schreibst es einmal und rufst es so oft auf, wie du willst. Schreib eine Methode <code>ShowScore</code>, die einen Punktestand ausgibt.
+  topics:
+  - methode
+  tips:
+  - '<code>void</code> bedeutet: Die Methode tut etwas, gibt aber nichts zurück. In die runden Klammern kommen die Werte, die sie braucht.'
+  - 'Der Anfang lautet <code>void ShowScore(int left, int right)</code>. Aufrufen geht so: <code>ShowScore(3, 1);</code>'
+  code:
+  - file: Program.cs
+    how: new
+    src: |
+      ShowScore(0, 0);
+      ShowScore(3, 1);
+
+      void ShowScore(int left, int right)
+      {
+          Console.WriteLine($"{left} : {right}");
+      }
+  check: 'Es erscheinen zwei Zeilen: «0 : 0» und «3 : 1».'
+- do: Lass dir eine Antwort zurückgeben
+  text: 'Eine Methode kann auch eine Antwort liefern. Schreib <code>HasWon</code>: Sie bekommt eine Punktzahl und antwortet mit <code>true</code> oder <code>false</code>.'
+  topics:
+  - methode
+  - if
+  tips:
+  - Statt <code>void</code> steht vorne der Typ der Antwort. Für ja oder nein ist das <code>bool</code>.
+  - 'Mit <code>return</code> gibst du die Antwort zurück: <code>return score &gt;= 5;</code>'
+  code:
+  - file: Program.cs
+    how: new
+    src: |
+      Console.WriteLine(HasWon(3));
+      Console.WriteLine(HasWon(5));
+
+      bool HasWon(int score)
+      {
+          return score >= 5;
+      }
+  check: Zuerst erscheint False, dann True.
+refs: []
+walkthrough:
+- text: Mit <code>if</code> stellst du eine Frage. Nur bei Ja läuft der Code in den Klammern.
+  scene:
+    type: branch
+    cond: 5 Punkte erreicht?
+    true: Links gewinnt!
+    false: Weiterspielen
+- text: Eine <b>Methode</b> ist ein Stück Code mit Namen. In die runden Klammern gibst du ihr, was sie braucht.
+  scene:
+    type: flow
+    nodes:
+    - t: 3 und 1
+      sub: hinein
+      c: view
+    - t: ShowScore
+      sub: Methode
+      c: vm
+    - t: '3 : 1'
+      sub: im Terminal
+      c: model
+    active: 1
+    labels: []
+- text: Manche Methoden geben eine Antwort zurück. Das Wort dafür ist <code>return</code>.
+  scene:
+    type: code
+    file: Program.cs
+    lines:
+    - bool HasWon(int score)
+    - '{'
+    - '    return score >= 5;'
+    - '}'
+    hi:
+    - 2
+quiz:
+- q: Wann läuft der Code unter <code>else</code>?
+  options:
+  - t: Wenn die Bedingung nicht stimmt
+    ok: true
+    why: Genau. else heisst «sonst».
+  - t: Immer
+    why: Es läuft nur einer der zwei Teile, nie beide.
+  - t: Wenn die Bedingung stimmt
+    why: Dann läuft der Teil unter if.
+- q: Was heisst <code>void</code> vor einer Methode?
+  options:
+  - t: Sie gibt nichts zurück
+    ok: true
+    why: Richtig. Sie tut etwas, liefert aber keine Antwort.
+  - t: Sie ist leer
+    why: In der Methode darf beliebig viel Code stehen.
+  - t: Sie gibt eine Zahl zurück
+    why: Dann stünde vorne int oder double.

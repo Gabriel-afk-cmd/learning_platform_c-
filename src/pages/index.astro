@@ -1,27 +1,26 @@
 ---
 import { getCollection } from 'astro:content';
 import CourseMap from '../components/CourseMap';
-import Mission from '../components/Mission';
-import NextUp from '../components/NextUp';
+import Hero from '../components/Hero';
 import PongGame from '../components/PongGame';
 import Base from '../layouts/Base.astro';
-import { findVideo, getMission, getTaskMeta } from '../lib/course';
+import { findVideo, getTaskMeta } from '../lib/course';
 import { taskUrl, url } from '../lib/paths';
 
 const levels = (await getCollection('levels')).map((l) => l.data).sort((a, b) => a.day - b.day)
   .map(({ day, title, short, goal }) => ({ day, title, short, goal }));
 const tasks = (await getTaskMeta()).map((t) => ({ ...t, url: taskUrl(t.id), video: findVideo(t.id) !== null }));
-const goals = (await getMission()).map(({ id, part, text, tasks }) => ({ id, part, text, tasks }));
 ---
 <Base>
-  <div class="hero">
-    <div class="hero-text">
-      <h1>Bau dein eigenes Pong</h1>
-      <p>In vier Levels programmierst du das Spiel mit C# und Blazor. Mit jeder Etappe wächst auch dieser Automat, bis du darauf spielen kannst.</p>
-      <NextUp client:load tasks={tasks} profileUrl={url('erfolge')} />
+  <div class="home">
+    <div class="home-top">
+      <PongGame client:load />
+      <div class="home-text">
+        <h1>Bau dein eigenes Pong</h1>
+        <Hero client:load tasks={tasks} profileUrl={url('erfolge')} />
+        <p class="aside">Alles, was du hier lernst, gehört zu den <a href={url('auftrag')}>acht Zielen deines Auftrags</a>.</p>
+      </div>
     </div>
-    <PongGame client:load />
+    <CourseMap client:load levels={levels} tasks={tasks} />
   </div>
-  <Mission client:load goals={goals} href={url('auftrag')} />
-  <CourseMap client:load levels={levels} tasks={tasks} />
 </Base>

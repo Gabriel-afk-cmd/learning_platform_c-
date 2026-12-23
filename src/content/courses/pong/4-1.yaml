@@ -3,80 +3,173 @@ order: 1
 title: Menü, Game Over und Neustart
 hours: 2
 steps:
-  - "<code>MenuComponent.razor</code>: Die Schaltflächen «1 Spieler», «2 Spieler», «Einstellungen» und «Anleitung» rufen Methoden im ViewModel auf."
-  - "Game-Over-Anzeige: Wer hat gewonnen? Dazu «Nochmal» (<code>RestartGame()</code>) und «Zum Menü»."
-  - Jeder Bildschirmwechsel löst OnScreenChanged aus, damit die PongPage neu zeichnet.
-topics:
+- do: Erlaube den Weg zurück
+  text: 'Das ViewModel braucht zwei neue Methoden: <code>OpenMenu()</code> zeigt das Menü, <code>RestartGame()</code> startet nochmals im selben Modus.'
+  topics:
   - enum
   - event
-  - textformatierung
-  - layout
+  tips:
+  - 'Ein Bildschirmwechsel besteht immer aus zwei Zeilen: CurrentScreen setzen, dann OnScreenChanged melden.'
+  - RestartGame kann einfach StartGame aufrufen. Ob zwei Personen spielen, steht in IsTwoPlayerMode.
+  code:
+  - file: ViewModels/PongViewModel.cs
+    how: add
+    src: |
+      public void OpenMenu()
+      {
+          CurrentScreen = Screen.Menu;
+          OnScreenChanged?.Invoke();
+      }
+
+      public void RestartGame()
+      {
+          StartGame(IsTwoPlayerMode);
+      }
+  check: <code>dotnet build</code> meldet 0 Fehler.
+- do: Bau das Menü
+  text: Leg im Ordner <code>Components</code> die Datei <code>MenuComponent.razor</code> an, mit zwei Schaltflächen. Bootstrap ist in deinem Projekt schon dabei und macht sie hübsch.
+  topics:
   - bootstrap
+  - layout
+  - textformatierung
+  tips:
+  - Mit <code>@onclick="() =&gt; Vm.StartGame(false)"</code> startest du ein Spiel für eine Person.
+  - <code>class="btn btn-primary"</code> färbt eine Schaltfläche ein.
+  code:
+  - file: Components/MenuComponent.razor
+    how: new
+    lang: razor
+    src: |
+      <div class="d-grid gap-2">
+          <button class="btn btn-primary" @onclick="() => Vm.StartGame(false)">1 Spieler</button>
+          <button class="btn btn-primary" @onclick="() => Vm.StartGame(true)">2 Spieler</button>
+      </div>
+
+      @code {
+          [Parameter] public PongViewModel Vm { get; set; } = default!;
+      }
+  check: <code>dotnet build</code> meldet 0 Fehler.
+- do: Zeig Menü und Game Over an
+  text: 'In der <code>PongPage</code> ersetzt du die Start-Schaltfläche durch dein Menü. Neu kommt der Bildschirm Game Over dazu: Wer hat gewonnen, und wie geht es weiter?'
+  topics:
+  - if
+  - bootstrap
+  tips:
+  - Für jeden Bildschirm gibt es einen <code>@if</code>-Block, nach demselben Muster.
+  - 'Den Namen liest du mit <code>@vm.Winner</code>. Darunter kommen zwei Schaltflächen: «Nochmal» und «Zum Menü».'
+  code:
+  - file: Components/Pages/PongPage.razor
+    how: new
+    lang: razor
+    src: |
+      @page "/pong"
+      @rendermode InteractiveServer
+      @implements IDisposable
+
+      <h1>Pong</h1>
+
+      @if (vm.CurrentScreen == Screen.Menu)
+      {
+          <MenuComponent Vm="vm" />
+      }
+
+      @if (vm.CurrentScreen == Screen.Game)
+      {
+          <GameBoardComponent Vm="vm" />
+      }
+
+      @if (vm.CurrentScreen == Screen.GameOver)
+      {
+          <h2>@vm.Winner gewinnt!</h2>
+          <button class="btn btn-primary" @onclick="vm.RestartGame">Nochmal</button>
+          <button class="btn btn-secondary" @onclick="vm.OpenMenu">Zum Menü</button>
+      }
+
+      @code {
+          private readonly PongViewModel vm = new PongViewModel();
+
+          protected override void OnInitialized()
+          {
+              vm.OnScreenChanged += Refresh;
+          }
+
+          private void Refresh()
+          {
+              InvokeAsync(StateHasChanged);
+          }
+
+          public void Dispose()
+          {
+              vm.OnScreenChanged -= Refresh;
+              vm.Dispose();
+          }
+      }
+  check: Du kannst aus dem Menü starten, nach dem Sieg nochmals spielen und ins Menü zurück. Der Computer spielt noch nicht mit, das kommt als Nächstes.
 refs: []
 walkthrough:
-  - text: Das Menü besteht aus vier Schaltflächen. Jede ruft eine Methode im ViewModel auf.
-    scene:
-      type: window
-      url: localhost/pong
-      view: menu
-      title: PONG
-      buttons:
-        - 1 Spieler
-        - 2 Spieler
-        - Einstellungen
-        - Anleitung
-  - text: "Im Code gibst du mit, wie viele spielen: true heisst zwei Personen."
-    scene:
-      type: code
-      file: MenuComponent.razor
-      lines:
-        - <button @onclick="() => Vm.StartGame(false)">
-        - "    1 Spieler"
-        - </button>
-        - <button @onclick="() => Vm.StartGame(true)">
-        - "    2 Spieler"
-        - </button>
-      hi:
-        - 0
-        - 3
-  - text: Nach dem Sieg zeigst du, wer gewonnen hat, und bietest zwei Wege an.
-    scene:
-      type: window
-      url: localhost/pong
-      view: menu
-      title: Links gewinnt!
-      buttons:
-        - Nochmal
-        - Zum Menü
-  - text: "Jeder Wechsel läuft gleich ab: Wert ändern, dann melden."
-    scene:
-      type: code
-      file: PongViewModel.cs
-      lines:
-        - public void OpenMenu()
-        - "{"
-        - "    CurrentScreen = Screen.Menu;"
-        - "    OnScreenChanged?.Invoke();"
-        - "}"
-      hi:
-        - 2
-        - 3
+- text: Das Menü besteht aus vier Schaltflächen. Jede ruft eine Methode im ViewModel auf.
+  scene:
+    type: window
+    url: localhost/pong
+    view: menu
+    title: PONG
+    buttons:
+    - 1 Spieler
+    - 2 Spieler
+    - Einstellungen
+    - Anleitung
+- text: 'Im Code gibst du mit, wie viele spielen: true heisst zwei Personen.'
+  scene:
+    type: code
+    file: MenuComponent.razor
+    lines:
+    - <button @onclick="() => Vm.StartGame(false)">
+    - '    1 Spieler'
+    - </button>
+    - <button @onclick="() => Vm.StartGame(true)">
+    - '    2 Spieler'
+    - </button>
+    hi:
+    - 0
+    - 3
+- text: Nach dem Sieg zeigst du, wer gewonnen hat, und bietest zwei Wege an.
+  scene:
+    type: window
+    url: localhost/pong
+    view: menu
+    title: Links gewinnt!
+    buttons:
+    - Nochmal
+    - Zum Menü
+- text: 'Jeder Wechsel läuft gleich ab: Wert ändern, dann melden.'
+  scene:
+    type: code
+    file: PongViewModel.cs
+    lines:
+    - public void OpenMenu()
+    - '{'
+    - '    CurrentScreen = Screen.Menu;'
+    - '    OnScreenChanged?.Invoke();'
+    - '}'
+    hi:
+    - 2
+    - 3
 quiz:
-  - q: Du klickst auf «Zum Menü», aber nichts wechselt. Was fehlt wohl?
-    options:
-      - t: <code>OnScreenChanged</code> wird nicht ausgelöst
-        ok: true
-        why: Genau. Ohne Meldung zeichnet die PongPage nicht neu.
-      - t: Das Menü hat keine Schaltflächen
-        why: Dann würdest du trotzdem ein leeres Menü sehen.
-      - t: MaxScore ist nicht erreicht
-        why: Das hat mit dem Menü nichts zu tun.
-  - q: Wer entscheidet, welcher Bildschirm gezeigt wird?
-    options:
-      - t: Das ViewModel mit CurrentScreen
-        ok: true
-        why: Richtig. Die PongPage zeigt dann nur, was dort steht.
-      - t: Die GameEngine
-        why: Sie kennt nur das Spiel, keine Bildschirme.
-      - t: Jede Schaltfläche selbst
-        why: Sie ruft nur eine Methode im ViewModel auf.
+- q: Du klickst auf «Zum Menü», aber nichts wechselt. Was fehlt wohl?
+  options:
+  - t: <code>OnScreenChanged</code> wird nicht ausgelöst
+    ok: true
+    why: Genau. Ohne Meldung zeichnet die PongPage nicht neu.
+  - t: Das Menü hat keine Schaltflächen
+    why: Dann würdest du trotzdem ein leeres Menü sehen.
+  - t: MaxScore ist nicht erreicht
+    why: Das hat mit dem Menü nichts zu tun.
+- q: Wer entscheidet, welcher Bildschirm gezeigt wird?
+  options:
+  - t: Das ViewModel mit CurrentScreen
+    ok: true
+    why: Richtig. Die PongPage zeigt dann nur, was dort steht.
+  - t: Die GameEngine
+    why: Sie kennt nur das Spiel, keine Bildschirme.
+  - t: Jede Schaltfläche selbst
+    why: Sie ruft nur eine Methode im ViewModel auf.

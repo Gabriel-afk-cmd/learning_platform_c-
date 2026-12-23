@@ -1,0 +1,129 @@
+day: 0
+order: 3
+title: Klasse und Objekt
+hours: 1
+steps:
+- do: Zeichne den Bauplan für einen Ball
+  text: Ein Ball hat eine Position und ein Tempo. Diese Werte gehören zusammen, darum packst du sie in eine <b>Klasse</b>. Sie ist ein Bauplan. Leg dafür eine neue Datei <code>Ball.cs</code> an, neben <code>Program.cs</code>.
+  topics:
+  - klasse
+  - property
+  tips:
+  - Eine Klasse beginnt mit <code>public class Ball</code>, danach kommen geschweifte Klammern.
+  - Jeder Wert im Bauplan bekommt eine Zeile wie <code>public int X { get; set; }</code>. Lies das als «Es gibt ein X, man darf es lesen und ändern».
+  code:
+  - file: Ball.cs
+    how: new
+    src: |
+      public class Ball
+      {
+          public int X { get; set; }
+          public int SpeedX { get; set; }
+      }
+  check: <code>dotnet build</code> meldet keinen Fehler. Zu sehen gibt es noch nichts, denn es ist erst ein Plan.
+- do: Baue zwei Bälle nach dem Plan
+  text: Aus einem Bauplan kannst du beliebig viele echte <b>Objekte</b> bauen. Mach in <code>Program.cs</code> zwei Bälle mit verschiedenem X und gib beide aus.
+  topics:
+  - objekt
+  tips:
+  - 'Gebaut wird mit <code>new</code>: <code>Ball first = new Ball();</code>'
+  - 'Mit dem Punkt greifst du auf einen Wert zu: <code>first.X = 10;</code>'
+  code:
+  - file: Program.cs
+    how: new
+    src: |
+      Ball first = new Ball();
+      Ball second = new Ball();
+
+      first.X = 10;
+      second.X = 400;
+
+      Console.WriteLine(first.X);
+      Console.WriteLine(second.X);
+  check: Es erscheinen 10 und 400. Jeder Ball hat seine eigenen Werte.
+- do: Bring dem Ball das Fliegen bei
+  text: Eine Klasse kann auch Methoden haben. Gib dem Ball ein <code>Move()</code>, das X um SpeedX erhöht. Genau so bewegt sich später dein Pong-Ball.
+  topics:
+  - methode
+  tips:
+  - Die Methode steht in der Klasse, unter den zwei Werten.
+  - <code>X += SpeedX;</code> ist die Kurzform von <code>X = X + SpeedX;</code>
+  code:
+  - file: Ball.cs
+    how: new
+    src: |
+      public class Ball
+      {
+          public int X { get; set; }
+          public int SpeedX { get; set; }
+
+          public void Move()
+          {
+              X += SpeedX;
+          }
+      }
+  - file: Program.cs
+    how: new
+    src: |
+      Ball ball = new Ball();
+      ball.X = 100;
+      ball.SpeedX = 4;
+
+      ball.Move();
+      ball.Move();
+
+      Console.WriteLine(ball.X);
+  check: 'Es erscheint 108: zweimal 4 Schritte weiter als 100.'
+refs: []
+walkthrough:
+- text: Eine <b>Klasse</b> ist ein Bauplan. Sie beschreibt, was ein Ball hat.
+  scene:
+    type: blueprint
+    name: Ball
+    props:
+    - X
+    - SpeedX
+    objects: []
+- text: Mit <code>new</code> baust du nach dem Plan echte <b>Objekte</b>. Jedes hat eigene Werte.
+  scene:
+    type: blueprint
+    name: Ball
+    props:
+    - X
+    - SpeedX
+    objects:
+    - t: first
+      v: X = 10
+      c: view
+    - t: second
+      v: X = 400
+      c: model
+- text: Der Punkt heisst «von diesem Objekt». <code>first.X</code> ist das X vom ersten Ball.
+  scene:
+    type: code
+    file: Program.cs
+    lines:
+    - Ball first = new Ball();
+    - first.X = 10;
+    - Console.WriteLine(first.X);
+    hi:
+    - 1
+quiz:
+- q: Du brauchst zwei Bälle. Wie viele Klassen schreibst du?
+  options:
+  - t: Eine
+    ok: true
+    why: Genau. Ein Bauplan reicht für beliebig viele Bälle.
+  - t: Zwei
+    why: Du brauchst zwei Objekte, aber nur einen Bauplan.
+  - t: Keine
+    why: Ohne Bauplan weiss C# nicht, was ein Ball ist.
+- q: Du setzt <code>first.X = 10</code>. Was passiert mit <code>second.X</code>?
+  options:
+  - t: Nichts
+    ok: true
+    why: Richtig. Jedes Objekt hat seine eigenen Werte.
+  - t: Es wird auch 10
+    why: Die zwei Bälle sind getrennt. Du änderst nur den ersten.
+  - t: Es gibt einen Fehler
+    why: Das ist erlaubt und kommt ständig vor.

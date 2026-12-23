@@ -10,6 +10,15 @@ scene:
   yes: SpeedY umdrehen
   no: weiterfliegen
 merke: <code>=</code> setzt einen Wert, <code>==</code> vergleicht zwei Werte. Das zu verwechseln ist einer der häufigsten Anfängerfehler.
+lines:
+- c: if ( … )
+  t: In den runden Klammern steht die Frage. Die Antwort ist immer ja oder nein.
+- c: Ball.PositionY <= 0
+  t: Ist der Ball am oberen Rand oder darüber?
+- c: '||'
+  t: oder
+- c: Ball.SpeedY = -Ball.SpeedY;
+  t: Aus 2 wird −2. Das läuft nur bei Ja.
 ---
 
 <p>Mit <code>if</code> läuft Code nur, wenn eine Bedingung zutrifft. <code>else</code> ist der Fall «sonst». Im Pong brauchst du das für jede Regel: Wand getroffen? Tor? Sieg?</p>

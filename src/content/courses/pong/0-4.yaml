@@ -1,0 +1,132 @@
+day: 0
+order: 4
+title: Listen und Schleifen
+hours: 1
+steps:
+- do: Leg eine Liste an
+  text: Von Listen hast du schon gehört. Eine Liste ist eine Variable für viele Werte. Speichere darin die Punktzahlen 3, 5 und 10, aus denen man später auswählen kann.
+  topics:
+  - datenstrukturen
+  tips:
+  - <code>List&lt;int&gt;</code> heisst «Liste von ganzen Zahlen».
+  - 'Die Startwerte stehen in geschweiften Klammern: <code>new() { 3, 5, 10 }</code>. Gezählt wird ab 0, darum ist <code>choices[0]</code> die 3.'
+  code:
+  - file: Program.cs
+    how: new
+    src: |
+      List<int> choices = new() { 3, 5, 10 };
+
+      Console.WriteLine(choices[0]);
+      Console.WriteLine(choices.Count);
+  check: 'Es erscheint zweimal 3: der erste Wert und die Anzahl Werte.'
+- do: Geh die Liste durch
+  text: Mit <code>foreach</code> läuft derselbe Code für jeden Wert der Liste. Gib für jede Punktzahl eine Zeile aus.
+  topics:
+  - schleife
+  tips:
+  - Lies <code>foreach (int points in choices)</code> als «für jede Zahl in choices, ich nenne sie points».
+  code:
+  - file: Program.cs
+    how: new
+    src: |
+      List<int> choices = new() { 3, 5, 10 };
+
+      foreach (int points in choices)
+      {
+          Console.WriteLine($"Spiel bis {points} Punkte");
+      }
+  check: Es erscheinen drei Zeilen. Füge der Liste eine 20 hinzu, dann sind es vier.
+- do: Lass den Ball abprallen
+  text: Jetzt kommt alles zusammen. Lass den Ball mit <code>for</code> zehnmal fliegen. Kommt er bei 50 an, dreht er um. Das ist schon ein kleines Pong, nur ohne Bild.
+  topics:
+  - schleife
+  - if
+  tips:
+  - <code>for (int i = 0; i &lt; 10; i++)</code> wiederholt den Code zehnmal.
+  - 'In der Schleife passieren drei Dinge: <code>Move()</code> aufrufen, prüfen, ausgeben.'
+  - 'Umdrehen heisst: aus 10 wird −10. Das geht mit <code>ball.SpeedX = -ball.SpeedX;</code>'
+  code:
+  - file: Program.cs
+    how: new
+    src: |
+      Ball ball = new Ball();
+      ball.SpeedX = 10;
+
+      for (int i = 0; i < 10; i++)
+      {
+          ball.Move();
+
+          if (ball.X >= 50)
+          {
+              ball.SpeedX = -ball.SpeedX;
+          }
+
+          Console.WriteLine(ball.X);
+      }
+  check: Die Zahlen steigen bis 50 und fallen danach wieder bis 0.
+refs: []
+walkthrough:
+- text: Eine Liste hält viele Werte in einer Reihe. Gezählt wird ab 0.
+  scene:
+    type: boxes
+    items:
+    - name: choices[0]
+      kind: erster
+      value: '3'
+    - name: choices[1]
+      kind: zweiter
+      value: '5'
+    - name: choices[2]
+      kind: dritter
+      value: '10'
+    - name: choices.Count
+      kind: Anzahl
+      value: '3'
+- text: <code>foreach</code> geht die Liste durch. Der Code in den Klammern läuft einmal pro Wert.
+  scene:
+    type: code
+    file: Program.cs
+    lines:
+    - foreach (int points in choices)
+    - '{'
+    - '    Console.WriteLine(points);'
+    - '}'
+    hi:
+    - 0
+- text: <code>for</code> wiederholt etwas eine bestimmte Anzahl Mal. So fliegt dein Ball Bild für Bild.
+  scene:
+    type: court
+    ball:
+    - 520
+    - 240
+    ghost:
+    - - 160
+      - 240
+    - - 250
+      - 240
+    - - 340
+      - 240
+    - - 430
+      - 240
+    v:
+    - 90
+    - 0
+quiz:
+- q: Die Liste heisst <code>{ 3, 5, 10 }</code>. Was ist <code>choices[1]</code>?
+  options:
+  - t: '5'
+    ok: true
+    why: Genau. 0 ist die erste Stelle, 1 die zweite.
+  - t: '3'
+    why: Das wäre choices[0]. Gezählt wird ab 0.
+  - t: '10'
+    why: Das wäre choices[2].
+- q: Der Ball ist bei 50 und soll umkehren. Was änderst du?
+  options:
+  - t: Das Vorzeichen von SpeedX
+    ok: true
+    why: Richtig. Aus 10 wird −10, und er fliegt zurück.
+  - t: X auf 0
+    why: Dann springt er an den Anfang, statt zurückzufliegen.
+  - t: SpeedX auf 0
+    why: Dann bleibt er stehen.

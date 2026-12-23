@@ -3,87 +3,114 @@ order: 5
 title: Computergegner
 hours: 1
 steps:
-  - Eine Methode <code>MoveComputerPaddle()</code>, die den rechten Schläger in Richtung Ball bewegt.
-  - Seine Geschwindigkeit begrenzen, zum Beispiel auf 1.5. Sie muss kleiner sein als SpeedY des Balls (im Video 2), sonst ist er unschlagbar.
-  - Der Computergegner gehört ins Model, weil er Spiellogik ist.
-topics:
+- do: Lass den Computer dem Ball folgen
+  text: 'Der Computergegner braucht keine künstliche Intelligenz. Er schaut nur: Ist der Ball über oder unter der Mitte meines Schlägers? Schreib <code>MoveComputerPaddle()</code> in die GameEngine.'
+  topics:
+  - if
   - methode
+  tips:
+  - Die Mitte des Schlägers ist seine Position plus die halbe Höhe.
+  - 'Ist <code>Ball.PositionY</code> kleiner als die Mitte, muss der Schläger nach oben. Oben heisst: Y wird kleiner.'
+  - Nimm pro Bild 1.5 Pixel.
+  code:
+  - file: Models/GameEngine.cs
+    how: add
+    src: |
+      public void MoveComputerPaddle()
+      {
+          double middle = PaddleRight.PositionY + PaddleRight.Height / 2;
+
+          if (Ball.PositionY < middle)
+          {
+              PaddleRight.PositionY -= 1.5;
+          }
+          else
+          {
+              PaddleRight.PositionY += 1.5;
+          }
+      }
+  check: <code>dotnet build</code> meldet 0 Fehler. Aufgerufen wird die Methode erst in Level 4.
+- do: Überleg dir, warum er verlieren kann
+  text: Der Ball bewegt sich pro Bild um 2 nach oben oder unten, der Computer nur um 1.5. Was würde passieren, wenn auch der Computer 2 oder mehr schafft?
+  tips:
+  - Stell dir ein Wettrennen vor. Wer schneller ist, wird nie abgehängt.
+  answer: Ab 2 kommt er immer rechtzeitig und ist unschlagbar. Mit 1.5 ist er manchmal zu spät, und du hast eine Chance.
 refs: []
 walkthrough:
-  - text: "Der Computer schaut auf eine einzige Sache: Ist der Ball über oder unter der Mitte seines Schlägers?"
-    scene:
-      type: court
-      ball:
-        - 480
-        - 110
-      left: 200
-      right: 300
-      rightDir: -1
-      marks:
-        - x: 610
-          y: 440
-          t: Ball ist höher, also hoch
-  - text: Daraus wird eine kurze Methode mit zwei Fällen.
-    scene:
-      type: code
-      file: GameEngine.cs
-      lines:
-        - double mitte = PaddleRight.PositionY
-        - "             + PaddleRight.Height / 2;"
-        - ""
-        - if (Ball.PositionY < mitte)
-        - "    PaddleRight.PositionY -= 1.5;"
-        - else
-        - "    PaddleRight.PositionY += 1.5;"
-      hi:
-        - 0
-        - 3
-        - 5
-  - text: Der Ball bewegt sich pro Bild um 2 nach oben oder unten. Der Computer muss langsamer sein, zum Beispiel 1.5. So kommt er manchmal zu spät.
-    scene:
-      type: table
-      head:
-        - Tempo des Computers
-        - Ergebnis
-      rows:
-        - - 2 oder mehr
-          - unschlagbar
-        - - "1.5"
-          - fair
-        - - "0.5"
-          - langweilig
-      hi: 1
-  - text: Die Methode kommt in die GameEngine, denn sie ist eine Spielregel.
-    scene:
-      type: flow
-      nodes:
-        - t: View
-          sub: zeigt an
-          c: view
-        - t: ViewModel
-          sub: steuert
-          c: vm
-        - t: Model
-          sub: MoveComputerPaddle()
-          c: model
-      active: 2
-      labels: []
+- text: 'Der Computer schaut auf eine einzige Sache: Ist der Ball über oder unter der Mitte seines Schlägers?'
+  scene:
+    type: court
+    ball:
+    - 480
+    - 110
+    left: 200
+    right: 300
+    rightDir: -1
+    marks:
+    - x: 610
+      y: 440
+      t: Ball ist höher, also hoch
+- text: Daraus wird eine kurze Methode mit zwei Fällen.
+  scene:
+    type: code
+    file: GameEngine.cs
+    lines:
+    - double mitte = PaddleRight.PositionY
+    - '             + PaddleRight.Height / 2;'
+    - ''
+    - if (Ball.PositionY < mitte)
+    - '    PaddleRight.PositionY -= 1.5;'
+    - else
+    - '    PaddleRight.PositionY += 1.5;'
+    hi:
+    - 0
+    - 3
+    - 5
+- text: Der Ball bewegt sich pro Bild um 2 nach oben oder unten. Der Computer muss langsamer sein, zum Beispiel 1.5. So kommt er manchmal zu spät.
+  scene:
+    type: table
+    head:
+    - Tempo des Computers
+    - Ergebnis
+    rows:
+    - - 2 oder mehr
+      - unschlagbar
+    - - '1.5'
+      - fair
+    - - '0.5'
+      - langweilig
+    hi: 1
+- text: Die Methode kommt in die GameEngine, denn sie ist eine Spielregel.
+  scene:
+    type: flow
+    nodes:
+    - t: View
+      sub: zeigt an
+      c: view
+    - t: ViewModel
+      sub: steuert
+      c: vm
+    - t: Model
+      sub: MoveComputerPaddle()
+      c: model
+    active: 2
+    labels: []
 quiz:
-  - q: Warum ist der Computer etwas langsamer als der Ball?
-    options:
-      - t: Damit man ihn schlagen kann
-        ok: true
-        why: Genau. Sonst trifft er jeden Ball.
-      - t: Damit das Programm weniger rechnet
-        why: Die Rechnung ist gleich gross, egal wie schnell er ist.
-      - t: Weil Schläger nicht schneller sein können
-        why: Könnten sie schon. Es wäre nur nicht fair.
-  - q: Wohin gehört <code>MoveComputerPaddle()</code>?
-    options:
-      - t: In die GameEngine
-        ok: true
-        why: Richtig. Was der Computer tut, ist Spiellogik.
-      - t: In die GameBoardComponent
-        why: Die View zeigt nur an und entscheidet nichts.
-      - t: In die GameSettings
-        why: Dort stehen Werte wie MaxScore, aber keine Abläufe.
+- q: Warum ist der Computer etwas langsamer als der Ball?
+  options:
+  - t: Damit man ihn schlagen kann
+    ok: true
+    why: Genau. Sonst trifft er jeden Ball.
+  - t: Damit das Programm weniger rechnet
+    why: Die Rechnung ist gleich gross, egal wie schnell er ist.
+  - t: Weil Schläger nicht schneller sein können
+    why: Könnten sie schon. Es wäre nur nicht fair.
+- q: Wohin gehört <code>MoveComputerPaddle()</code>?
+  options:
+  - t: In die GameEngine
+    ok: true
+    why: Richtig. Was der Computer tut, ist Spiellogik.
+  - t: In die GameBoardComponent
+    why: Die View zeigt nur an und entscheidet nichts.
+  - t: In die GameSettings
+    why: Dort stehen Werte wie MaxScore, aber keine Abläufe.

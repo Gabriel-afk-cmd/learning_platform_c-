@@ -35,10 +35,11 @@ export function setProgress(change: (p: Progress) => Progress): Progress {
 
 export const canSave = () => { if (typeof window === 'undefined') return true; readRaw(); return !blocked; };
 
-function subscribe(cb: () => void) {
+/** Ruft `cb` bei jeder Änderung auf, auch aus einem anderen Tab. */
+export function onProgress(cb: () => void) {
   window.addEventListener(EVENT, cb);
   window.addEventListener('storage', cb);
   return () => { window.removeEventListener(EVENT, cb); window.removeEventListener('storage', cb); };
 }
 
-export const useProgress = () => useSyncExternalStore(subscribe, getProgress, () => EMPTY);
+export const useProgress = () => useSyncExternalStore(onProgress, getProgress, () => EMPTY);

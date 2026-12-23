@@ -3,106 +3,222 @@ order: 3
 title: Bewegung und Kollisionen
 hours: 2
 steps:
-  - "<code>CalculateNextStep()</code>: Schläger bewegen (im Spielfeld halten) und Ball um SpeedX/SpeedY weiterbewegen."
-  - "<code>CheckCollisions()</code>: Wand oben oder unten → SpeedY umdrehen. Schläger getroffen → SpeedX umdrehen."
-  - "«Schläger getroffen» heisst: Die zwei Rechtecke von Ball und Schläger überlappen sich."
-hint: "Der Ball «klebt» am Schläger und zittert? Dann wird SpeedX mehrmals hintereinander umgedreht. Setze die Richtung fest: nach einem Treffer am linken Schläger immer nach rechts (positiv), am rechten immer nach links (negativ)."
-topics:
+- do: Beweg den Ball
+  text: Ein Spiel besteht aus vielen Einzelbildern. In jedem Bild rückt der Ball ein kleines Stück weiter. Schreib dafür die Methode <code>CalculateNextStep()</code> in die GameEngine.
+  topics:
+  - methode
+  tips:
+  - 'Du kennst das vom Aufwärmen: <code>X += SpeedX;</code>'
+  - Hier gehören die Werte zum Ball, darum steht <code>Ball.</code> davor. Mach dasselbe für X und Y.
+  code:
+  - file: Models/GameEngine.cs
+    how: add
+    src: |
+      public void CalculateNextStep()
+      {
+          Ball.PositionX += Ball.SpeedX;
+          Ball.PositionY += Ball.SpeedY;
+      }
+  check: <code>dotnet build</code> meldet 0 Fehler. Sehen kannst du den Ball erst in Level 3.
+- do: Beweg die Schläger
+  text: Die Schläger bewegen sich nur nach oben und unten, und sie dürfen das Feld nicht verlassen. Weil es zwei sind, schreibst du eine Methode, die einen beliebigen Schläger bekommt.
+  topics:
+  - methode
+  tips:
+  - Die Methode heisst zum Beispiel <code>MovePaddle(Paddle p)</code>. Das <code>p</code> steht für den Schläger, den du ihr gibst.
+  - <code>Math.Clamp(wert, kleinster, grösster)</code> hält eine Zahl zwischen zwei Grenzen.
+  - Der kleinste Wert ist 0. Der grösste ist die Feldhöhe minus die Höhe des Schlägers.
+  code:
+  - file: Models/GameEngine.cs
+    how: add
+    src: |
+      private void MovePaddle(Paddle p)
+      {
+          double newY = p.PositionY + p.SpeedY;
+          p.PositionY = Math.Clamp(newY, 0, GameSettings.FieldHeight - p.Height);
+      }
+  - file: Models/GameEngine.cs
+    how: replace
+    name: CalculateNextStep
+    src: |
+      public void CalculateNextStep()
+      {
+          MovePaddle(PaddleLeft);
+          MovePaddle(PaddleRight);
+
+          Ball.PositionX += Ball.SpeedX;
+          Ball.PositionY += Ball.SpeedY;
+      }
+  check: 'Eine Methode, zwei Aufrufe: einmal mit dem linken, einmal mit dem rechten Schläger.'
+- do: Lass den Ball oben und unten abprallen
+  text: Trifft der Ball die obere oder untere Wand, drehst du SpeedY um. Aus 2 wird −2. Schreib dafür <code>CheckCollisions()</code> und ruf sie in <code>CalculateNextStep()</code> auf, nachdem sich der Ball bewegt hat.
+  topics:
+  - if
+  tips:
+  - Oben ist er angekommen, wenn PositionY 0 oder kleiner ist.
+  - 'Unten zählt die Unterkante des Balls: <code>Ball.PositionY + Ball.Height</code>. Sie darf nicht grösser als die Feldhöhe sein.'
+  - «Oder» schreibst du in C# als <code>||</code>.
+  code:
+  - file: Models/GameEngine.cs
+    how: add
+    src: |
+      private void CheckCollisions()
+      {
+          if (Ball.PositionY <= 0 || Ball.PositionY + Ball.Height >= GameSettings.FieldHeight)
+          {
+              Ball.SpeedY = -Ball.SpeedY;
+          }
+      }
+  - file: Models/GameEngine.cs
+    how: replace
+    name: CalculateNextStep
+    src: |
+      public void CalculateNextStep()
+      {
+          MovePaddle(PaddleLeft);
+          MovePaddle(PaddleRight);
+
+          Ball.PositionX += Ball.SpeedX;
+          Ball.PositionY += Ball.SpeedY;
+
+          CheckCollisions();
+      }
+  check: 'Rechne von Hand: Ist Y gleich −1 und SpeedY gleich −2, wird SpeedY zu 2. Der Ball fliegt nach unten.'
+- do: Lass den Ball am Schläger abprallen
+  text: 'Das ist die schwierigste Stelle im ganzen Spiel. Ball und Schläger sind zwei Rechtecke. Getroffen heisst: Sie überlappen sich. Schreib eine Methode <code>Hits(Paddle p)</code>, die mit ja oder nein antwortet.'
+  topics:
   - if
   - methode
+  tips:
+  - 'Zeichne zwei Rechtecke. Sie überlappen sich nur, wenn vier Dinge gleichzeitig stimmen: links, rechts, oben und unten.'
+  - 'Der erste Vergleich lautet: Die linke Kante des Balls liegt links von der rechten Kante des Schlägers. <code>Ball.PositionX &lt; p.PositionX + p.Width</code>'
+  - Setze die Richtung nach dem Treffer fest, statt sie umzudrehen. <code>Math.Abs</code> macht jede Zahl positiv, also «nach rechts». Sonst bleibt der Ball zitternd am Schläger kleben.
+  code:
+  - file: Models/GameEngine.cs
+    how: add
+    src: |
+      private bool Hits(Paddle p)
+      {
+          return Ball.PositionX < p.PositionX + p.Width
+              && Ball.PositionX + Ball.Width > p.PositionX
+              && Ball.PositionY < p.PositionY + p.Height
+              && Ball.PositionY + Ball.Height > p.PositionY;
+      }
+  - file: Models/GameEngine.cs
+    how: replace
+    name: CheckCollisions
+    src: |
+      private void CheckCollisions()
+      {
+          if (Ball.PositionY <= 0 || Ball.PositionY + Ball.Height >= GameSettings.FieldHeight)
+          {
+              Ball.SpeedY = -Ball.SpeedY;
+          }
+
+          if (Hits(PaddleLeft))
+          {
+              Ball.SpeedX = Math.Abs(Ball.SpeedX);     // nach rechts
+          }
+
+          if (Hits(PaddleRight))
+          {
+              Ball.SpeedX = -Math.Abs(Ball.SpeedX);    // nach links
+          }
+      }
+  check: <code>dotnet build</code> meldet 0 Fehler. Du musst die vier Vergleiche nicht auswendig können.
 refs: []
 walkthrough:
-  - text: "Bewegen heisst rechnen: neue Position = alte Position + Geschwindigkeit."
-    scene:
-      type: code
-      file: GameEngine.cs
-      lines:
-        - Ball.PositionX += Ball.SpeedX;
-        - Ball.PositionY += Ball.SpeedY;
-      hi:
-        - 0
-        - 1
-  - text: Trifft der Ball oben oder unten die Wand, drehst du nur SpeedY um. Er fliegt weiter nach rechts.
-    scene:
-      type: court
-      ball:
-        - 400
-        - 12
-      ghost:
-        - - 280
-          - 132
-        - - 340
-          - 72
-      v:
-        - 100
-        - 100
-      marks:
-        - x: 560
-          y: 45
-          t: SpeedY umdrehen
-  - text: Trifft er einen Schläger, drehst du SpeedX um.
-    scene:
-      type: court
-      ball:
-        - 46
-        - 250
-      ghost:
-        - - 180
-          - 190
-        - - 113
-          - 220
-      left: 200
-      v:
-        - 120
-        - 55
-      marks:
-        - x: 290
-          y: 380
-          t: SpeedX umdrehen
-  - text: "Getroffen heisst: Die zwei Rechtecke überlappen sich. Das ist nur dann so, wenn alle vier Vergleiche stimmen."
-    scene:
-      type: code
-      file: GameEngine.cs
-      lines:
-        - bool hit =
-        - "  Ball.PositionX < p.PositionX + p.Width &&"
-        - "  Ball.PositionX + Ball.Width > p.PositionX &&"
-        - "  Ball.PositionY < p.PositionY + p.Height &&"
-        - "  Ball.PositionY + Ball.Height > p.PositionY;"
-      hi:
-        - 1
-        - 2
-        - 3
-        - 4
-  - text: "Setze die Richtung nach einem Treffer fest: links immer nach rechts. Sonst dreht sie sich mehrmals um und der Ball zittert."
-    scene:
-      type: code
-      file: GameEngine.cs
-      lines:
-        - // linker Schläger getroffen
-        - Ball.SpeedX = Math.Abs(Ball.SpeedX);
-        - ""
-        - // rechter Schläger getroffen
-        - Ball.SpeedX = -Math.Abs(Ball.SpeedX);
-      hi:
-        - 1
-        - 4
+- text: 'Bewegen heisst rechnen: neue Position = alte Position + Geschwindigkeit.'
+  scene:
+    type: code
+    file: GameEngine.cs
+    lines:
+    - Ball.PositionX += Ball.SpeedX;
+    - Ball.PositionY += Ball.SpeedY;
+    hi:
+    - 0
+    - 1
+- text: Trifft der Ball oben oder unten die Wand, drehst du nur SpeedY um. Er fliegt weiter nach rechts.
+  scene:
+    type: court
+    ball:
+    - 400
+    - 12
+    ghost:
+    - - 280
+      - 132
+    - - 340
+      - 72
+    v:
+    - 100
+    - 100
+    marks:
+    - x: 560
+      y: 45
+      t: SpeedY umdrehen
+- text: Trifft er einen Schläger, drehst du SpeedX um.
+  scene:
+    type: court
+    ball:
+    - 46
+    - 250
+    ghost:
+    - - 180
+      - 190
+    - - 113
+      - 220
+    left: 200
+    v:
+    - 120
+    - 55
+    marks:
+    - x: 290
+      y: 380
+      t: SpeedX umdrehen
+- text: 'Getroffen heisst: Die zwei Rechtecke überlappen sich. Das ist nur dann so, wenn alle vier Vergleiche stimmen.'
+  scene:
+    type: code
+    file: GameEngine.cs
+    lines:
+    - bool hit =
+    - '  Ball.PositionX < p.PositionX + p.Width &&'
+    - '  Ball.PositionX + Ball.Width > p.PositionX &&'
+    - '  Ball.PositionY < p.PositionY + p.Height &&'
+    - '  Ball.PositionY + Ball.Height > p.PositionY;'
+    hi:
+    - 1
+    - 2
+    - 3
+    - 4
+- text: 'Setze die Richtung nach einem Treffer fest: links immer nach rechts. Sonst dreht sie sich mehrmals um und der Ball zittert.'
+  scene:
+    type: code
+    file: GameEngine.cs
+    lines:
+    - // linker Schläger getroffen
+    - Ball.SpeedX = Math.Abs(Ball.SpeedX);
+    - ''
+    - // rechter Schläger getroffen
+    - Ball.SpeedX = -Math.Abs(Ball.SpeedX);
+    hi:
+    - 1
+    - 4
 quiz:
-  - q: Der Ball trifft die obere Wand. Was änderst du?
-    options:
-      - t: Nur SpeedY
-        ok: true
-        why: Genau. Nach links oder rechts fliegt er gleich weiter.
-      - t: Nur SpeedX
-        why: Dann würde er zurückfliegen, aber weiter in die Wand hinein.
-      - t: Beide
-        why: Dann fliegt er genau den Weg zurück, den er gekommen ist.
-  - q: Der Ball klebt zitternd am Schläger. Warum?
-    options:
-      - t: SpeedX wird in jedem Bild wieder umgedreht
-        ok: true
-        why: Richtig. Mit <code>Math.Abs</code> legst du die Richtung fest.
-      - t: Der Schläger ist zu gross
-        why: Die Grösse ist nicht das Problem, sondern das mehrfache Umdrehen.
-      - t: Der Ball ist zu langsam
-        why: Auch ein schneller Ball kann zittern, wenn die Richtung hin und her springt.
+- q: Der Ball trifft die obere Wand. Was änderst du?
+  options:
+  - t: Nur SpeedY
+    ok: true
+    why: Genau. Nach links oder rechts fliegt er gleich weiter.
+  - t: Nur SpeedX
+    why: Dann würde er zurückfliegen, aber weiter in die Wand hinein.
+  - t: Beide
+    why: Dann fliegt er genau den Weg zurück, den er gekommen ist.
+- q: Der Ball klebt zitternd am Schläger. Warum?
+  options:
+  - t: SpeedX wird in jedem Bild wieder umgedreht
+    ok: true
+    why: Richtig. Mit <code>Math.Abs</code> legst du die Richtung fest.
+  - t: Der Schläger ist zu gross
+    why: Die Grösse ist nicht das Problem, sondern das mehrfache Umdrehen.
+  - t: Der Ball ist zu langsam
+    why: Auch ein schneller Ball kann zittern, wenn die Richtung hin und her springt.

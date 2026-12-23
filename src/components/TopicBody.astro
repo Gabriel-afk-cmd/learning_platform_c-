@@ -1,0 +1,21 @@
+---
+import { render, type CollectionEntry } from 'astro:content';
+import Scene from './Scene';
+
+interface Props { topic: CollectionEntry<'theory'> }
+const { topic } = Astro.props;
+const d = topic.data;
+const { Content } = await render(topic);
+---
+<div class="topic">
+  <Scene scene={d.scene} />
+  {d.analogy && <p class="analogy"><b>Stell dir vor:</b> <span set:html={d.analogy} /></p>}
+  <div class="prose"><Content /></div>
+  {d.lines && (
+    <div class="lines"><h3>Zeile für Zeile</h3>
+      <dl>{d.lines.map((l) => <div><dt><code>{l.c}</code></dt><dd>{l.t}</dd></div>)}</dl>
+    </div>
+  )}
+  {d.warn && <p class="note" set:html={d.warn} />}
+  {d.merke && <p class="merke"><b>Merke:</b> <span set:html={d.merke} /></p>}
+</div>

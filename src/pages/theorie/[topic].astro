@@ -1,13 +1,12 @@
 ---
 import type { GetStaticPaths } from 'astro';
-import { render } from 'astro:content';
 import bootstrapCss from 'bootstrap/dist/css/bootstrap.min.css?url';
 import Lab from '../../components/Lab';
 import Resources from '../../components/Resources.astro';
-import Scene from '../../components/Scene';
+import TopicBody from '../../components/TopicBody.astro';
 import TopicDone from '../../components/TopicDone';
 import Base from '../../layouts/Base.astro';
-import { getResources, getTasks, getTopics } from '../../lib/course';
+import { getResources, getTasks, getTopics, taskTopics } from '../../lib/course';
 import { taskUrl, url } from '../../lib/paths';
 
 export const getStaticPaths = (async () => {
@@ -17,8 +16,7 @@ export const getStaticPaths = (async () => {
 
 const { topic, prev, next } = Astro.props;
 const d = topic.data;
-const { Content } = await render(topic);
-const used = (await getTasks()).filter((t) => t.data.topics.includes(topic.id));
+const used = (await getTasks()).filter((t) => taskTopics(t.data.steps).includes(topic.id));
 const links = (await getResources()).filter((r) => r.topic === topic.id);
 ---
 <Base title={d.title} description={d.short}>
@@ -26,11 +24,7 @@ const links = (await getResources()).filter((r) => r.topic === topic.id);
     <nav class="crumb" aria-label="Du bist hier"><a href={url('theorie')}>Theorie</a><span>{d.group}</span></nav>
     <h1>{d.title}</h1>
     <p class="lead">{d.short}</p>
-    <Scene scene={d.scene} />
-    {d.analogy && <p class="analogy"><b>Stell dir vor:</b> <span set:html={d.analogy} /></p>}
-    <div class="sheet prose"><Content /></div>
-    {d.warn && <p class="note" set:html={d.warn} />}
-    {d.merke && <p class="merke"><b>Merke:</b> <span set:html={d.merke} /></p>}
+    <TopicBody topic={topic} />
     {d.lab && <Lab client:load id={topic.id} lab={d.lab} css={d.lab.bootstrap ? bootstrapCss : undefined} />}
     {links.length > 0 && <section><h2>Mehr dazu</h2><Resources items={links} /></section>}
     <div class="row"><TopicDone client:load id={topic.id} /></div>

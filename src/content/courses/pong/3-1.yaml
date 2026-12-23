@@ -3,82 +3,153 @@ order: 1
 title: PongViewModel-Grundgerüst
 hours: 1
 steps:
-  - Eine einfache C#-Klasse, die eine Instanz der GameEngine verwendet.
-  - "Eigenschaften: CurrentScreen, IsTwoPlayerMode, ScoreDisplayText, BallX, BallY, Paddle1Y, Paddle2Y."
-  - Die zwei Events <b>OnStateChanged</b> und <b>OnScreenChanged</b> anlegen.
-hint: Gib Positionen als ganze Zahlen (<code>int</code>) an die View. Mit Kommazahlen kann je nach Spracheinstellung «12,5px» entstehen – das versteht CSS nicht.
-topics:
+- do: Schreib die Liste der Bildschirme
+  text: Aus deiner Liste von Level 1 wird ein <b>enum</b>. Das ist ein eigener Datentyp mit festen Werten. Leg im Ordner <code>ViewModels</code> die Datei <code>Screen.cs</code> an.
+  topics:
+  - enum
+  tips:
+  - Ein enum sieht aus wie eine Klasse, nur mit dem Wort <code>enum</code> und Namen statt Properties.
+  - Die fünf Namen heissen Menu, Game, GameOver, Settings und Instructions, getrennt durch Kommas.
+  code:
+  - file: ViewModels/Screen.cs
+    how: new
+    src: |
+      namespace Pong.ViewModels;
+
+      public enum Screen
+      {
+          Menu,
+          Game,
+          GameOver,
+          Settings,
+          Instructions
+      }
+  check: <code>dotnet build</code> meldet 0 Fehler.
+- do: Leg das ViewModel an
+  text: Das ViewModel steht zwischen Spiel und Anzeige. Es besitzt eine GameEngine und merkt sich, welcher Bildschirm gezeigt wird und ob zwei Personen spielen.
+  topics:
   - attribut
   - zugriff
-  - enum
+  tips:
+  - Zuoberst steht <code>using Pong.Models;</code>. So findet die Datei deine GameEngine.
+  - Die Engine soll niemand von aussen anfassen, darum ist sie <code>private</code>.
+  - '<code>private set</code> heisst: Alle dürfen lesen, nur das ViewModel darf ändern.'
+  code:
+  - file: ViewModels/PongViewModel.cs
+    how: new
+    src: |
+      using Pong.Models;
+
+      namespace Pong.ViewModels;
+
+      public class PongViewModel
+      {
+          private readonly GameEngine engine = new GameEngine();
+
+          public Screen CurrentScreen { get; private set; } = Screen.Menu;
+          public bool IsTwoPlayerMode { get; private set; }
+      }
+  check: <code>dotnet build</code> meldet 0 Fehler.
+- do: Bereite die Werte für die Anzeige vor
+  text: 'Die View braucht einfache, fertige Werte: den Punktestand als Text und die Positionen als ganze Zahlen.'
+  topics:
+  - property
+  tips:
+  - Mit <code>=&gt;</code> wird ein Wert jedes Mal frisch ausgerechnet, wenn ihn jemand liest.
+  - <code>(int)Math.Round(…)</code> rundet und macht aus einem double eine ganze Zahl. CSS versteht «12,5px» nicht.
+  code:
+  - file: ViewModels/PongViewModel.cs
+    how: add
+    src: |
+      public string ScoreDisplayText => $"{engine.ScoreLeft} : {engine.ScoreRight}";
+      public string? Winner => engine.Winner;
+
+      public int BallX => (int)Math.Round(engine.Ball.PositionX);
+      public int BallY => (int)Math.Round(engine.Ball.PositionY);
+      public int Paddle1Y => (int)Math.Round(engine.PaddleLeft.PositionY);
+      public int Paddle2Y => (int)Math.Round(engine.PaddleRight.PositionY);
+  check: <code>dotnet build</code> meldet 0 Fehler.
+- do: Richte zwei Meldungen ein
+  text: 'Ändert sich etwas, soll die View Bescheid bekommen. Das ViewModel kennt sie aber nicht. Darum schickt es ein <b>Event</b>, wie einen Newsletter: Wer angemeldet ist, bekommt ihn.'
+  topics:
   - event
+  tips:
+  - 'Du brauchst zwei: OnStateChanged für jedes neue Bild und OnScreenChanged für einen anderen Bildschirm.'
+  - Eine Zeile lautet <code>public event Action? OnStateChanged;</code>
+  code:
+  - file: ViewModels/PongViewModel.cs
+    how: add
+    src: |
+      public event Action? OnStateChanged;
+      public event Action? OnScreenChanged;
+  check: Der Compiler warnt vielleicht, dass die Events nie benutzt werden. Das ändert sich in der nächsten Aufgabe.
 refs: []
 walkthrough:
-  - text: Das ViewModel steht in der Mitte. Es besitzt die GameEngine und liefert der View fertige Werte.
-    scene:
-      type: flow
-      nodes:
-        - t: View
-          sub: zeigt an
-          c: view
-        - t: ViewModel
-          sub: PongViewModel
-          c: vm
-        - t: Model
-          sub: GameEngine
-          c: model
-      active: 1
-      labels:
-        - liest
-        - benutzt
-  - text: Die Engine ist ein privates Feld. So kommt die View nicht direkt an die Spiellogik.
-    scene:
-      type: code
-      file: PongViewModel.cs
-      lines:
-        - private readonly GameEngine engine
-        - "    = new GameEngine();"
-      hi:
-        - 0
-  - text: Diese Werte rechnet das ViewModel für die Anzeige um. Positionen gibst du als ganze Zahl weiter.
-    scene:
-      type: code
-      file: PongViewModel.cs
-      lines:
-        - public string ScoreDisplayText =>
-        - '  $"{engine.ScoreLeft} : {engine.ScoreRight}";'
-        - ""
-        - public int BallX =>
-        - "  (int)Math.Round(engine.Ball.PositionX);"
-      hi:
-        - 0
-        - 3
-  - text: "Zwei Events melden Änderungen: eines für jedes Bild, eines für den Bildschirmwechsel."
-    scene:
-      type: code
-      file: PongViewModel.cs
-      lines:
-        - public event Action? OnStateChanged;
-        - public event Action? OnScreenChanged;
-      hi:
-        - 0
-        - 1
+- text: Das ViewModel steht in der Mitte. Es besitzt die GameEngine und liefert der View fertige Werte.
+  scene:
+    type: flow
+    nodes:
+    - t: View
+      sub: zeigt an
+      c: view
+    - t: ViewModel
+      sub: PongViewModel
+      c: vm
+    - t: Model
+      sub: GameEngine
+      c: model
+    active: 1
+    labels:
+    - liest
+    - benutzt
+- text: Die Engine ist ein privates Feld. So kommt die View nicht direkt an die Spiellogik.
+  scene:
+    type: code
+    file: PongViewModel.cs
+    lines:
+    - private readonly GameEngine engine
+    - '    = new GameEngine();'
+    hi:
+    - 0
+- text: Diese Werte rechnet das ViewModel für die Anzeige um. Positionen gibst du als ganze Zahl weiter.
+  scene:
+    type: code
+    file: PongViewModel.cs
+    lines:
+    - public string ScoreDisplayText =>
+    - '  $"{engine.ScoreLeft} : {engine.ScoreRight}";'
+    - ''
+    - public int BallX =>
+    - '  (int)Math.Round(engine.Ball.PositionX);'
+    hi:
+    - 0
+    - 3
+- text: 'Zwei Events melden Änderungen: eines für jedes Bild, eines für den Bildschirmwechsel.'
+  scene:
+    type: code
+    file: PongViewModel.cs
+    lines:
+    - public event Action? OnStateChanged;
+    - public event Action? OnScreenChanged;
+    hi:
+    - 0
+    - 1
 quiz:
-  - q: Warum gibst du BallX als <code>int</code> weiter?
-    options:
-      - t: Weil «12,5px» in CSS nicht funktioniert
-        ok: true
-        why: Genau. Je nach Sprache entsteht ein Komma, und CSS versteht das nicht.
-      - t: Weil <code>double</code> zu langsam ist
-        why: Das Tempo spielt hier keine Rolle.
-      - t: Weil der Ball sonst zu gross wird
-        why: Die Position ändert nichts an der Grösse.
-  - q: Wie erfährt die View, dass sich etwas geändert hat?
-    options:
-      - t: Über ein Event wie OnStateChanged
-        ok: true
-        why: Richtig. So muss das ViewModel die View nicht kennen.
-      - t: Das ViewModel ruft die View direkt auf
-        why: Dann müsste es die View kennen. Das verbietet MVVM.
-      - t: Die View fragt das Model
-        why: Die View spricht nur mit dem ViewModel.
+- q: Warum gibst du BallX als <code>int</code> weiter?
+  options:
+  - t: Weil «12,5px» in CSS nicht funktioniert
+    ok: true
+    why: Genau. Je nach Sprache entsteht ein Komma, und CSS versteht das nicht.
+  - t: Weil <code>double</code> zu langsam ist
+    why: Das Tempo spielt hier keine Rolle.
+  - t: Weil der Ball sonst zu gross wird
+    why: Die Position ändert nichts an der Grösse.
+- q: Wie erfährt die View, dass sich etwas geändert hat?
+  options:
+  - t: Über ein Event wie OnStateChanged
+    ok: true
+    why: Richtig. So muss das ViewModel die View nicht kennen.
+  - t: Das ViewModel ruft die View direkt auf
+    why: Dann müsste es die View kennen. Das verbietet MVVM.
+  - t: Die View fragt das Model
+    why: Die View spricht nur mit dem ViewModel.

@@ -1,6 +1,6 @@
 # Pong Quest
 
-Eine Lernplattform auf Deutsch: In vier Levels und 22 Aufgaben entsteht ein Pong mit Blazor, C# und MVVM. Den Rahmen bildet ein Auftrag mit acht Zielen: MVVM verstehen, die Architektur planen und das Spiel umsetzen. Jede Aufgabe führt durch Anschauen, Verstehen, Machen, Testen und Abschliessen. Dafür gibt es Punkte, Abzeichen und neue Teile für das Spiel auf der Startseite.
+Eine Lernplattform auf Deutsch: In einem Aufwärmen, vier Levels und 26 Aufgaben entsteht ein Pong mit Blazor, C# und MVVM. Den Rahmen bildet ein Auftrag mit acht Zielen: MVVM verstehen, die Architektur planen und das Spiel umsetzen. Die Aufgabenseite passt neben den Editor: Sie zeigt immer nur einen Schritt, Hilfe kommt in Stufen, und die Lösung steht zuletzt. Jede Aufgabe baut ein neues Teil in das Spiel auf der Startseite ein.
 
 Es gibt keinen Server und kein Login. Der Fortschritt liegt nur im Browser der lernenden Person und lässt sich auf der Seite «Erfolge» als Datei sichern.
 
@@ -36,12 +36,16 @@ GitHub nimmt keine Dateien über 100 MB an, und die ganze Seite darf höchstens 
 | `src/content/glossary.yaml` | Begriffe |
 | `src/config.ts` | Name der Plattform |
 
+Ein Schritt einer Aufgabe hat `do` (Titel), `text`, `topics` (Themen zum Nachlesen), `tips` (Hilfe in Stufen), `code` oder `answer` (Lösung) und `check` (woran man merkt, dass es stimmt). `how` sagt, wohin der Code gehört. Alle Felder stehen in `src/content.config.ts`.
+
 Bei Testfragen steht `ok: true` bei der richtigen Antwort. Die Seite verschiebt die Reihenfolge selbst. Ein Theorie-Thema mit `lab` bekommt eine Übung mit Vorschau. Trag seine id dann auch in `LAB_TOPICS` in `src/lib/progress.ts` ein. Die Bildtypen für `scene` stehen in `src/lib/scenes.ts`.
 
 ## Aufbau
 
 - `src/lib/progress.ts`: Punkte, Abzeichen, Lerntage und Spielteile, ohne Anzeige
 - `src/lib/game.ts`: Regeln des Spiels auf der Startseite
+- `src/lib/paint.ts`: Aussehen des Spiels und seiner Teile
+- `src/scripts/workspace.ts`: Ablauf der Aufgabenseite
 - `src/components/`: interaktive Teile in React
 - `src/pages/`: Seiten in Astro
 

@@ -1,14 +1,15 @@
 ---
 import type { GetStaticPaths } from 'astro';
+import { Code } from 'astro:components';
+import { getCollection } from 'astro:content';
 import Finish from '../../components/Finish';
+import Preview from '../../components/Preview';
 import Quiz from '../../components/Quiz';
-import Scene from '../../components/Scene';
-import Steps from '../../components/Steps';
+import TopicBody from '../../components/TopicBody.astro';
 import Walkthrough from '../../components/Walkthrough';
 import Base from '../../layouts/Base.astro';
-import { findVideo, getMission, getTaskMeta, getTasks, getTopics } from '../../lib/course';
+import { findVideo, getMission, getTaskMeta, getTasks, getTopics, taskTopics } from '../../lib/course';
 import { refUrl, taskUrl, url } from '../../lib/paths';
-import { getCollection } from 'astro:content';
 
 export const getStaticPaths = (async () => (await getTasks()).map((task) => ({ params: { task: task.id }, props: { task } }))) satisfies GetStaticPaths;
 
@@ -16,70 +17,106 @@ const { task } = Astro.props;
 const t = task.data;
 const metas = await getTaskMeta();
 const index = metas.findIndex((m) => m.id === task.id);
-const prev = metas[index - 1];
+const meta = metas[index];
 const next = metas[index + 1];
 const level = (await getCollection('levels')).find((l) => l.data.day === t.day)!.data;
 const topics = await getTopics();
-const own = t.topics.map((id) => {
+const own = taskTopics(t.steps).map((id) => {
   const topic = topics.find((x) => x.id === id);
   if (!topic) throw new Error(`Aufgabe ${task.id}: Das Thema «${id}» gibt es nicht in src/content/theory.`);
   return topic;
 });
+const title = (id: string) => own.find((x) => x.id === id)!.data.title;
 const goals = (await getMission()).filter((g) => g.tasks.includes(task.id));
 const video = findVideo(task.id);
+/** Sagt, wohin ein Stück Code gehört */
+const where = (c: (typeof t.steps)[number]['code'][number]) => ({
+  run: 'Eingeben und Enter drücken',
+  new: 'So sieht die ganze Datei aus',
+  add: 'In die Klasse einfügen, vor die letzte geschweifte Klammer',
+  replace: `Ersetzt deine bisherige Methode ${c.name}`,
+  end: 'Ans Ende der Datei anhängen',
+  before: `Einfügen vor der Zeile ${c.name}`,
+})[c.how];
 ---
-<Base title={t.title} description={`Level ${t.day}: ${t.title}`}>
-  <div class="page">
-    <nav class="crumb" aria-label="Du bist hier"><a href={url()}>Kurs</a><span>Level {t.day}, Aufgabe {t.order}</span></nav>
-    <h1>{t.title}</h1>
-    <p class="lead">Rechne mit etwa {t.hours} {t.hours === 1 ? 'Stunde' : 'Stunden'}.</p>
-    {goals.length > 0 && <p class="refs"><span>Ziel aus dem Auftrag:</span>{goals.map((g) => <a href={url(`auftrag#${g.id}`)}>{g.text}</a>)}</p>}
-    {t.order === 1 && <div class="sheet day"><p><b>Ziel von Level {t.day}:</b> {level.goal}</p><p>Am Schluss hast du {level.result}</p><p set:html={level.tip} /></div>}
+<Base title={t.title} description={`${t.title}: Aufgabe aus dem Pong-Kurs`}>
+  <article class="work" data-task={task.id} data-steps={t.steps.length}>
+    <header class="work-head">
+      <nav class="crumb" aria-label="Du bist hier"><a href={url()}>Kurs</a><span>{t.day === 0 ? 'Aufwärmen' : `Level ${t.day}`}, Aufgabe {t.order}</span></nav>
+      <h1>{t.title}</h1>
+    </header>
 
-    <section class="stage">
-      <h2>Anschauen</h2>
+    <div class="rail">
+      <Preview client:load task={meta} />
+      <nav aria-label="Teile dieser Aufgabe">
+        <button type="button" data-go="ansehen">Ansehen</button>
+        <span class="rail-steps">{t.steps.map((s, i) => <button type="button" data-go={`schritt-${i}`} aria-label={`Schritt ${i + 1}: ${s.do}`}>{i + 1}</button>)}</span>
+        <button type="button" data-go="test">Test</button>
+        <button type="button" data-go="einbauen">Einbauen</button>
+      </nav>
+      <p class="rail-note" role="status"></p>
+    </div>
+
+    <section class="panel" data-stage="ansehen" aria-label="Ansehen">
+      {t.order === 1 && <p class="lead"><b>{t.day === 0 ? 'Aufwärmen' : `Level ${t.day}`}:</b> {level.goal} <span set:html={level.tip} /></p>}
       {video && (
         <video controls preload="metadata" playsinline poster={video.poster} aria-label={`Video: ${t.title}`}>
           <source src={video.src} type="video/mp4" />
           {video.captions && <track kind="captions" src={video.captions} srclang="de" label="Deutsch" default />}
         </video>
       )}
-      {t.walkthrough.length > 0 && <Walkthrough client:visible slides={t.walkthrough} />}
-      {!video && <p class="soon">Zu dieser Aufgabe kommt noch ein Video. Bis dahin führen dich die Bilder durch.</p>}
+      {t.walkthrough.length > 0 && <Walkthrough client:load slides={t.walkthrough} />}
       {t.note && <p class="note" set:html={t.note} />}
+      <div class="panel-end">
+        <button type="button" class="btn" data-go="schritt-0">Zum ersten Schritt</button>
+        {t.refs.map((r) => <a href={refUrl(r.to)}>{r.label}</a>)}
+      </div>
     </section>
 
-    {(own.length > 0 || t.refs.length > 0) && (
-      <section class="stage">
-        <h2>Verstehen</h2>
-        {own.length > 0 && (
-          <ul class="topics">
-            {own.map((x) => <li><a href={url(`theorie/${x.id}`)}><Scene scene={x.data.scene} thumb /><b>{x.data.title}</b><span>{x.data.short}</span></a></li>)}
-          </ul>
-        )}
-        {t.refs.length > 0 && <p class="refs">{t.refs.map((r) => <a href={refUrl(r.to)}>{r.label}</a>)}</p>}
+    {t.steps.map((s, i) => (
+      <section class="panel" data-stage={`schritt-${i}`} aria-label={`Schritt ${i + 1}`} hidden>
+        <h2>{s.do}</h2>
+        <p class="task-text" set:html={s.text} />
+        {s.topics.length > 0 && <p class="lookups"><span>Nachlesen:</span>{s.topics.map((id) => <button type="button" data-open={`thema-${id}`}>{title(id)}</button>)}</p>}
+        {s.check && <p class="check"><b>So merkst du, dass es stimmt:</b> <span set:html={s.check} /></p>}
+
+        <div class="help" data-help>
+          <ol>{s.tips.map((tip) => <li hidden set:html={tip} />)}</ol>
+          <div class="solution" hidden tabindex="-1">
+            <h3>{s.code.length ? 'Lösung' : 'Mögliche Antwort'}</h3>
+            {s.code.map((c) => <figure><figcaption><b>{c.file}</b> <span>{where(c)}</span></figcaption><Code code={c.src.trimEnd()} lang={c.lang} theme="github-dark-high-contrast" /></figure>)}
+            {s.answer && <p set:html={s.answer} />}
+          </div>
+          <button type="button" class="btn quiet" data-more>Ich brauche einen Tipp</button>
+        </div>
+
+        <div class="panel-end">
+          <button type="button" class="btn" data-done={i}>Erledigt</button>
+          <button type="button" class="plain" data-undo={i} hidden>Doch nicht erledigt</button>
+        </div>
       </section>
-    )}
+    ))}
 
-    <section class="stage sheet">
-      <h2>Machen</h2>
-      <Steps client:load taskId={task.id} steps={t.steps} />
-      {t.hint && <details class="hint"><summary>Tipp anzeigen</summary><p set:html={t.hint} /></details>}
-    </section>
-
-    <section class="stage sheet">
-      <h2>Testen</h2>
+    <section class="panel" data-stage="test" aria-label="Test" hidden>
       <Quiz client:load taskId={task.id} questions={t.quiz} />
+      <div class="panel-end"><button type="button" class="btn" data-go="einbauen" data-after-quiz hidden>Weiter zum Einbauen</button></div>
     </section>
 
-    <section class="stage">
-      <h2>Abschliessen</h2>
-      <Finish client:load task={metas[index]} tasks={metas} topicCount={topics.length} homeUrl={url()} nextUrl={next && taskUrl(next.id)} nextTitle={next?.title} />
+    <section class="panel" data-stage="einbauen" aria-label="Einbauen" hidden>
+      <Finish client:load task={meta} tasks={metas} topicCount={topics.length} homeUrl={url()} nextUrl={next && taskUrl(next.id)} nextTitle={next?.title} />
+      {goals.length > 0 && <p class="refs"><span>Damit kommst du diesem Ziel näher:</span>{goals.map((g) => <a href={url(`auftrag#${g.id}`)}>{g.text}</a>)}</p>}
     </section>
 
-    <nav class="pager" aria-label="Weitere Aufgaben">
-      {prev ? <a href={taskUrl(prev.id)}><small>Vorherige Aufgabe</small>{prev.title}</a> : <span></span>}
-      {next && <a href={taskUrl(next.id)}><small>Nächste Aufgabe</small>{next.title}</a>}
-    </nav>
-  </div>
+    {own.map((topic) => (
+      <dialog class="lookup" id={`thema-${topic.id}`} aria-labelledby={`titel-${topic.id}`}>
+        <header><h2 id={`titel-${topic.id}`}>{topic.data.title}</h2><form method="dialog"><button class="btn small">Zurück zur Aufgabe</button></form></header>
+        <div class="lookup-body">
+          <p class="lead">{topic.data.short}</p>
+          <TopicBody topic={topic} />
+          {topic.data.lab && <p><a href={url(`theorie/${topic.id}#lab-title`)}>Dazu gibt es eine Übung</a></p>}
+        </div>
+      </dialog>
+    ))}
+  </article>
 </Base>
+<script>import '../../scripts/workspace';</script>

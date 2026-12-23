@@ -3,81 +3,95 @@ order: 4
 title: UML und Erklärung fertigstellen
 hours: 1
 steps:
-  - Klassen- und Sequenzdiagramm an den fertigen Code anpassen.
-  - Für jede Komponente ein Beispiel aus deinem Spiel nennen.
-  - "Einen Frame erklären können: Timer → <code>UpdateGameFrame()</code> → <code>CalculateNextStep()</code> → OnStateChanged → Spielfeld wird neu gezeichnet."
-topics:
+- do: Bring deine Diagramme auf den neusten Stand
+  text: Leg Klassendiagramm und Code nebeneinander. Was heisst inzwischen anders, und was ist dazugekommen?
+  topics:
   - uml
+  tips:
+  - In der View gibt es zwei neue Komponenten. Im ViewModel sind Methoden für jeden Bildschirm dazugekommen.
+  answer: 'Neu in der View: SettingsComponent, InstructionsComponent.<br>Neu im ViewModel: OpenMenu(), RestartGame(), OpenSettings(), OpenInstructions(), SetMaxScore(), SetPaddleDirection().<br>Neu im Model: SetDirection().'
+- do: Nenne Beispiele für jeden Teil
+  text: Schreib zu Model, ViewModel und View je zwei Beispiele aus deinem Spiel auf, mit einem Satz, was sie tun.
+  tips:
+  - 'Die Ordner helfen dir: Models, ViewModels und Components.'
+  answer: '<b>Model:</b> GameEngine rechnet die Regeln, Ball speichert Position und Tempo.<br><b>ViewModel:</b> PongViewModel startet den Timer, ScoreDisplayText macht aus 3 und 1 den Text «3 : 1».<br><b>View:</b> MenuComponent zeigt das Menü, GameBoardComponent zeichnet das Feld.'
+- do: Erkläre ein einzelnes Bild
+  text: Erzähl jemandem oder laut dir selbst, was in einem Sechzigstel einer Sekunde passiert, vom Timer bis zum neuen Bild.
+  topics:
+  - event
+  tips:
+  - 'Es sind vier Stationen: Timer, rechnen, melden, zeichnen.'
+  answer: Der Timer klingelt und ruft <code>UpdateGameFrame()</code> auf. Das Model rechnet mit <code>CalculateNextStep()</code>. Das ViewModel meldet <code>OnStateChanged</code>. Das Spielfeld hört das und zeichnet sich neu.
 refs:
-  - to: mvvm
-    label: Abläufe ansehen
+- to: mvvm
+  label: Abläufe ansehen
 walkthrough:
-  - text: Leg Diagramm und Code nebeneinander. Was heisst inzwischen anders, was ist neu?
-    scene:
-      type: uml
-      boxes:
-        - name: PongViewModel
-          attrs:
-            - + CurrentScreen
-          methods:
-            - + StartGame()
-            - + OpenMenu()
-          c: vm
-        - name: GameEngine
-          attrs:
-            - + Winner
-          methods:
-            - + MoveComputerPaddle()
-          c: model
-      labels:
-        - kennt
-  - text: Nimm für jeden Teil ein Beispiel aus deinem Spiel.
-    scene:
-      type: table
-      head:
-        - Teil
-        - Beispiel
-      rows:
-        - - View
-          - zeichnet den Ball
-        - - ViewModel
-          - "macht aus 3 und 1 «3 : 1»"
-        - - Model
-          - zählt den Punkt
-  - text: "Üb, einen Frame in eigenen Worten zu erklären: Timer, rechnen, melden, zeichnen."
-    scene:
-      type: flow
-      nodes:
-        - t: Timer
-          sub: klingelt
-          c: vm
-        - t: Model
-          sub: rechnet
-          c: model
-        - t: Event
-          sub: meldet
-          c: vm
-        - t: View
-          sub: zeichnet
-          c: view
-      active: -1
-      labels: []
+- text: Leg Diagramm und Code nebeneinander. Was heisst inzwischen anders, was ist neu?
+  scene:
+    type: uml
+    boxes:
+    - name: PongViewModel
+      attrs:
+      - + CurrentScreen
+      methods:
+      - + StartGame()
+      - + OpenMenu()
+      c: vm
+    - name: GameEngine
+      attrs:
+      - + Winner
+      methods:
+      - + MoveComputerPaddle()
+      c: model
+    labels:
+    - kennt
+- text: Nimm für jeden Teil ein Beispiel aus deinem Spiel.
+  scene:
+    type: table
+    head:
+    - Teil
+    - Beispiel
+    rows:
+    - - View
+      - zeichnet den Ball
+    - - ViewModel
+      - 'macht aus 3 und 1 «3 : 1»'
+    - - Model
+      - zählt den Punkt
+- text: 'Üb, einen Frame in eigenen Worten zu erklären: Timer, rechnen, melden, zeichnen.'
+  scene:
+    type: flow
+    nodes:
+    - t: Timer
+      sub: klingelt
+      c: vm
+    - t: Model
+      sub: rechnet
+      c: model
+    - t: Event
+      sub: meldet
+      c: vm
+    - t: View
+      sub: zeichnet
+      c: view
+    active: -1
+    labels: []
 quiz:
-  - q: Welche Kette beschreibt einen Frame?
-    options:
-      - t: Timer → UpdateGameFrame → CalculateNextStep → OnStateChanged → View
-        ok: true
-        why: Genau so. Das ist der Kern deiner Erklärung.
-      - t: View → CalculateNextStep → Timer
-        why: Der Timer steht am Anfang, die View am Schluss.
-      - t: Model → View → ViewModel
-        why: Das Model spricht nie direkt mit der View.
-  - q: Im Code heisst es <code>public int ScoreLeft</code>. Wie steht das im UML?
-    options:
-      - t: "<code>+ ScoreLeft: int</code>"
-        ok: true
-        why: Richtig. Das Plus steht für public, der Typ kommt hinten.
-      - t: "<code>- ScoreLeft: int</code>"
-        why: Das Minus steht für private.
-      - t: <code>+ int ScoreLeft</code>
-        why: In UML steht der Typ nach dem Doppelpunkt.
+- q: Welche Kette beschreibt einen Frame?
+  options:
+  - t: Timer → UpdateGameFrame → CalculateNextStep → OnStateChanged → View
+    ok: true
+    why: Genau so. Das ist der Kern deiner Erklärung.
+  - t: View → CalculateNextStep → Timer
+    why: Der Timer steht am Anfang, die View am Schluss.
+  - t: Model → View → ViewModel
+    why: Das Model spricht nie direkt mit der View.
+- q: Im Code heisst es <code>public int ScoreLeft</code>. Wie steht das im UML?
+  options:
+  - t: '<code>+ ScoreLeft: int</code>'
+    ok: true
+    why: Richtig. Das Plus steht für public, der Typ kommt hinten.
+  - t: '<code>- ScoreLeft: int</code>'
+    why: Das Minus steht für private.
+  - t: <code>+ int ScoreLeft</code>
+    why: In UML steht der Typ nach dem Doppelpunkt.

@@ -3,72 +3,168 @@ order: 4
 title: Steuerung per Tastatur
 hours: 2
 steps:
-  - 'Spielfeld fokussierbar machen: <code>tabindex="0"</code> und beim Start automatisch fokussieren (<code>FocusAsync()</code>).'
-  - "<code>@onkeydown</code>: Taste gedrückt → Richtung setzen, z. B. <code>SetPaddleDirection(1, -1)</code>. <code>@onkeyup</code>: Taste losgelassen → Richtung 0."
-  - Bewegt werden die Schläger im Game-Loop. So ist die Bewegung flüssig, und beide Spieler können gleichzeitig drücken.
-  - <code>@onkeydown:preventDefault</code> ergänzen, damit die Pfeiltasten die Seite nicht scrollen.
-hint: Bewege den Schläger nicht direkt bei jedem Tastendruck. Das ruckelt, weil der Browser eine gedrückte Taste nur langsam wiederholt. Merk dir darum die Richtung.
-topics:
+- do: Merk dir die Richtung
+  text: 'Eine Taste bewegt den Schläger nicht direkt, sie setzt nur seine Richtung: −1 nach oben, 1 nach unten, 0 stehen bleiben. Das Model braucht dafür eine Methode, und das ViewModel gibt sie weiter.'
+  topics:
   - methode
   - if
+  tips:
+  - 'Richtung mal 6 ergibt ein gutes Tempo: <code>PaddleLeft.SpeedY = direction * 6;</code>'
+  - Spieler 1 ist links, Spieler 2 rechts. Das entscheidest du mit if und else.
+  - Im ViewModel reicht eine Zeile, die den Aufruf an <code>engine</code> weiterreicht.
+  code:
+  - file: Models/GameEngine.cs
+    how: add
+    src: |
+      public void SetDirection(int player, int direction)
+      {
+          if (player == 1)
+          {
+              PaddleLeft.SpeedY = direction * 6;
+          }
+          else
+          {
+              PaddleRight.SpeedY = direction * 6;
+          }
+      }
+  - file: ViewModels/PongViewModel.cs
+    how: add
+    src: |
+      public void SetPaddleDirection(int player, int direction)
+      {
+          engine.SetDirection(player, direction);
+      }
+  check: <code>dotnet build</code> meldet 0 Fehler.
+- do: Empfang die Tasten
+  text: Tasten kommen nur an, wenn das Feld den <b>Fokus</b> hat, also angewählt ist. Mach es anwählbar, wähle es beim Start automatisch an und reagiere auf Drücken und Loslassen.
+  topics:
+  - if
+  - methode
+  tips:
+  - <code>tabindex="0"</code> macht das Feld anwählbar. <code>@ref="board"</code> gibt ihm einen Namen, damit du es im Code mit <code>board.FocusAsync()</code> anwählen kannst.
+  - <code>@onkeydown</code> ist Drücken, <code>@onkeyup</code> ist Loslassen. Welche Taste es war, steht in <code>e.Code</code>, zum Beispiel <code>"KeyW"</code> oder <code>"ArrowUp"</code>.
+  - <code>@onkeydown:preventDefault</code> verhindert, dass die Pfeiltasten die Seite scrollen.
+  code:
+  - file: Components/GameBoardComponent.razor
+    how: new
+    lang: razor
+    src: |
+      @implements IDisposable
+
+      <div class="board" tabindex="0" @ref="board"
+           @onkeydown="KeyDown" @onkeyup="KeyUp" @onkeydown:preventDefault>
+          <p class="score">@Vm.ScoreDisplayText</p>
+          <div class="ball" style="left:@(Vm.BallX)px; top:@(Vm.BallY)px"></div>
+          <div class="paddle" style="left:20px; top:@(Vm.Paddle1Y)px"></div>
+          <div class="paddle" style="left:765px; top:@(Vm.Paddle2Y)px"></div>
+      </div>
+
+      @code {
+          [Parameter] public PongViewModel Vm { get; set; } = default!;
+          private ElementReference board;
+
+          protected override void OnInitialized()
+          {
+              Vm.OnStateChanged += Refresh;
+          }
+
+          protected override async Task OnAfterRenderAsync(bool firstRender)
+          {
+              if (firstRender)
+              {
+                  await board.FocusAsync();
+              }
+          }
+
+          private void KeyDown(KeyboardEventArgs e)
+          {
+              if (e.Code == "KeyW") { Vm.SetPaddleDirection(1, -1); }
+              if (e.Code == "KeyS") { Vm.SetPaddleDirection(1, 1); }
+              if (e.Code == "ArrowUp") { Vm.SetPaddleDirection(2, -1); }
+              if (e.Code == "ArrowDown") { Vm.SetPaddleDirection(2, 1); }
+          }
+
+          private void KeyUp(KeyboardEventArgs e)
+          {
+              if (e.Code == "KeyW" || e.Code == "KeyS") { Vm.SetPaddleDirection(1, 0); }
+              if (e.Code == "ArrowUp" || e.Code == "ArrowDown") { Vm.SetPaddleDirection(2, 0); }
+          }
+
+          private void Refresh()
+          {
+              InvokeAsync(StateHasChanged);
+          }
+
+          public void Dispose()
+          {
+              Vm.OnStateChanged -= Refresh;
+          }
+      }
+  check: Mit W und S bewegst du den linken Schläger, mit den Pfeiltasten den rechten.
+- do: Drück zwei Tasten gleichzeitig
+  text: Halte W und die Pfeiltaste nach unten zusammen gedrückt. Beide Schläger müssen sich flüssig bewegen und beim Loslassen sofort stehen bleiben.
+  tips:
+  - Bleibt ein Schläger nicht stehen, fehlt in KeyUp eine der vier Tasten.
+  - Passiert gar nichts, klick einmal ins Feld. Hilft das, fehlt nur FocusAsync.
+  answer: Es klappt, weil die Tasten nur die Richtung setzen. Bewegt wird im Timer, für beide Schläger in jedem Bild.
 refs:
-  - to: hilfe
-    label: Tasten kommen nicht an?
+- to: hilfe
+  label: Tasten kommen nicht an?
 walkthrough:
-  - text: Tasten kommen nur an, wenn das Feld den Fokus hat. <code>tabindex="0"</code> macht das möglich.
-    scene:
-      type: code
-      file: GameBoardComponent.razor
-      lines:
-        - <div class="board" tabindex="0" @ref="board"
-        - '     @onkeydown="KeyDown"'
-        - '     @onkeyup="KeyUp"'
-        - "     @onkeydown:preventDefault>"
-      hi:
-        - 0
-  - text: "W gedrückt: Merk dir nur die Richtung. −1 heisst nach oben."
-    scene:
-      type: keys
-      pressed:
-        - W
-      note: SetPaddleDirection(1, −1)
-  - text: In jedem Bild rutscht der Schläger ein Stück weiter, solange die Richtung −1 ist.
-    scene:
-      type: court
-      left: 120
-      leftDir: -1
-      right: 200
-      ball:
-        - 420
-        - 260
-  - text: "W losgelassen: Richtung 0, der Schläger bleibt stehen."
-    scene:
-      type: keys
-      pressed: []
-      note: SetPaddleDirection(1, 0)
-  - text: So können beide gleichzeitig drücken, und die Bewegung ist flüssig.
-    scene:
-      type: keys
-      pressed:
-        - W
-        - ↓
-      note: beide Spieler zusammen
+- text: Tasten kommen nur an, wenn das Feld den Fokus hat. <code>tabindex="0"</code> macht das möglich.
+  scene:
+    type: code
+    file: GameBoardComponent.razor
+    lines:
+    - <div class="board" tabindex="0" @ref="board"
+    - '     @onkeydown="KeyDown"'
+    - '     @onkeyup="KeyUp"'
+    - '     @onkeydown:preventDefault>'
+    hi:
+    - 0
+- text: 'W gedrückt: Merk dir nur die Richtung. −1 heisst nach oben.'
+  scene:
+    type: keys
+    pressed:
+    - W
+    note: SetPaddleDirection(1, −1)
+- text: In jedem Bild rutscht der Schläger ein Stück weiter, solange die Richtung −1 ist.
+  scene:
+    type: court
+    left: 120
+    leftDir: -1
+    right: 200
+    ball:
+    - 420
+    - 260
+- text: 'W losgelassen: Richtung 0, der Schläger bleibt stehen.'
+  scene:
+    type: keys
+    pressed: []
+    note: SetPaddleDirection(1, 0)
+- text: So können beide gleichzeitig drücken, und die Bewegung ist flüssig.
+  scene:
+    type: keys
+    pressed:
+    - W
+    - ↓
+    note: beide Spieler zusammen
 quiz:
-  - q: Warum bewegst du den Schläger nicht direkt beim Tastendruck?
-    options:
-      - t: Weil das ruckelt
-        ok: true
-        why: Genau. Der Browser wiederholt eine gedrückte Taste nur langsam.
-      - t: Weil Blazor das verbietet
-        why: Es ginge schon, es sieht nur schlecht aus.
-      - t: Weil W und S reserviert sind
-        why: Diese Tasten kannst du frei verwenden.
-  - q: Was passiert beim Loslassen von W?
-    options:
-      - t: Die Richtung wird 0
-        ok: true
-        why: Richtig, der Schläger bleibt dort stehen, wo er ist.
-      - t: Der Schläger springt zurück
-        why: Er bleibt stehen. Die Position ändert sich nicht.
-      - t: Die Richtung wird 1
-        why: Dann würde er nach unten weiterfahren.
+- q: Warum bewegst du den Schläger nicht direkt beim Tastendruck?
+  options:
+  - t: Weil das ruckelt
+    ok: true
+    why: Genau. Der Browser wiederholt eine gedrückte Taste nur langsam.
+  - t: Weil Blazor das verbietet
+    why: Es ginge schon, es sieht nur schlecht aus.
+  - t: Weil W und S reserviert sind
+    why: Diese Tasten kannst du frei verwenden.
+- q: Was passiert beim Loslassen von W?
+  options:
+  - t: Die Richtung wird 0
+    ok: true
+    why: Richtig, der Schläger bleibt dort stehen, wo er ist.
+  - t: Der Schläger springt zurück
+    why: Er bleibt stehen. Die Position ändert sich nicht.
+  - t: Die Richtung wird 1
+    why: Dann würde er nach unten weiterfahren.

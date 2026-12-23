@@ -1,0 +1,92 @@
+/** Steuert die Aufgabenseite: immer nur ein Teil sichtbar, Hilfe in Stufen, gemerkter Platz. */
+import { toggleStep } from '../lib/progress';
+import { beep } from '../lib/sound';
+import { getProgress, onProgress, setProgress } from '../lib/store';
+
+const PLACE = 'pong-quest-platz';
+const root = document.querySelector<HTMLElement>('.work');
+
+if (root) {
+  const id = root.dataset.task!;
+  const count = Number(root.dataset.steps);
+  const all = <T extends HTMLElement>(sel: string) => [...root.querySelectorAll<T>(sel)];
+  const panels = all('[data-stage]');
+  const rail = root.querySelector<HTMLElement>('.rail')!;
+  const note = root.querySelector<HTMLElement>('.rail-note')!;
+
+  function readPlaces(): Record<string, string> {
+    try { return JSON.parse(localStorage.getItem(PLACE) ?? '{}') as Record<string, string>; } catch { return {}; }
+  }
+  function show(stage: string, moved = true) {
+    if (!panels.some((p) => p.dataset.stage === stage)) stage = 'ansehen';
+    for (const p of panels) p.hidden = p.dataset.stage !== stage;
+    for (const b of rail.querySelectorAll<HTMLElement>('[data-go]')) {
+      if (b.dataset.go === stage) b.setAttribute('aria-current', 'step'); else b.removeAttribute('aria-current');
+    }
+    root!.querySelectorAll('video').forEach((v) => v.pause());
+    try { localStorage.setItem(PLACE, JSON.stringify({ ...readPlaces(), [id]: stage })); } catch { /* der Platz ist nur eine Zugabe */ }
+    if (moved) {
+      // Unterkante des Titels: die Leiste selbst klebt oben und taugt nicht als Mass
+      const top = root!.querySelector('.work-head')!.getBoundingClientRect().bottom + scrollY;
+      if (scrollY > top) scrollTo({ top });
+      const panel = panels.find((p) => !p.hidden)!;
+      panel.tabIndex = -1;
+      panel.focus({ preventScroll: true });
+    }
+  }
+
+  function refresh() {
+    const p = getProgress();
+    const finished = !!p.done[id];
+    const ticked = new Set(p.steps[id] ?? []);
+    const solved = p.quiz[id]?.solved === true;
+    for (let i = 0; i < count; i++) {
+      const on = finished || ticked.has(i);
+      rail.querySelector(`[data-go="schritt-${i}"]`)!.classList.toggle('on', on);
+      const done = root!.querySelector<HTMLElement>(`[data-done="${i}"]`)!;
+      done.textContent = on ? 'Weiter' : 'Erledigt';
+      root!.querySelector<HTMLElement>(`[data-undo="${i}"]`)!.hidden = !ticked.has(i) || finished;
+    }
+    rail.querySelector('[data-go="test"]')!.classList.toggle('on', solved);
+    rail.querySelector('[data-go="einbauen"]')!.classList.toggle('on', finished);
+    root!.querySelector<HTMLElement>('[data-after-quiz]')!.hidden = !solved;
+  }
+
+  root.addEventListener('click', (e) => {
+    const el = (e.target as HTMLElement).closest<HTMLElement>('button');
+    if (!el) return;
+    const { go, done, undo, open } = el.dataset;
+    if (go) { note.textContent = ''; show(go); }
+    if (open) (document.getElementById(open) as HTMLDialogElement).showModal();
+    if (undo) setProgress((p) => toggleStep(p, id, Number(undo), new Date()));
+    if (done) {
+      const i = Number(done);
+      const p = getProgress();
+      if (!p.done[id] && !(p.steps[id] ?? []).includes(i)) {
+        const after = setProgress((x) => toggleStep(x, id, i, new Date()));
+        const left = count - (after.steps[id]?.length ?? 0);
+        note.textContent = left === 0 ? 'Alle Schritte geschafft! Jetzt noch der Test.' : `Schritt ${i + 1} geschafft! Noch ${left}.`;
+        beep([523, 784]);
+      } else note.textContent = '';
+      show(i + 1 < count ? `schritt-${i + 1}` : 'test');
+    }
+    if ('more' in el.dataset) {
+      const box = el.closest<HTMLElement>('[data-help]')!;
+      const tips = [...box.querySelectorAll<HTMLElement>('ol > li')];
+      const hidden = tips.filter((t) => t.hidden);
+      if (hidden.length > 0) hidden[0].hidden = false;
+      else { const s = box.querySelector<HTMLElement>('.solution')!; s.hidden = false; s.focus({ preventScroll: true }); el.hidden = true; }
+      if (hidden.length === 1) el.textContent = 'Lösung zeigen';
+      else if (hidden.length > 1) el.textContent = 'Noch ein Tipp';
+    }
+  });
+  // Klick neben das Fenster schliesst es
+  for (const d of all<HTMLDialogElement>('dialog.lookup')) d.addEventListener('click', (e) => { if (e.target === d) d.close(); });
+
+  onProgress(refresh);
+  refresh();
+  const p = getProgress();
+  const firstOpen = Array.from({ length: count }, (_, i) => i).find((i) => !(p.steps[id] ?? []).includes(i));
+  const begun = (p.steps[id]?.length ?? 0) > 0;
+  show(readPlaces()[id] ?? (p.done[id] || !begun ? 'ansehen' : firstOpen === undefined ? 'test' : `schritt-${firstOpen}`), false);
+}

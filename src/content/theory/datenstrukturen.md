@@ -15,6 +15,15 @@ scene:
   hi: 1
 analogy: "Ein Array ist ein Eierkarton mit festen Plätzen. Eine Liste ist ein Einkaufszettel, den du beliebig verlängerst. Ein Dictionary ist ein Telefonbuch: Name nachschlagen, Nummer finden."
 merke: "Gezählt wird ab <b>0</b>. Das erste Element ist <code>liste[0]</code>, nicht <code>liste[1]</code>."
+lines:
+- c: List<int>
+  t: Eine Liste, in die nur ganze Zahlen kommen.
+- c: choices[0]
+  t: Das erste Element. Gezählt wird ab 0.
+- c: choices.Add(15);
+  t: Hinten etwas anfügen.
+- c: choices.Count
+  t: Wie viele Elemente es sind.
 ---
 
 Statt drei einzelner Variablen für 3, 5 und 10 Punkte nimmst du **einen** Behälter. Die Einstellungen in deinem Pong können daraus alle Schaltflächen erzeugen:

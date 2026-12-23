@@ -13,9 +13,9 @@ const quizzes = [(await getEntry('quizzes', 'csharp'))!.data, (await getEntry('q
 <Base title="Theorie">
   <div class="page wide">
     <h1>Theorie</h1>
-    <p class="lead">Jedes Thema passt auf eine Seite: ein Bild, eine kurze Erklärung und ein Beispiel aus deinem Pong. Lies es dann, wenn du es brauchst.</p>
+    <p class="lead">Jedes Thema passt auf eine Seite: ein Bild, eine kurze Erklärung und ein Beispiel aus deinem Pong. Lies es dann, wenn du es brauchst. Einzelne Wörter findest du bei den <a href={url('begriffe')}>Begriffen</a>.</p>
     <a class="feature" href={url('theorie/mvvm')}>
-      <b>MVVM &amp; Abläufe</b><span>Wie Model, ViewModel und View zusammenarbeiten. Am besten liest du das zuerst.</span>
+      <b>MVVM &amp; Abläufe</b><span>Wie Model, ViewModel und View zusammenarbeiten. Lies es, bevor du mit Level 1 beginnst.</span>
     </a>
     {groups.map((g) => (
       <section id={g.startsWith('HTML') ? 'web' : undefined}>

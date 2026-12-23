@@ -18,6 +18,7 @@
     "@fontsource/atkinson-hyperlegible": "^5.3.1",
     "@fontsource/jersey-10": "^5.3.1",
     "@fontsource/jetbrains-mono": "^5.3.1",
+    "@fontsource/righteous": "^5.3.1",
     "astro": "^7.5.3",
     "bootstrap": "^5.3.9",
     "react": "^19.3.1",

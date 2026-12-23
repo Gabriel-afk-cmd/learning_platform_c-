@@ -1,39 +1,14 @@
 import { useEffect, useMemo, useRef, useState } from 'react';
-import { BALL, FIELD, LEFT_X, PADDLE, RIGHT_X, newGame, step, type Game } from '../lib/game';
+import { FIELD, PADDLE, newGame, step, type Game } from '../lib/game';
+import { THEMES, fireworks, paint } from '../lib/paint';
 import { PARTS, unlockedParts, type PartId } from '../lib/progress';
 import { WIN, beep } from '../lib/sound';
 import { useProgress } from '../lib/store';
 
-const COLOR = { screen: '#141832', off: '#0c0f22', line: '#5a66a8', ball: '#ff8a1f', left: '#ff5fae', right: '#2ed39b', text: '#f3f7ff' };
 const SPEEDS = { langsam: 4, normal: 6, schnell: 8 } as const;
 
-function paint(ctx: CanvasRenderingContext2D, g: Game, parts: ReadonlySet<PartId>) {
-  ctx.fillStyle = parts.has('power') ? COLOR.screen : COLOR.off;
-  ctx.fillRect(0, 0, FIELD.width, FIELD.height);
-  if (parts.has('field')) {
-    ctx.fillStyle = COLOR.line;
-    ctx.fillRect(0, 0, FIELD.width, 6);
-    ctx.fillRect(0, FIELD.height - 6, FIELD.width, 6);
-    for (let y = 16; y < FIELD.height - 10; y += 40) ctx.fillRect(397, y, 6, 20);
-  }
-  if (parts.has('score')) {
-    ctx.fillStyle = COLOR.text;
-    ctx.font = '400 96px "Jersey 10", monospace';
-    ctx.textAlign = 'center';
-    ctx.fillText(String(g.scoreLeft), 300, 90);
-    ctx.fillText(String(g.scoreRight), 500, 90);
-  }
-  if (parts.has('figures')) {
-    ctx.fillStyle = COLOR.left;
-    ctx.fillRect(LEFT_X, g.left, PADDLE.width, PADDLE.height);
-    ctx.fillStyle = COLOR.right;
-    ctx.fillRect(RIGHT_X, g.right, PADDLE.width, PADDLE.height);
-    ctx.fillStyle = COLOR.ball;
-    ctx.fillRect(g.ball.x, g.ball.y, BALL, BALL);
-  }
-}
-
-export default function PongGame() {
+/** `bare`: nur Bildschirm und Knöpfe, ohne Teileliste (im Belohnungsfenster) */
+export default function PongGame({ bare = false }: { bare?: boolean }) {
   const progress = useProgress();
   const unlocked = unlockedParts(progress);
   const partKey = unlocked.join();
@@ -45,6 +20,7 @@ export default function PongGame() {
   const [twoPlayers, setTwoPlayers] = useState(false);
   const [speed, setSpeed] = useState<keyof typeof SPEEDS>('normal');
   const [maxScore, setMaxScore] = useState(5);
+  const [theme, setTheme] = useState('Röhre');
   const [winner, setWinner] = useState<Game['winner']>(null);
 
   const moves = parts.has('figures') && parts.has('serve');
@@ -55,9 +31,17 @@ export default function PongGame() {
     const ctx = canvas.current?.getContext('2d');
     if (!ctx) return;
     const rules = { parts, twoPlayers, speed: SPEEDS[speed], maxScore };
-    const draw = () => paint(ctx, game.current, parts);
+    const names: [string, string] = twoPlayers ? ['Links', 'Rechts'] : [progress.name || 'Du', 'Computer'];
+    const draw = (idle = !running) => paint(ctx, game.current, { parts, theme: THEMES[theme], idle, names });
     draw();
-    void document.fonts?.load('400 96px "Jersey 10"').then(draw);
+    void document.fonts?.load('400 96px "Jersey 10"').then(() => draw());
+    if (winner && parts.has('fireworks') && !matchMedia('(prefers-reduced-motion: reduce)').matches) {
+      let f = 0;
+      const start = performance.now();
+      const party = (now: number) => { const t = (now - start) / 1000; draw(); fireworks(ctx, t); if (t < 3) f = requestAnimationFrame(party); };
+      f = requestAnimationFrame(party);
+      return () => cancelAnimationFrame(f);
+    }
     if (!running || !moves) return;
 
     let frame = 0;
@@ -79,7 +63,7 @@ export default function PongGame() {
     };
     frame = requestAnimationFrame(loop);
     return () => cancelAnimationFrame(frame);
-  }, [running, moves, parts, twoPlayers, speed, maxScore]);
+  }, [running, moves, parts, twoPlayers, speed, maxScore, theme, winner, progress.name]);
 
   function restart() {
     game.current = newGame(SPEEDS[speed]);
@@ -102,6 +86,7 @@ export default function PongGame() {
   }
 
   function key(e: React.KeyboardEvent, down: boolean) {
+    if (down && !e.repeat && e.code === 'KeyP' && parts.has('pause') && !winner) return toggle();
     const map: Record<string, ['left' | 'right', number]> = { KeyW: ['left', -1], KeyS: ['left', 1], ArrowUp: ['right', -1], ArrowDown: ['right', 1] };
     const hit = map[e.code];
     if (!hit || !playable || !running) return;
@@ -126,7 +111,7 @@ export default function PongGame() {
   const message = winner ? `${winner} gewinnt!` : !parts.has('power') ? 'Noch kein Strom' : null;
 
   return (
-    <div className="cabinet" id="spiel">
+    <div className="tv" id={bare ? undefined : 'spiel'}>
       <div className="screen">
         <canvas
           ref={canvas} width={FIELD.width} height={FIELD.height} tabIndex={playable ? 0 : undefined}
@@ -134,37 +119,44 @@ export default function PongGame() {
           onKeyDown={(e) => key(e, true)} onKeyUp={(e) => key(e, false)} onBlur={stop}
           onPointerDown={drag} onPointerMove={drag} className={playable && running ? 'playing' : undefined}
         />
-        {message && <p className="screen-text"><b>{message}</b>{!winner && <span>Schliess die erste Aufgabe ab, dann geht der Bildschirm an.</span>}</p>}
+        {message && <p className={`screen-text${winner ? '' : ' off'}`}><b>{message}</b>{!winner && <span>Nach der ersten Aufgabe geht der Bildschirm an.</span>}</p>}
       </div>
-      <div className="panel">
-        <ol className="lamps" aria-label="Spielteile">
-          {PARTS.map((p) => <li key={p.id} className={parts.has(p.id) ? 'on' : undefined} title={p.name}><span className="sr">{p.name}: {parts.has(p.id) ? 'eingebaut' : 'fehlt noch'}</span></li>)}
-        </ol>
-        <p>{next ? <><b>{unlocked.length} von {PARTS.length} Teilen.</b> Als Nächstes: {next.name}</> : <b>Dein Pong ist komplett!</b>}</p>
-        {moves && (
-          <div className="controls">
-            <button type="button" className="btn" onClick={toggle}>{running ? 'Pause' : winner ? 'Nochmal' : 'Spielen'}</button>
-            {parts.has('menu') && (
-              <label>Spieler
-                <select value={twoPlayers ? 2 : 1} onChange={(e) => change(() => setTwoPlayers(e.target.value === '2'))}><option value="1">1</option><option value="2">2</option></select>
+      {moves && (
+        <div className="controls">
+          <button type="button" className="btn small" onClick={toggle}>{running ? 'Pause' : winner ? 'Nochmal' : 'Spielen'}</button>
+          {parts.has('menu') && (
+            <label>Spieler
+              <select value={twoPlayers ? 2 : 1} onChange={(e) => change(() => setTwoPlayers(e.target.value === '2'))}><option value="1">1</option><option value="2">2</option></select>
+            </label>
+          )}
+          {parts.has('options') && (
+            <>
+              <label>Tempo
+                <select value={speed} onChange={(e) => { const s = e.target.value as keyof typeof SPEEDS; change(() => setSpeed(s)); game.current = newGame(SPEEDS[s]); }}>
+                  {Object.keys(SPEEDS).map((s) => <option key={s}>{s}</option>)}
+                </select>
               </label>
-            )}
-            {parts.has('options') && (
-              <>
-                <label>Tempo
-                  <select value={speed} onChange={(e) => { const s = e.target.value as keyof typeof SPEEDS; change(() => setSpeed(s)); game.current = newGame(SPEEDS[s]); }}>
-                    {Object.keys(SPEEDS).map((s) => <option key={s}>{s}</option>)}
-                  </select>
-                </label>
-                <label>Punkte
-                  <select value={maxScore} onChange={(e) => change(() => setMaxScore(Number(e.target.value)))}>{[3, 5, 10].map((n) => <option key={n}>{n}</option>)}</select>
-                </label>
-              </>
-            )}
-          </div>
-        )}
-        {playable && <p className="keys-help">{twoPlayers ? 'Links: W und S. Rechts: Pfeiltasten.' : 'W und S oder Pfeiltasten.'} Am Handy ziehst du den Schläger mit dem Finger.</p>}
-      </div>
+              <label>Punkte
+                <select value={maxScore} onChange={(e) => change(() => setMaxScore(Number(e.target.value)))}>{[3, 5, 10].map((n) => <option key={n}>{n}</option>)}</select>
+              </label>
+            </>
+          )}
+          {parts.has('themes') && (
+            <label>Farben
+              <select value={theme} onChange={(e) => setTheme(e.target.value)}>{Object.keys(THEMES).map((n) => <option key={n}>{n}</option>)}</select>
+            </label>
+          )}
+          {playable && <p className="keys-help">{twoPlayers ? 'Links W und S, rechts Pfeiltasten.' : 'W und S oder Pfeiltasten.'}{parts.has('pause') && ' P für Pause.'}</p>}
+        </div>
+      )}
+      {!bare && (
+        <div className="parts-list">
+          <ol className="lamps" aria-label="Spielteile">
+            {PARTS.map((p) => <li key={p.id} className={parts.has(p.id) ? 'on' : undefined} title={p.name}><span className="sr">{p.name}: {parts.has(p.id) ? 'eingebaut' : 'fehlt noch'}</span></li>)}
+          </ol>
+          <p>{next ? <><b>{unlocked.length} von {PARTS.length} Teilen</b> eingebaut. Als Nächstes: {next.name}</> : <b>Dein Pong ist komplett!</b>}</p>
+        </div>
+      )}
     </div>
   );
 }

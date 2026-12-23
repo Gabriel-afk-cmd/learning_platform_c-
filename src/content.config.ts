@@ -14,6 +14,18 @@ const question = z.object({
     .refine((o) => o.filter((x) => x.ok).length === 1, 'Genau eine Antwort braucht «ok: true»'),
 });
 
+/** Ein Arbeitsschritt. Hilfe kommt in Stufen: zuerst die Tipps, dann `code` oder `answer`. */
+const step = z.object({
+  do: z.string(), text: z.string(), topics: z.array(z.string()).default([]), tips: z.array(z.string()).min(1),
+  code: z.array(z.object({
+    file: z.string(), src: z.string(), lang: z.enum(['csharp', 'razor', 'css', 'bash']).default('csharp'),
+    /** run: Befehl; new: ganze Datei; add: in die Klasse; replace: Methode ersetzen; end: ans Ende; before: vor eine Stelle */
+    how: z.enum(['run', 'new', 'add', 'replace', 'end', 'before']), name: z.string().optional(),
+  })).default([]),
+  answer: z.string().optional(),
+  check: z.string().optional(),
+}).refine((s) => s.code.length > 0 || s.answer, 'Es braucht code oder answer als Lösung');
+
 /** Übung mit Vorschau. Ohne `prop` zählt nur, ob es das Element gibt. */
 const lab = z.object({
   task: z.string(), start: z.string(), solution: z.string(),
@@ -41,10 +53,8 @@ export const collections = {
       order: z.number(),
       title: z.string(),
       hours: z.number(),
-      steps: z.array(z.string()).min(1),
-      hint: z.string().optional(),
+      steps: z.array(step).min(1),
       note: z.string().optional(),
-      topics: z.array(z.string()),
       refs: z.array(z.object({ to: z.string(), label: z.string() })),
       walkthrough: z.array(z.object({ text: z.string(), scene })),
       quiz: z.array(question).min(1),
@@ -55,6 +65,7 @@ export const collections = {
     schema: z.object({
       title: z.string(), tag: z.string(), group: z.string(), order: z.number(), short: z.string(), scene,
       analogy: z.string().optional(), warn: z.string().optional(), merke: z.string().optional(), lab: lab.optional(),
+      lines: z.array(z.object({ c: z.string(), t: z.string() })).optional(),
     }),
   }),
   quizzes: defineCollection({

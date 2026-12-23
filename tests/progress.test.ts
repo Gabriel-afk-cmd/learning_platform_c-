@@ -24,7 +24,7 @@ describe('Aufgabe abschliessen', () => {
   });
   it('schaltet Spielteil und Abzeichen frei', () => {
     const p = finishTask(ready(), task, now);
-    expect(unlockedParts(p)).toEqual(['power']);
+    expect(unlockedParts(p)).toEqual(['border']);
     expect(BADGES.filter((b) => b.earned(p, tasks, 15)).map((b) => b.id)).toEqual(['start']);
   });
 });

@@ -20,6 +20,13 @@ scene:
   labels: []
 analogy: "Wie die Montage direkt nach dem Kauf: Sobald das Objekt da ist, wird es einmal fertig eingerichtet."
 merke: Schreibst du keinen Konstruktor, erstellt C# automatisch einen leeren – darum funktioniert <code>new Ball()</code> auch ohne. <code>this.settings</code> heisst «das Feld <i>settings</i> von diesem Objekt» und unterscheidet es vom gleichnamigen Parameter. Eine Property mit nur <code>{ get; }</code> kann nur im Konstruktor gesetzt werden.
+lines:
+- c: public GameEngine(…)
+  t: Gleicher Name wie die Klasse, kein void davor. Daran erkennst du den Konstruktor.
+- c: this.settings = settings;
+  t: Links das Feld in der Klasse, rechts der Wert, der hereinkommt.
+- c: new GameEngine(…)
+  t: Hier läuft er, genau einmal.
 ---
 
 <p>Der <b>Konstruktor</b> ist eine spezielle Methode, die automatisch läuft, wenn ein Objekt mit <code>new</code> erstellt wird. Er heisst genau wie die Klasse und hat keinen Rückgabetyp. Dort bereitest du das Objekt vor: Startwerte setzen, andere Objekte erstellen.</p>

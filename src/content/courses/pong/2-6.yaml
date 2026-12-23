@@ -3,85 +3,112 @@ order: 6
 title: Model prüfen und Tagesabschluss
 hours: 2
 steps:
-  - "Eine Checkliste mit Fällen und erwarteten Ergebnissen schreiben: Ball prallt oben ab, Ball trifft Schläger, Tor links, Tor rechts, Sieg bei MaxScore, Schläger bleibt im Feld, Reset."
-  - Zwei, drei Fälle mit Beispielzahlen von Hand durchrechnen (z. B. Ball bei Y = 2 mit SpeedY = −5).
-  - "Prüfen: Steht im Model irgendetwas von Blazor? Wenn ja, entfernen."
-  - UML-Diagramm anpassen, falls sich etwas geändert hat.
-topics:
+- do: Schreib eine Checkliste
+  text: Notiere für jede Regel, was passieren soll. So prüfst du später im Spiel, ob alles stimmt. Sechs bis sieben Zeilen reichen.
+  tips:
+  - 'Eine Zeile sieht so aus: «Ball trifft obere Wand, prallt nach unten ab».'
+  - 'Geh die Methoden durch: CheckCollisions, die Tore, CheckWinCondition, MovePaddle und Reset.'
+  answer: 'Ball oben: prallt nach unten ab.<br>Ball unten: prallt nach oben ab.<br>Ball trifft Schläger: fliegt zurück.<br>Ball links hinaus: Punkt für rechts.<br>Ball rechts hinaus: Punkt für links.<br>5 Punkte erreicht: Spiel vorbei.<br>Schläger ganz oben: bleibt im Feld.'
+- do: Rechne einen Fall von Hand
+  text: 'Der Ball ist bei Y = 2 und SpeedY ist −5. Spiel im Kopf <code>CalculateNextStep()</code> durch: Wo ist der Ball danach, und in welche Richtung fliegt er?'
+  topics:
+  - variable
+  tips:
+  - 'Zuerst bewegt er sich: 2 + (−5).'
+  - Danach prüft CheckCollisions, ob Y kleiner oder gleich 0 ist.
+  answer: Y wird −3. Das ist kleiner als 0, also wird SpeedY zu +5. Im nächsten Bild ist Y wieder 2, und der Ball fliegt nach unten.
+- do: Prüfe, ob das Model sauber ist
+  text: Das Model darf nichts von Blazor wissen. Schau in allen Dateien im Ordner <code>Models</code> auf die obersten Zeilen und starte danach den Compiler.
+  topics:
   - namespace
+  tips:
+  - Suche nach Zeilen, die mit <code>using Microsoft.AspNetCore</code> beginnen. Findest du eine, lösche sie.
+  code:
+  - file: Terminal
+    how: run
+    lang: bash
+    src: dotnet build
+  check: 0 Fehler, und keine Datei im Model erwähnt Blazor.
+- do: Gleich dein Klassendiagramm ab
+  text: Beim Programmieren sind neue Methoden dazugekommen. Ergänze sie in deinem Diagramm von Level 1.
+  topics:
+  - uml
+  tips:
+  - In der GameEngine sind vier Methoden dazugekommen, die nur sie selbst benutzt. Dazu eine für den Computer.
+  answer: 'Neu in der GameEngine: − MovePaddle(), − CheckCollisions(), − Hits(), − CheckWinCondition(), + MoveComputerPaddle().<br>Das Minus steht für <code>private</code>, das Plus für <code>public</code>.'
 refs: []
 walkthrough:
-  - text: Schreib für jede Regel einen Fall und das erwartete Ergebnis auf.
-    scene:
-      type: table
-      head:
-        - Fall
-        - Erwartet
-      rows:
-        - - Ball trifft oben
-          - prallt ab
-        - - Ball links hinaus
-          - Punkt rechts
-        - - MaxScore erreicht
-          - Spiel vorbei
-        - - Schläger am Rand
-          - bleibt im Feld
-  - text: "Rechne von Hand: Y ist 2, SpeedY ist −5. Nach dem Schritt ist Y −3."
-    scene:
-      type: table
-      head:
-        - ""
-        - Vorher
-        - Nachher
-      rows:
-        - - PositionY
-          - "2"
-          - −3
-        - - SpeedY
-          - −5
-          - "?"
-      hi: 0
-  - text: −3 liegt über dem Rand. Also muss SpeedY auf +5 springen, und der Ball fliegt nach unten.
-    scene:
-      type: table
-      head:
-        - ""
-        - Vorher
-        - Nachher
-      rows:
-        - - PositionY
-          - "2"
-          - −3
-        - - SpeedY
-          - −5
-          - "+5"
-      hi: 1
-  - text: Schau zum Schluss auf die obersten Zeilen im Model. Steht dort etwas von Blazor, muss es weg.
-    scene:
-      type: code
-      file: GameEngine.cs
-      lines:
-        - using Microsoft.AspNetCore.Components;
-        - ""
-        - namespace Pong.Models;
-      hi:
-        - 0
+- text: Schreib für jede Regel einen Fall und das erwartete Ergebnis auf.
+  scene:
+    type: table
+    head:
+    - Fall
+    - Erwartet
+    rows:
+    - - Ball trifft oben
+      - prallt ab
+    - - Ball links hinaus
+      - Punkt rechts
+    - - MaxScore erreicht
+      - Spiel vorbei
+    - - Schläger am Rand
+      - bleibt im Feld
+- text: 'Rechne von Hand: Y ist 2, SpeedY ist −5. Nach dem Schritt ist Y −3.'
+  scene:
+    type: table
+    head:
+    - ''
+    - Vorher
+    - Nachher
+    rows:
+    - - PositionY
+      - '2'
+      - −3
+    - - SpeedY
+      - −5
+      - '?'
+    hi: 0
+- text: −3 liegt über dem Rand. Also muss SpeedY auf +5 springen, und der Ball fliegt nach unten.
+  scene:
+    type: table
+    head:
+    - ''
+    - Vorher
+    - Nachher
+    rows:
+    - - PositionY
+      - '2'
+      - −3
+    - - SpeedY
+      - −5
+      - '+5'
+    hi: 1
+- text: Schau zum Schluss auf die obersten Zeilen im Model. Steht dort etwas von Blazor, muss es weg.
+  scene:
+    type: code
+    file: GameEngine.cs
+    lines:
+    - using Microsoft.AspNetCore.Components;
+    - ''
+    - namespace Pong.Models;
+    hi:
+    - 0
 quiz:
-  - q: Der Ball ist bei Y = 2 mit SpeedY = −5. Was ist nach einem Schritt richtig?
-    options:
-      - t: Y = −3 und SpeedY wird +5
-        ok: true
-        why: Genau. Er ist über den Rand und wird umgedreht.
-      - t: Y = 7 und SpeedY bleibt −5
-        why: 2 + (−5) ergibt −3, nicht 7.
-      - t: Y = −3 und SpeedY bleibt −5
-        why: Dann flöge er immer weiter nach oben hinaus.
-  - q: Im Model steht <code>using Microsoft.AspNetCore…</code>. Was tust du?
-    options:
-      - t: Entfernen
-        ok: true
-        why: Richtig. Das Model darf nichts von Blazor wissen.
-      - t: Stehen lassen, es stört nicht
-        why: Das Model hängt dann an Blazor. Das verletzt MVVM.
-      - t: Ins ViewModel kopieren
-        why: Auch das ViewModel kommt in diesem Projekt ohne Blazor aus.
+- q: Der Ball ist bei Y = 2 mit SpeedY = −5. Was ist nach einem Schritt richtig?
+  options:
+  - t: Y = −3 und SpeedY wird +5
+    ok: true
+    why: Genau. Er ist über den Rand und wird umgedreht.
+  - t: Y = 7 und SpeedY bleibt −5
+    why: 2 + (−5) ergibt −3, nicht 7.
+  - t: Y = −3 und SpeedY bleibt −5
+    why: Dann flöge er immer weiter nach oben hinaus.
+- q: Im Model steht <code>using Microsoft.AspNetCore…</code>. Was tust du?
+  options:
+  - t: Entfernen
+    ok: true
+    why: Richtig. Das Model darf nichts von Blazor wissen.
+  - t: Stehen lassen, es stört nicht
+    why: Das Model hängt dann an Blazor. Das verletzt MVVM.
+  - t: Ins ViewModel kopieren
+    why: Auch das ViewModel kommt in diesem Projekt ohne Blazor aus.

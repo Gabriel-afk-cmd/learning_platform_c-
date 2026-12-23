@@ -1,0 +1,6 @@
+day: 0
+title: Aufwärmen mit C#
+short: Aufwärmen
+goal: Vier kleine Programme zeigen dir, was du für Pong brauchst. Datentypen kennst du schon, der Rest kommt hier dazu.
+result: vier kleine Programme im Terminal. Du kennst dann if, Methoden, Klassen, Objekte, Listen und Schleifen.
+tip: Tippe den Code selbst ab, statt ihn zu kopieren. So merkst du dir die Schreibweise viel schneller.

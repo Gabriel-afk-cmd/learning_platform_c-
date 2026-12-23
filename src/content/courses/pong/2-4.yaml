@@ -3,80 +3,166 @@ order: 4
 title: Punkte und Sieg
 hours: 1
 steps:
-  - Ball links hinaus → ScoreRight + 1, rechts hinaus → ScoreLeft + 1. Danach <code>ResetBall()</code>.
-  - "<code>CheckWinCondition()</code>: Hat jemand MaxScore erreicht? Dann IsGameOver = true und Winner setzen."
-topics:
+- do: Zähl die Tore
+  text: Ist der Ball ganz links aus dem Feld, bekommt rechts einen Punkt, und umgekehrt. Danach startet nur der Ball neu. Ergänze das am Ende von <code>CalculateNextStep()</code>.
+  topics:
+  - if
+  tips:
+  - 'Ganz draussen links heisst: Auch die rechte Kante des Balls ist kleiner als 0.'
+  - 'Rechts reicht die linke Kante: <code>Ball.PositionX &gt; GameSettings.FieldWidth</code>'
+  - <code>ScoreRight++;</code> zählt eins dazu.
+  code:
+  - file: Models/GameEngine.cs
+    how: replace
+    name: CalculateNextStep
+    src: |
+      public void CalculateNextStep()
+      {
+          MovePaddle(PaddleLeft);
+          MovePaddle(PaddleRight);
+
+          Ball.PositionX += Ball.SpeedX;
+          Ball.PositionY += Ball.SpeedY;
+
+          CheckCollisions();
+
+          if (Ball.PositionX + Ball.Width < 0)
+          {
+              ScoreRight++;
+              ResetBall();
+          }
+
+          if (Ball.PositionX > GameSettings.FieldWidth)
+          {
+              ScoreLeft++;
+              ResetBall();
+          }
+      }
+  check: Du rufst <code>ResetBall()</code> auf, nicht <code>Reset()</code>. Sonst wären die Punkte gleich wieder weg.
+- do: Bestimme, wer gewonnen hat
+  text: Schreib <code>CheckWinCondition()</code>. Hat eine Seite MaxScore erreicht, ist das Spiel vorbei, und du merkst dir den Namen. Ruf die Methode am Ende von <code>CalculateNextStep()</code> auf.
+  topics:
   - if
   - zugriff
+  tips:
+  - 'Die Zahl steht in den Einstellungen: <code>Settings.MaxScore</code>.'
+  - 'In die geschweiften Klammern kommen zwei Zeilen: <code>IsGameOver = true;</code> und <code>Winner = "Links";</code>'
+  code:
+  - file: Models/GameEngine.cs
+    how: add
+    src: |
+      private void CheckWinCondition()
+      {
+          if (ScoreLeft >= Settings.MaxScore)
+          {
+              IsGameOver = true;
+              Winner = "Links";
+          }
+
+          if (ScoreRight >= Settings.MaxScore)
+          {
+              IsGameOver = true;
+              Winner = "Rechts";
+          }
+      }
+  - file: Models/GameEngine.cs
+    how: replace
+    name: CalculateNextStep
+    src: |
+      public void CalculateNextStep()
+      {
+          MovePaddle(PaddleLeft);
+          MovePaddle(PaddleRight);
+
+          Ball.PositionX += Ball.SpeedX;
+          Ball.PositionY += Ball.SpeedY;
+
+          CheckCollisions();
+
+          if (Ball.PositionX + Ball.Width < 0)
+          {
+              ScoreRight++;
+              ResetBall();
+          }
+
+          if (Ball.PositionX > GameSettings.FieldWidth)
+          {
+              ScoreLeft++;
+              ResetBall();
+          }
+
+          CheckWinCondition();
+      }
+  check: <code>dotnet build</code> meldet 0 Fehler. Damit kennt dein Model alle Spielregeln.
 refs: []
 walkthrough:
-  - text: Verlässt der Ball links das Feld, bekommt rechts einen Punkt.
-    scene:
-      type: court
-      ball:
-        - -6
-        - 260
-      ghost:
-        - - 160
-          - 200
-        - - 80
-          - 230
-      left: 60
-      right: 200
-      score: "0 : 1"
-  - text: Im Code prüfst du beide Seiten und startest danach nur den Ball neu.
-    scene:
-      type: code
-      file: GameEngine.cs
-      lines:
-        - if (Ball.PositionX + Ball.Width < 0)
-        - "{"
-        - "    ScoreRight++;"
-        - "    ResetBall();"
-        - "}"
-      hi:
-        - 0
-        - 2
-        - 3
-  - text: "Nach jedem Punkt fragst du: Hat jemand MaxScore erreicht?"
-    scene:
-      type: code
-      file: GameEngine.cs
-      lines:
-        - if (ScoreLeft >= Settings.MaxScore)
-        - "{"
-        - "    IsGameOver = true;"
-        - '    Winner = "Links";'
-        - "}"
-      hi:
-        - 0
-        - 2
-  - text: Ist <code>IsGameOver</code> true, bleibt das Spiel stehen. Die Anzeige dazu baust du in Level 4.
-    scene:
-      type: court
-      left: 200
-      right: 200
-      score: "5 : 3"
-      marks:
-        - x: 400
-          y: 260
-          t: Links gewinnt
+- text: Verlässt der Ball links das Feld, bekommt rechts einen Punkt.
+  scene:
+    type: court
+    ball:
+    - -6
+    - 260
+    ghost:
+    - - 160
+      - 200
+    - - 80
+      - 230
+    left: 60
+    right: 200
+    score: '0 : 1'
+- text: Im Code prüfst du beide Seiten und startest danach nur den Ball neu.
+  scene:
+    type: code
+    file: GameEngine.cs
+    lines:
+    - if (Ball.PositionX + Ball.Width < 0)
+    - '{'
+    - '    ScoreRight++;'
+    - '    ResetBall();'
+    - '}'
+    hi:
+    - 0
+    - 2
+    - 3
+- text: 'Nach jedem Punkt fragst du: Hat jemand MaxScore erreicht?'
+  scene:
+    type: code
+    file: GameEngine.cs
+    lines:
+    - if (ScoreLeft >= Settings.MaxScore)
+    - '{'
+    - '    IsGameOver = true;'
+    - '    Winner = "Links";'
+    - '}'
+    hi:
+    - 0
+    - 2
+- text: Ist <code>IsGameOver</code> true, bleibt das Spiel stehen. Die Anzeige dazu baust du in Level 4.
+  scene:
+    type: court
+    left: 200
+    right: 200
+    score: '5 : 3'
+    marks:
+    - x: 400
+      y: 260
+      t: Links gewinnt
 quiz:
-  - q: MaxScore ist 5, links hat 5 Punkte. Welche Bedingung erkennt den Sieg?
-    options:
-      - t: <code>ScoreLeft >= MaxScore</code>
-        ok: true
-        why: Genau. 5 ist grösser oder gleich 5.
-      - t: <code>ScoreLeft > MaxScore</code>
-        why: 5 ist nicht grösser als 5. Es ginge bis 6 weiter.
-      - t: <code>ScoreLeft = MaxScore</code>
-        why: Ein einzelnes <code>=</code> setzt einen Wert, statt zu vergleichen.
-  - q: Was machst du direkt nach einem Tor?
-    options:
-      - t: Punkt zählen, dann <code>ResetBall()</code>
-        ok: true
-        why: Richtig. Danach prüfst du noch, ob jemand gewonnen hat.
-      - t: <code>Reset()</code> aufrufen
-        why: Dann wäre der neue Punkt gleich wieder gelöscht.
-      - t: Die Seite neu laden
-        why: Das Spiel läuft einfach weiter, nur der Ball startet neu.
+- q: MaxScore ist 5, links hat 5 Punkte. Welche Bedingung erkennt den Sieg?
+  options:
+  - t: <code>ScoreLeft >= MaxScore</code>
+    ok: true
+    why: Genau. 5 ist grösser oder gleich 5.
+  - t: <code>ScoreLeft > MaxScore</code>
+    why: 5 ist nicht grösser als 5. Es ginge bis 6 weiter.
+  - t: <code>ScoreLeft = MaxScore</code>
+    why: Ein einzelnes <code>=</code> setzt einen Wert, statt zu vergleichen.
+- q: Was machst du direkt nach einem Tor?
+  options:
+  - t: Punkt zählen, dann <code>ResetBall()</code>
+    ok: true
+    why: Richtig. Danach prüfst du noch, ob jemand gewonnen hat.
+  - t: <code>Reset()</code> aufrufen
+    why: Dann wäre der neue Punkt gleich wieder gelöscht.
+  - t: Die Seite neu laden
+    why: Das Spiel läuft einfach weiter, nur der Ball startet neu.

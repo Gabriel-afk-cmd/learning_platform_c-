@@ -16,6 +16,12 @@ export interface Game {
   scoreLeft: number;
   scoreRight: number;
   winner: 'Links' | 'Rechts' | null;
+  /** Treffer seit dem letzten Tor */
+  rally: number;
+  /** Restliche Bilder, in denen ein Schläger aufblitzt */
+  flash: { left: number; right: number };
+  /** Letzte Ballpositionen für die Spur */
+  trail: { x: number; y: number }[];
 }
 export interface Rules { parts: ReadonlySet<PartId>; twoPlayers: boolean; speed: number; maxScore: number }
 export type Sound = 'wall' | 'paddle' | 'goal' | 'win';
@@ -25,11 +31,13 @@ const clamp = (y: number) => Math.max(0, Math.min(FIELD.height - PADDLE.height, 
 
 export function newGame(speed: number): Game {
   const y = (FIELD.height - PADDLE.height) / 2;
-  return { ball: { ...centre(), vx: speed, vy: speed * 0.6 }, left: y, right: y, leftDir: 0, rightDir: 0, scoreLeft: 0, scoreRight: 0, winner: null };
+  return { ball: { ...centre(), vx: speed, vy: speed * 0.6 }, left: y, right: y, leftDir: 0, rightDir: 0, scoreLeft: 0, scoreRight: 0, winner: null, rally: 0, flash: { left: 0, right: 0 }, trail: [] };
 }
 
 function serve(g: Game, rules: Rules, direction: number) {
   g.ball = { ...centre(), vx: rules.speed * direction, vy: rules.speed * (Math.random() < 0.5 ? -0.6 : 0.6) };
+  g.rally = 0;
+  g.trail = [];
 }
 
 const hits = (g: Game, px: number, py: number) =>
@@ -46,11 +54,14 @@ export function step(g: Game, rules: Rules): Sound[] {
   const sounds: Sound[] = [];
   if (g.winner || !parts.has('figures')) return sounds;
 
+  g.flash.left = Math.max(0, g.flash.left - 1);
+  g.flash.right = Math.max(0, g.flash.right - 1);
   if (parts.has('keys')) g.left = clamp(g.left + g.leftDir * PADDLE.speed);
   if (rules.twoPlayers) g.right = clamp(g.right + g.rightDir * PADDLE.speed);
   else if (parts.has('computer')) g.right = clamp(g.right + follow(g.right, g.ball.y, rules.speed * 0.52));
 
   if (!parts.has('serve')) return sounds;
+  g.trail = [...g.trail.slice(-9), { x: g.ball.x, y: g.ball.y }];
   g.ball.x += g.ball.vx;
   g.ball.y += g.ball.vy;
 
@@ -63,7 +74,9 @@ export function step(g: Game, rules: Rules): Sound[] {
       const paddle = left ? g.left : g.right;
       const offset = (g.ball.y + BALL / 2 - (paddle + PADDLE.height / 2)) / (PADDLE.height / 2);
       g.ball.vx = Math.abs(g.ball.vx) * (left ? 1 : -1);
-      g.ball.vy = offset * rules.speed * 0.9;
+      if (parts.has('spin')) g.ball.vy = offset * rules.speed * 0.9;
+      g.rally++;
+      g.flash[left ? 'left' : 'right'] = 8;
       sounds.push('paddle');
     }
   }

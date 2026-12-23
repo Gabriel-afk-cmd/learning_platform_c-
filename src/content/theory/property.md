@@ -23,6 +23,15 @@ scene:
   hi: 0
 analogy: "Das Feld ist der Raum, die Property die Tür mit Regeln: Manche dürfen nur hineinschauen, andere auch etwas verändern."
 merke: "Mit <code>private set</code> schützt du wichtige Werte: Die View kann den Punktestand anzeigen, aber nicht verändern. Berechnete Properties mit <code>=&gt;</code> sind ideal fürs ViewModel."
+lines:
+- c: get
+  t: Den Wert lesen.
+- c: set
+  t: Den Wert ändern.
+- c: private set
+  t: Ändern darf nur die eigene Klasse.
+- c: => …;
+  t: Kein gespeicherter Wert, sondern eine Rechnung. Sie läuft bei jedem Lesen neu.
 ---
 
 <p>Eine <b>Property</b> sieht von aussen aus wie ein Feld, regelt aber mit <code>get</code> (lesen) und <code>set</code> (schreiben), wer was darf. Für Werte, auf die andere Klassen zugreifen, nimmt man in C# Properties.</p>

@@ -1,0 +1,114 @@
+day: 0
+order: 1
+title: Dein erstes Programm
+hours: 1
+steps:
+- do: Prüfe, ob C# bereit ist
+  text: Öffne das <b>Terminal</b>. In VS Code findest du es im Menü «Terminal», in Windows im Startmenü. Dort gibst du Befehle ein, statt zu klicken. Frag nach der Version von .NET, dem Werkzeugkasten für C#.
+  tips:
+  - 'Tippe den Befehl genau ab, mit einem Leerzeichen und zwei Strichen: <code>dotnet --version</code>. Dann drückst du Enter.'
+  code:
+  - file: Terminal
+    how: run
+    lang: bash
+    src: dotnet --version
+  check: Du siehst eine Zahl wie 8.0 oder 10.0. Kommt «nicht gefunden», fehlt das .NET SDK.
+- do: Erstelle ein Übungsprojekt
+  text: Ein <b>Projekt</b> ist ein Ordner mit allem, was zu einem Programm gehört. Dieses hier ist nur zum Üben. Pong bekommt später ein eigenes.
+  tips:
+  - Der Befehl heisst <code>dotnet new console</code>. Mit <code>-o Aufwaermen</code> gibst du dem Ordner einen Namen.
+  - Mit <code>cd Aufwaermen</code> gehst du in den Ordner, mit <code>dotnet run</code> startest du das Programm.
+  code:
+  - file: Terminal
+    how: run
+    lang: bash
+    src: |-
+      dotnet new console -o Aufwaermen
+      cd Aufwaermen
+      dotnet run
+  check: Im Terminal steht «Hello, World!».
+- do: Lass dein Programm Hallo sagen
+  text: Öffne den Ordner im Editor und darin die Datei <code>Program.cs</code>. Lösche den Inhalt. Schreib ein Programm, das zwei Zeilen ausgibt.
+  topics:
+  - variable
+  tips:
+  - Ausgeben kannst du mit <code>Console.WriteLine("…");</code>. Der Text steht in Anführungszeichen, am Schluss steht ein Strichpunkt.
+  - 'Zwei Zeilen ausgeben heisst: zweimal <code>Console.WriteLine</code>, untereinander.'
+  code:
+  - file: Program.cs
+    how: new
+    src: |-
+      Console.WriteLine("Hallo Pong!");
+      Console.WriteLine("Los geht's.");
+  check: Speichere und starte mit <code>dotnet run</code>. Beide Zeilen erscheinen.
+- do: Speichere den Punktestand in Variablen
+  text: 'Datentypen kennst du schon. Leg zwei ganze Zahlen an, eine für links und eine für rechts. Gib sie zusammen als «3 : 1» aus.'
+  topics:
+  - variable
+  tips:
+  - 'Eine ganze Zahl ist ein <code>int</code>: <code>int scoreLeft = 3;</code>'
+  - 'Mit einem <code>$</code> vor dem Text darfst du Variablen in geschweifte Klammern setzen: <code>$"Links hat {scoreLeft}"</code>.'
+  code:
+  - file: Program.cs
+    how: new
+    src: |-
+      int scoreLeft = 3;
+      int scoreRight = 1;
+
+      Console.WriteLine($"{scoreLeft} : {scoreRight}");
+  check: 'Im Terminal steht «3 : 1». Ändere eine Zahl und starte nochmals.'
+refs: []
+walkthrough:
+- text: Ein Programm ist eine Liste von Anweisungen. Der Computer liest sie von oben nach unten.
+  scene:
+    type: code
+    file: Program.cs
+    lines:
+    - Console.WriteLine("Hallo Pong!");
+    - Console.WriteLine("Los geht's.");
+    hi:
+    - 0
+- text: Im <b>Editor</b> schreibst du den Code. Im <b>Terminal</b> startest du ihn und siehst das Ergebnis.
+  scene:
+    type: flow
+    nodes:
+    - t: Editor
+      sub: schreiben
+      c: vm
+    - t: Terminal
+      sub: dotnet run
+      c: view
+    - t: Ergebnis
+      sub: Hallo Pong!
+      c: model
+    active: -1
+    labels: []
+- text: Jede Anweisung endet mit einem <b>Strichpunkt</b>. Fehlt er, zeigt dir der Computer die Zeile.
+  scene:
+    type: code
+    file: Program.cs
+    lines:
+    - int scoreLeft = 3;
+    - int scoreRight = 1;
+    hi:
+    - 0
+    - 1
+quiz:
+- q: Womit endet eine Anweisung in C#?
+  options:
+  - t: Mit einem Strichpunkt
+    ok: true
+    why: Genau. Er ist wie der Punkt am Ende eines Satzes.
+  - t: Mit einem Punkt
+    why: 'Der Punkt hat in C# eine andere Aufgabe: Er führt zu etwas, das in einem Ding steckt.'
+  - t: Mit einer neuen Zeile
+    why: Eine neue Zeile allein genügt nicht. Es braucht den Strichpunkt.
+- q: 'Was gibt <code>$"{scoreLeft} : 1"</code> aus, wenn scoreLeft 3 ist?'
+  options:
+  - t: '3 : 1'
+    ok: true
+    why: Richtig. In den geschweiften Klammern steht der Wert der Variable.
+  - t: 'scoreLeft : 1'
+    why: Das passiert ohne geschweifte Klammern. So setzt C# den Wert ein.
+  - t: '{3} : 1'
+    why: Die Klammern verschwinden, nur der Wert bleibt.

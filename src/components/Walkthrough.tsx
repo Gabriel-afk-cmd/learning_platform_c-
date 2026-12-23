@@ -7,7 +7,8 @@ export default function Walkthrough({ slides }: { slides: Slide[] }) {
   const slide = slides[i];
   return (
     <div className="walk">
-      <Scene scene={slide.scene} />
+      {/* Alle Bilder liegen übereinander. So bleibt die Höhe gleich, und die Tasten springen nicht. */}
+      <div className="walk-stack">{slides.map((s, k) => <div key={k} className={k === i ? undefined : 'off'} aria-hidden={k !== i}><Scene scene={s.scene} /></div>)}</div>
       <div className="walk-text">
         <p aria-live="polite"><span className="sr">Bild {i + 1} von {slides.length}: </span><span dangerouslySetInnerHTML={{ __html: slide.text }} /></p>
         <div className="walk-nav">

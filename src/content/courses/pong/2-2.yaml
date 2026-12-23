@@ -3,33 +3,110 @@ order: 2
 title: GameEngine-Grundgerüst
 hours: 1
 steps:
-  - "Eigenschaften: Ball, PaddleLeft, PaddleRight, ScoreLeft, ScoreRight, IsGameOver und Winner."
-  - "<code>Reset()</code>: Punkte auf 0, Schläger und Ball in die Startposition."
-  - "<code>ResetBall()</code>: Ball in die Mitte setzen und wieder losschicken."
-note: <b>Kurz kontrollieren:</b> Die Rechnung im Video nimmt einen Ball mit Breite 20 an. Das stimmt nur, wenn du in <code>Ball.cs</code> die Startgrösse 20 × 20 gesetzt hast.
-topics:
-  - variable
-  - konstruktor
-  - methode
+- do: Gib der GameEngine alles, was sie braucht
+  text: Die <b>GameEngine</b> ist das Gehirn deines Spiels. Sie besitzt einen Ball, zwei Schläger, die Punkte und die Einstellungen. Leg dafür <code>GameEngine.cs</code> im Ordner <code>Models</code> an.
+  topics:
+  - objekt
+  - property
   - oop
+  tips:
+  - 'Auch eine Klasse kann ein Wert in einer anderen Klasse sein: <code>public Ball Ball { get; set; } = new Ball();</code>'
+  - 'Vom Paddle brauchst du zwei Objekte: PaddleLeft und PaddleRight.'
+  - 'Punkte sind <code>int</code>, IsGameOver ist <code>bool</code>. Winner ist ein <code>string?</code>. Das Fragezeichen heisst: Es darf auch noch niemand sein.'
+  code:
+  - file: Models/GameEngine.cs
+    how: new
+    src: |
+      namespace Pong.Models;
+
+      public class GameEngine
+      {
+          public Ball Ball { get; set; } = new Ball();
+          public Paddle PaddleLeft { get; set; } = new Paddle();
+          public Paddle PaddleRight { get; set; } = new Paddle();
+
+          public int ScoreLeft { get; set; }
+          public int ScoreRight { get; set; }
+          public bool IsGameOver { get; set; }
+          public string? Winner { get; set; }
+
+          public GameSettings Settings { get; set; } = new GameSettings();
+      }
+  check: <code>dotnet build</code> meldet 0 Fehler.
+- do: Setze das ganze Spiel zurück
+  text: 'Die Methode <code>Reset()</code> stellt alles auf Anfang: Punkte auf 0, niemand hat gewonnen, beide Schläger stehen in der Mitte ihrer Seite. Zuletzt ruft sie <code>ResetBall()</code> auf.'
+  topics:
+  - methode
+  tips:
+  - 'Beginne mit den einfachen Zeilen: <code>ScoreLeft = 0;</code>, <code>IsGameOver = false;</code>, <code>Winner = null;</code>'
+  - 'Die Position meint immer die Ecke oben links. Für die Mitte rechnest du darum: (Feldhöhe − Schlägerhöhe) / 2.'
+  - 'Der rechte Schläger steht bei: Feldbreite − Schlägerbreite − 20 Pixel Abstand.'
+  code:
+  - file: Models/GameEngine.cs
+    how: add
+    src: |
+      public void Reset()
+      {
+          ScoreLeft = 0;
+          ScoreRight = 0;
+          IsGameOver = false;
+          Winner = null;
+
+          PaddleLeft.PositionX = 20;
+          PaddleLeft.PositionY = (GameSettings.FieldHeight - PaddleLeft.Height) / 2;
+
+          PaddleRight.PositionX = GameSettings.FieldWidth - PaddleRight.Width - 20;
+          PaddleRight.PositionY = (GameSettings.FieldHeight - PaddleRight.Height) / 2;
+
+          ResetBall();
+      }
+  check: <code>ResetBall</code> ist noch rot unterstrichen. Das ist richtig so, die Methode kommt im nächsten Schritt.
+- do: Schick den Ball los
+  text: <code>ResetBall()</code> legt nur den Ball in die Mitte und gibt ihm Tempo. Die Punkte bleiben. So kannst du die Methode auch nach jedem Tor brauchen. Zufällig fliegt er nach links oder rechts.
+  topics:
+  - methode
+  - if
+  tips:
+  - Die Mitte berechnest du wie beim Schläger, einmal für X und einmal für Y.
+  - 'Das Tempo steht in den Einstellungen: <code>Ball.SpeedX = Settings.BallStartSpeed;</code>. Für SpeedY nimmst du 2.'
+  - <code>Random.Shared.Next(2)</code> ergibt zufällig 0 oder 1, wie ein Münzwurf. Bei 0 drehst du SpeedX um.
+  code:
+  - file: Models/GameEngine.cs
+    how: add
+    src: |
+      public void ResetBall()
+      {
+          Ball.PositionX = (GameSettings.FieldWidth - Ball.Width) / 2;
+          Ball.PositionY = (GameSettings.FieldHeight - Ball.Height) / 2;
+
+          Ball.SpeedX = Settings.BallStartSpeed;
+          Ball.SpeedY = 2;
+
+          if (Random.Shared.Next(2) == 0)
+          {
+              Ball.SpeedX = -Ball.SpeedX;
+          }
+      }
+  check: Nichts ist mehr rot unterstrichen, <code>dotnet build</code> meldet 0 Fehler.
+note: <b>Kurz kontrollieren:</b> Die Rechnung im Video nimmt einen Ball mit Breite 20 an. Das stimmt nur, wenn du in <code>Ball.cs</code> die Startgrösse 20 × 20 gesetzt hast.
 refs: []
 walkthrough: []
 quiz:
-  - q: Links macht einen Punkt. Welche Methode rufst du auf?
-    options:
-      - t: <code>ResetBall()</code>
-        ok: true
-        why: Genau. Nur der Ball startet neu, die Punkte bleiben.
-      - t: <code>Reset()</code>
-        why: Damit wären auch alle Punkte weg.
-      - t: <code>StartGame()</code>
-        why: Die gehört ins ViewModel und startet ein ganz neues Spiel.
-  - q: Der Ball ist 20 breit, das Feld 800. Welches PositionX ist genau die Mitte?
-    options:
-      - t: "390"
-        ok: true
-        why: "Richtig: (800 − 20) / 2."
-      - t: "400"
-        why: Dort läge die linke Kante des Balls in der Mitte, nicht der Ball.
-      - t: "380"
-        why: Du hast die ganze Breite von 400 abgezogen. Es ist nur die halbe.
+- q: Links macht einen Punkt. Welche Methode rufst du auf?
+  options:
+  - t: <code>ResetBall()</code>
+    ok: true
+    why: Genau. Nur der Ball startet neu, die Punkte bleiben.
+  - t: <code>Reset()</code>
+    why: Damit wären auch alle Punkte weg.
+  - t: <code>StartGame()</code>
+    why: Die gehört ins ViewModel und startet ein ganz neues Spiel.
+- q: Der Ball ist 20 breit, das Feld 800. Welches PositionX ist genau die Mitte?
+  options:
+  - t: '390'
+    ok: true
+    why: 'Richtig: (800 − 20) / 2.'
+  - t: '400'
+    why: Dort läge die linke Kante des Balls in der Mitte, nicht der Ball.
+  - t: '380'
+    why: Du hast die ganze Breite von 400 abgezogen. Es ist nur die halbe.

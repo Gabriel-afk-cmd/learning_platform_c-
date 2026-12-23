@@ -3,33 +3,97 @@ order: 1
 title: Datenklassen anlegen
 hours: 1
 steps:
-  - "<b>Ball</b> und <b>Paddle</b> mit PositionX, PositionY, SpeedX, SpeedY, Width und Height. Startgrösse gleich mitgeben: Ball 20 × 20, Schläger 15 × 100."
-  - <b>GameSettings</b> mit MaxScore (Punkte bis zum Sieg) und der Startgeschwindigkeit des Balls.
-  - Die Spielfeldgrösse als Konstanten festhalten, z. B. 800 × 500.
-note: <b>Ergänzung zum Video:</b> Gib Ball und Schläger gleich eine Startgrösse mit. Ohne Wert sind <code>Width</code> und <code>Height</code> 0, und du siehst später nichts auf dem Feld. Gut passen beim Ball 20 × 20 und beim Schläger 15 × 100, zum Beispiel <code>public double Width { get; set; } = 20;</code>
-topics:
+- do: Schreib die Klasse Ball
+  text: Das kennst du vom Aufwärmen. Leg im Ordner <code>Models</code> die Datei <code>Ball.cs</code> an. Der Ball braucht Position, Tempo und Grösse, je für X und Y. Nimm <code>double</code>, damit auch halbe Pixel möglich sind.
+  topics:
+  - klasse
+  - property
+  tips:
+  - 'Es sind sechs Werte: PositionX, PositionY, SpeedX, SpeedY, Width und Height.'
+  - 'Jeder sieht so aus: <code>public double PositionX { get; set; }</code>'
+  - 'Gib der Grösse gleich einen Startwert: <code>public double Width { get; set; } = 20;</code>. Sonst ist sie 0, und du siehst später keinen Ball.'
+  code:
+  - file: Models/Ball.cs
+    how: new
+    src: |
+      namespace Pong.Models;
+
+      public class Ball
+      {
+          public double PositionX { get; set; }
+          public double PositionY { get; set; }
+          public double SpeedX { get; set; }
+          public double SpeedY { get; set; }
+          public double Width { get; set; } = 20;
+          public double Height { get; set; } = 20;
+      }
+  check: <code>dotnet build</code> meldet 0 Fehler.
+- do: Schreib die Klasse Paddle
+  text: '<b>Paddle</b> heisst Schläger. Er hat dieselben Werte wie der Ball, nur eine andere Grösse: 15 breit und 100 hoch.'
+  topics:
   - klasse
   - objekt
-  - property
+  tips:
+  - Kopiere <code>Ball.cs</code>, benenne die Datei in <code>Paddle.cs</code> um und ändere den Namen der Klasse.
+  - Danach musst du nur noch zwei Zahlen anpassen.
+  code:
+  - file: Models/Paddle.cs
+    how: new
+    src: |
+      namespace Pong.Models;
+
+      public class Paddle
+      {
+          public double PositionX { get; set; }
+          public double PositionY { get; set; }
+          public double SpeedX { get; set; }
+          public double SpeedY { get; set; }
+          public double Width { get; set; } = 15;
+          public double Height { get; set; } = 100;
+      }
+  check: Es ist nur eine Klasse, obwohl es zwei Schläger gibt. Beide werden später nach diesem Plan gebaut.
+- do: Schreib die Klasse GameSettings
+  text: Hier stehen die Zahlen des Spiels. Die Feldgrösse ändert sich nie, darum ist sie eine <b>Konstante</b>. Die Punkte bis zum Sieg und das Tempo des Balls sollen sich später einstellen lassen.
+  topics:
   - const
+  - property
+  tips:
+  - 'Eine Konstante schreibst du mit <code>const</code>: <code>public const double FieldWidth = 800;</code>'
+  - MaxScore und BallStartSpeed sind normale Werte mit <code>{ get; set; }</code> und einem Startwert, zum Beispiel 5 und 4.
+  code:
+  - file: Models/GameSettings.cs
+    how: new
+    src: |
+      namespace Pong.Models;
+
+      public class GameSettings
+      {
+          public const double FieldWidth = 800;
+          public const double FieldHeight = 500;
+
+          public int MaxScore { get; set; } = 5;
+          public double BallStartSpeed { get; set; } = 4;
+      }
+  check: <code>dotnet build</code> meldet 0 Fehler, und im Ordner Models liegen drei Dateien.
+note: <b>Ergänzung zum Video:</b> Gib Ball und Schläger gleich eine Startgrösse mit. Ohne Wert sind <code>Width</code> und <code>Height</code> 0, und du siehst später nichts auf dem Feld. Gut passen beim Ball 20 × 20 und beim Schläger 15 × 100, zum Beispiel <code>public double Width { get; set; } = 20;</code>
 refs: []
 walkthrough: []
 quiz:
-  - q: Du hast die Klassen Ball und Paddle. Wie viele Objekte brauchst du für ein Spiel?
-    options:
-      - t: "3"
-        ok: true
-        why: "Genau: ein Ball und zwei Schläger, beide aus demselben Bauplan."
-      - t: "2"
-        why: Zwei Klassen stimmt. Aber aus Paddle baust du zwei Schläger.
-      - t: "1"
-        why: Jedes Ding auf dem Feld ist ein eigenes Objekt.
-  - q: Du schreibst <code>public double Width { get; set; }</code> ohne Startwert. Wie breit ist der Ball?
-    options:
-      - t: 0, also unsichtbar
-        ok: true
-        why: Richtig. Darum gibst du mit <code>= 20</code> einen Startwert mit.
-      - t: "20"
-        why: Nur, wenn du <code>= 20</code> dahinter schreibst.
-      - t: Es gibt einen Fehler
-        why: C# meldet nichts. Zahlen ohne Startwert sind einfach 0.
+- q: Du hast die Klassen Ball und Paddle. Wie viele Objekte brauchst du für ein Spiel?
+  options:
+  - t: '3'
+    ok: true
+    why: 'Genau: ein Ball und zwei Schläger, beide aus demselben Bauplan.'
+  - t: '2'
+    why: Zwei Klassen stimmt. Aber aus Paddle baust du zwei Schläger.
+  - t: '1'
+    why: Jedes Ding auf dem Feld ist ein eigenes Objekt.
+- q: Du schreibst <code>public double Width { get; set; }</code> ohne Startwert. Wie breit ist der Ball?
+  options:
+  - t: 0, also unsichtbar
+    ok: true
+    why: Richtig. Darum gibst du mit <code>= 20</code> einen Startwert mit.
+  - t: '20'
+    why: Nur, wenn du <code>= 20</code> dahinter schreibst.
+  - t: Es gibt einen Fehler
+    why: C# meldet nichts. Zahlen ohne Startwert sind einfach 0.
