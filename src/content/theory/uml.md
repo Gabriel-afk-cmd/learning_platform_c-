@@ -31,8 +31,16 @@ public class GameEngine
     public int ScoreLeft { get; private set; }
     public bool IsGameOver { get; private set; }
 
-    public GameEngine(GameSettings settings) { /* ... */ }
+    public GameEngine(GameSettings settings)
+    {
+        this.settings = settings;
+    }
+
     public void ResetBall() { /* ... */ }
-    public bool HasWinner() { /* ... */ }
+
+    public bool HasWinner()
+    {
+        return ScoreLeft >= settings.MaxScore;
+    }
 }
 ```

@@ -4,7 +4,7 @@ title: Computergegner
 hours: 1
 steps:
   - Eine Methode <code>MoveComputerPaddle()</code>, die den rechten Schläger in Richtung Ball bewegt.
-  - Seine Geschwindigkeit begrenzen (langsamer als der Ball) – sonst ist er unschlagbar.
+  - Seine Geschwindigkeit begrenzen, zum Beispiel auf 1.5. Sie muss kleiner sein als SpeedY des Balls (im Video 2), sonst ist er unschlagbar.
   - Der Computergegner gehört ins Model, weil er Spiellogik ist.
 topics:
   - methode
@@ -31,24 +31,26 @@ walkthrough:
         - double mitte = PaddleRight.PositionY
         - "             + PaddleRight.Height / 2;"
         - ""
-        - if (Ball.PositionY < mitte) nach oben
-        - else                        nach unten
+        - if (Ball.PositionY < mitte)
+        - "    PaddleRight.PositionY -= 1.5;"
+        - else
+        - "    PaddleRight.PositionY += 1.5;"
       hi:
         - 0
         - 3
-        - 4
-  - text: Gib ihm eine Höchstgeschwindigkeit, die kleiner ist als die des Balls. So kommt er manchmal zu spät.
+        - 5
+  - text: Der Ball bewegt sich pro Bild um 2 nach oben oder unten. Der Computer muss langsamer sein, zum Beispiel 1.5. So kommt er manchmal zu spät.
     scene:
       type: table
       head:
         - Tempo des Computers
         - Ergebnis
       rows:
-        - - so schnell wie der Ball
+        - - 2 oder mehr
           - unschlagbar
-        - - etwas langsamer
+        - - "1.5"
           - fair
-        - - sehr langsam
+        - - "0.5"
           - langweilig
       hi: 1
   - text: Die Methode kommt in die GameEngine, denn sie ist eine Spielregel.

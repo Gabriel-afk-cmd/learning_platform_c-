@@ -3,6 +3,7 @@ order: 3
 title: Spielfeld anzeigen
 hours: 2
 steps:
+  - "In <code>Components/_Imports.razor</code> zwei Zeilen ergänzen, damit alle .razor-Dateien deine Klassen kennen: <code>@using Pong.Models</code> und <code>@using Pong.ViewModels</code>."
   - <code>PongPage.razor</code> erstellt eine Instanz des ViewModels und zeigt je nach CurrentScreen die passende Komponente.
   - "<code>GameBoardComponent.razor</code>: ein Spielfeld-<code>div</code> mit fester Grösse. Ball und Schläger sind <code>div</code>s mit <code>position: absolute</code>; die Position kommt aus dem ViewModel."
   - Den Punktestand mit ScoreDisplayText anzeigen.

@@ -189,7 +189,7 @@ body { font-variant-ligatures: none; }
 .s-flow, .s-uml { display: flex; align-items: center; justify-content: center; width: 96%; }
 .s-flow-item { display: flex; align-items: center; min-width: 0; }
 .s-node { background: var(--tone); padding: 1.1em .8em; text-align: center; display: grid; margin: 4px; }
-.s-node b { font: 400 1.59em var(--display); } .s-node span { font-size: .92em; overflow-wrap: anywhere; }
+.s-node b { font: 400 1.59em var(--display); } .s-node span { font-size: .8em; }
 .s-node.dim { background: #fff; opacity: .6; }
 .scene > .s-flow.n3 { font-size: min(3.3cqi, 25px); }
 .scene > .s-flow.n4 { font-size: min(2.3cqi, 18px); }
