@@ -1,7 +1,6 @@
 ---
 import type { GetStaticPaths } from 'astro';
 import { Code } from 'astro:components';
-import { getCollection } from 'astro:content';
 import Experiment from '../../components/Experiment';
 import Finish from '../../components/Finish';
 import Preview from '../../components/Preview';
@@ -22,8 +21,7 @@ const index = metas.findIndex((m) => m.id === task.id);
 const meta = metas[index];
 const next = metas[index + 1];
 const world = worldOf(task.id);
-const place = world ? `Welt ${world.nr}: ${world.name}` : `Level ${t.day}, Aufgabe ${t.order}`;
-const level = (await getCollection('levels')).find((l) => l.data.day === t.day)!.data;
+const last = world.tasks.at(-1) === task.id;
 const topics = await getTopics();
 const own = taskTopics(t.steps).map((id) => {
   const topic = topics.find((x) => x.id === id);
@@ -45,12 +43,12 @@ const where = (c: (typeof t.steps)[number]['code'][number]) => ({
 ---
 <Base title={t.title} description={`${t.title}: Aufgabe aus dem Pong-Kurs`}>
   <article class="work" data-task={task.id} data-steps={t.steps.length}>
-    <header class={`work-head island-${world?.nr ?? 1}`}>
+    <header class={`work-head island-${world.nr}`}>
       <a class="btn quiet small" href={url()}>Zur Karte</a>
       <Preview client:load task={meta} />
     </header>
     <div class="frame">
-    <p class="crumb">{place}</p>
+    <p class="crumb">Welt {world.nr}: {world.name}</p>
     <h1>{t.title}</h1>
 
     <div class="rail">
@@ -67,7 +65,7 @@ const where = (c: (typeof t.steps)[number]['code'][number]) => ({
     </div>
 
     <section class="panel" data-stage="ansehen" aria-label="Schauen">
-      {t.order === 1 && <p class="lead">{level.goal} <span set:html={level.tip} /></p>}
+      {world.tasks[0] === task.id && <p class="lead">{world.goal} <span set:html={world.tip} /></p>}
       {video && (
         <video controls preload="metadata" playsinline poster={video.poster} aria-label={`Video: ${t.title}`}>
           <source src={video.src} type="video/mp4" />
@@ -109,7 +107,7 @@ const where = (c: (typeof t.steps)[number]['code'][number]) => ({
 
     <section class="panel" data-stage="test" aria-label="Prüfen" hidden>
       <Quiz client:load taskId={task.id} questions={t.quiz} />
-      <Finish client:load task={meta} tasks={metas} topicCount={topics.length} homeUrl={url()} nextUrl={next && taskUrl(next.id)} nextTitle={next?.title} />
+      <Finish client:load task={meta} tasks={metas} topicCount={topics.length} homeUrl={url()} nextUrl={last ? url(`pong/boss/${world.nr}`) : taskUrl(next.id)} nextTitle={last ? `Boss: ${world.boss}` : next.title} />
       {goals.length > 0 && <p class="refs"><span>Damit kommst du diesem Ziel näher:</span>{goals.map((g) => <a href={url(`auftrag#${g.id}`)}>{g.text}</a>)}</p>}
     </section>
 

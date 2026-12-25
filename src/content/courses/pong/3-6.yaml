@@ -1,0 +1,148 @@
+title: Spielfeld zeichnen
+hours: 1
+steps:
+- do: Bau das Spielfeld
+  text: 'Dein Feld ist ein Kasten. Darin liegen der Punktestand, der Ball und zwei Schläger. Jeder ist ein <code>&lt;div&gt;</code>. Leg im Ordner <code>Components</code> die Datei <code>GameBoardComponent.razor</code> an. Eine solche Datei heisst <b>Komponente</b>: ein Baustein, den du auf einer Seite einsetzen kannst.'
+  topics:
+  - html-elemente
+  - html-klassen
+  - dom
+  tips:
+  - Aussen steht <code>&lt;div class="board"&gt;</code>, darin alles andere.
+  - 'Mit <code>style="left:390px; top:240px"</code> sagst du, wo der Ball liegt: 390 Pixel vom linken Rand, 240 vom oberen.'
+  - Der linke Schläger steht bei left 20px, der rechte bei left 765px, beide bei top 200px.
+  code:
+  - file: Components/GameBoardComponent.razor
+    how: new
+    lang: razor
+    src: |
+      <div class="board">
+          <p class="score">0 : 0</p>
+          <div class="ball" style="left:390px; top:240px"></div>
+          <div class="paddle" style="left:20px; top:200px"></div>
+          <div class="paddle" style="left:765px; top:200px"></div>
+      </div>
+  check: <code>dotnet build</code> meldet 0 Fehler.
+- do: Gib dem Feld Farbe und Grösse
+  text: Leg neben das Spielfeld die Datei <code>GameBoardComponent.razor.css</code>. Ihre Regeln gelten nur für diese Komponente. Ohne Grösse und Farbe sind die Kästen unsichtbar.
+  topics:
+  - css
+  - html-klassen
+  tips:
+  - 'Das Feld bekommt <code>position: relative</code>, alles darin <code>position: absolute</code>.'
+  - Ball 20 × 20, Schläger 15 × 100, Feld 800 × 500. Die Farben wählst du selbst.
+  code:
+  - file: Components/GameBoardComponent.razor.css
+    how: new
+    lang: css
+    src: |
+      .board {
+          position: relative;
+          width: 800px;
+          height: 500px;
+          background: #14213d;
+          overflow: hidden;
+      }
+
+      .ball {
+          position: absolute;
+          width: 20px;
+          height: 20px;
+          background: orange;
+      }
+
+      .paddle {
+          position: absolute;
+          width: 15px;
+          height: 100px;
+          background: white;
+      }
+
+      .score {
+          position: absolute;
+          top: 10px;
+          width: 100%;
+          text-align: center;
+          font-size: 40px;
+          color: white;
+      }
+  check: <code>dotnet build</code> meldet 0 Fehler.
+- do: Setz das Feld auf deine Seite
+  text: Eine Komponente benutzt du wie ein HTML-Element. Füge sie in der <code>PongPage</code> unter der Überschrift ein.
+  topics:
+  - html-elemente
+  tips:
+  - 'Der Name der Datei ist der Name des Elements: <code>&lt;GameBoardComponent /&gt;</code>'
+  code:
+  - file: Components/Pages/PongPage.razor
+    how: new
+    lang: razor
+    src: |
+      @page "/pong"
+      @rendermode InteractiveServer
+
+      <h1>Pong</h1>
+
+      <GameBoardComponent />
+  check: Starte mit <code>dotnet run</code> und öffne <code>/pong</code>. Dein Spielfeld ist da! Passt es nicht in dein halbes Fenster, verkleinere die Ansicht mit Ctrl und Minus.
+- do: Verschieb den Ball
+  text: Leg den Ball in die Ecke oben rechts, dann in die Ecke unten links. Ändere dafür nur die Zahlen bei <code>left</code> und <code>top</code>. Der Ball ist 20 breit, das Feld 800 × 500.
+  topics:
+  - css
+  tips:
+  - Oben links ist left 0 und top 0.
+  - 'Rechts zählt die Breite des Balls mit: Bei left 800 läge er schon ausserhalb.'
+  answer: 'Oben rechts: left 780px, top 0px. Unten links: left 0px, top 480px. Stell danach wieder 390 und 240 ein, damit der Ball in der Mitte liegt.'
+experiment: feld
+refs: []
+walkthrough:
+- text: Alles auf dem Feld ist ein Kasten. Der Browser zeichnet das Feld und legt die anderen Kästen hinein.
+  scene:
+    type: court
+    ball:
+    - 400
+    - 250
+    left: 200
+    right: 200
+    score: '0 : 0'
+- text: 'Das Feld hat eine feste Grösse und <code>position: relative</code>. Alles darin hat <code>position: absolute</code> und richtet sich nach dem Feld.'
+  scene:
+    type: code
+    file: GameBoardComponent.razor.css
+    lines:
+    - '.board { position: relative;'
+    - '         width: 800px; height: 500px; }'
+    - '.ball  { position: absolute;'
+    - '         width: 20px; height: 20px; }'
+    hi:
+    - 0
+    - 2
+- text: Mit <code>left</code> und <code>top</code> sagst du, wo ein Kasten liegt. Gemessen wird ab der Ecke oben links.
+  scene:
+    type: code
+    file: GameBoardComponent.razor
+    lines:
+    - <div class="ball"
+    - '     style="left:390px; top:240px">'
+    - </div>
+    hi:
+    - 1
+quiz:
+- q: Der Ball hat <code>left:0px; top:480px</code>. Wo liegt er?
+  options:
+  - t: Unten links
+    ok: true
+    why: Genau. Links ist der Abstand 0, und von oben sind es 480 Pixel.
+  - t: Oben links
+    why: Dafür müsste auch top 0 sein.
+  - t: Unten rechts
+    why: Rechts wäre left 780.
+- q: 'Warum bekommt das Feld <code>position: relative</code>?'
+  options:
+  - t: Damit sich der Ball nach dem Feld richtet
+    ok: true
+    why: Richtig. Sonst würde left und top ab dem Rand der ganzen Seite gemessen.
+  - t: Damit sich das Feld bewegt
+    why: Das Feld bleibt stehen. Es dient nur als Bezugspunkt.
+  - t: Damit es eine Farbe bekommt
+    why: Die Farbe kommt von <code>background</code>.

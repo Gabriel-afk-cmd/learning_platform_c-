@@ -1,0 +1,116 @@
+# Welt 3. Pro Runde kommen fünf dieser Fragen, in zufälliger Reihenfolge.
+questions:
+- q: Was erscheint im Terminal?
+  code: |-
+    double positionX = 0;
+    double speedX = 4;
+    positionX += speedX;
+    Console.WriteLine(positionX);
+  options:
+  - t: '4'
+    ok: true
+    why: 'Genau. Der Ball ist einen Schritt weiter: 0 + 4.'
+  - t: '0'
+    why: PositionX wurde in der dritten Zeile erhöht.
+  - t: '8'
+    why: Es wird nur einmal gezählt.
+- q: Der Ball ist 20 breit und soll in die Mitte. Was erscheint?
+  code: |-
+    int fieldWidth = 800;
+    int ballWidth = 20;
+    Console.WriteLine((fieldWidth - ballWidth) / 2);
+  options:
+  - t: '390'
+    ok: true
+    why: Richtig. Die halbe Restbreite links, die andere Hälfte rechts.
+  - t: '400'
+    why: Dort läge die linke Kante, nicht die Mitte des Balls.
+  - t: '780'
+    why: Du musst noch durch 2 teilen.
+- q: Was erscheint im Terminal?
+  code: |-
+    int speedY = 2;
+    speedY = -speedY;
+    Console.WriteLine(speedY);
+  options:
+  - t: '-2'
+    ok: true
+    why: Genau. Das Minus davor dreht das Vorzeichen um.
+  - t: '2'
+    why: Das war der Wert vorher.
+  - t: '0'
+    why: Umdrehen ist nicht Anhalten.
+- q: Zwei Timer laufen gleichzeitig. Was passiert mit dem Ball?
+  options:
+  - t: Er fliegt doppelt so schnell
+    ok: true
+    why: Richtig. Jeder Timer rechnet einen Schritt. Darum räumst du den alten zuerst weg.
+  - t: Er bleibt stehen
+    why: Beide Timer rufen weiterhin UpdateGameFrame() auf.
+  - t: Es entstehen zwei Bälle
+    why: Beide Timer bewegen denselben Ball.
+- q: Ein Timer klingelt alle 100 Millisekunden. Wie viele Bilder gibt das pro Sekunde?
+  options:
+  - t: '10'
+    ok: true
+    why: Genau. Eine Sekunde hat 1000 Millisekunden.
+  - t: '100'
+    why: Das sind die Millisekunden zwischen zwei Bildern.
+  - t: '60'
+    why: Dafür bräuchte es etwa 16 Millisekunden.
+- q: Der Ball bewegt sich im Model, aber im Browser steht er still. Was fehlt?
+  options:
+  - t: Das Spielfeld hört nicht auf <code>OnStateChanged</code>
+    ok: true
+    why: Richtig. Ohne Anmeldung erfährt es nichts vom neuen Bild.
+  - t: Der Ball braucht ein CSS
+    why: Das Aussehen stimmt ja schon.
+  - t: Es fehlt ein zweiter Timer
+    why: Der eine Timer reicht. Das Model rechnet bereits.
+- q: Was erscheint im Terminal?
+  code: |-
+    Screen current = Screen.Menu;
+    Console.WriteLine(current);
+
+    enum Screen { Menu, Game, GameOver }
+  options:
+  - t: Menu
+    ok: true
+    why: Genau. Ein enum gibt den Namen seines Werts aus.
+  - t: '0'
+    why: Das ist die Zahl dahinter. Ausgegeben wird der Name.
+  - t: Screen
+    why: Das ist der Name des enum, nicht der Wert.
+- q: Was macht das Fragezeichen in dieser Zeile?
+  code: OnStateChanged?.Invoke();
+  options:
+  - t: Es meldet nur, wenn jemand zuhört
+    ok: true
+    why: Richtig. Ohne Zuhörer passiert einfach nichts.
+  - t: Es fragt, ob das Spiel läuft
+    why: Das prüft ein if. Hier geht es um die Zuhörer.
+  - t: Es meldet nur manchmal
+    why: Es hängt nur davon ab, ob jemand angemeldet ist.
+- q: Was geschieht bei einem Bild zuerst?
+  options:
+  - t: Das Model rechnet den nächsten Schritt
+    ok: true
+    why: Genau. Erst rechnen, dann melden, dann zeichnen.
+  - t: Die View zeichnet neu
+    why: Dann würde sie noch den alten Stand zeichnen.
+  - t: Das ViewModel meldet «neues Bild»
+    why: Das kommt erst, wenn gerechnet ist.
+- q: Was erscheint im Terminal?
+  code: |-
+    int left = 3;
+    int right = 1;
+    string score = $"{left} : {right}";
+    Console.WriteLine(score);
+  options:
+  - t: '3 : 1'
+    ok: true
+    why: Richtig. Mit $ werden die Werte eingesetzt.
+  - t: '{left} : {right}'
+    why: So wäre es ohne das $.
+  - t: '4'
+    why: Es entsteht ein Text, gerechnet wird nicht.

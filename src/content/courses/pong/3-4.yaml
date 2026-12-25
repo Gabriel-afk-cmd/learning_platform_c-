@@ -1,8 +1,38 @@
-day: 3
-order: 4
 title: Steuerung per Tastatur
 hours: 2
 steps:
+- do: Beweg die Schläger
+  text: Die Schläger bewegen sich nur nach oben und unten, und sie dürfen das Feld nicht verlassen. Weil es zwei sind, schreibst du eine Methode, die einen beliebigen Schläger bekommt.
+  topics:
+  - methode
+  tips:
+  - Die Methode heisst zum Beispiel <code>MovePaddle(Paddle p)</code>. Das <code>p</code> steht für den Schläger, den du ihr gibst.
+  - <code>Math.Clamp(wert, kleinster, grösster)</code> hält eine Zahl zwischen zwei Grenzen.
+  - Der kleinste Wert ist 0. Der grösste ist die Feldhöhe minus die Höhe des Schlägers.
+  code:
+  - file: Models/GameEngine.cs
+    how: add
+    src: |
+      private void MovePaddle(Paddle p)
+      {
+          double newY = p.PositionY + p.SpeedY;
+          p.PositionY = Math.Clamp(newY, 0, GameSettings.FieldHeight - p.Height);
+      }
+  - file: Models/GameEngine.cs
+    how: replace
+    name: CalculateNextStep
+    src: |
+      public void CalculateNextStep()
+      {
+          MovePaddle(PaddleLeft);
+          MovePaddle(PaddleRight);
+
+          Ball.PositionX += Ball.SpeedX;
+          Ball.PositionY += Ball.SpeedY;
+
+          CheckCollisions();
+      }
+  check: <code>dotnet build</code> meldet 0 Fehler. Noch stehen die Schläger still, weil ihr Tempo 0 ist.
 - do: Merk dir die Richtung
   text: 'Eine Taste bewegt den Schläger nicht direkt, sie setzt nur seine Richtung: −1 nach oben, 1 nach unten, 0 stehen bleiben. Das Model braucht dafür eine Methode, und das ViewModel gibt sie weiter.'
   topics:
@@ -107,6 +137,7 @@ steps:
   - Bleibt ein Schläger nicht stehen, fehlt in KeyUp eine der vier Tasten.
   - Passiert gar nichts, klick einmal ins Feld. Hilft das, fehlt nur FocusAsync.
   answer: Es klappt, weil die Tasten nur die Richtung setzen. Bewegt wird im Timer, für beide Schläger in jedem Bild.
+experiment: tasten
 refs:
 - to: hilfe
   label: Tasten kommen nicht an?

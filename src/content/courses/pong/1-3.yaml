@@ -1,17 +1,15 @@
-day: 1
-order: 3
 title: Spielregeln festlegen
 hours: 2
 steps:
 - do: Bestimme das Spielfeld
-  text: Schreib auf, wie gross dein Feld ist und wo der Nullpunkt liegt. Üblich sind 800 × 500 Pixel.
+  text: 'Dein Feld ist gezeichnet. Halte jetzt die Regeln dazu fest: Wie gross ist es, wo liegt der Nullpunkt, und wohin zählt Y?'
   topics:
   - variable
   - const
   tips:
+  - Schau in deine CSS-Datei. Dort stehen Breite und Höhe.
   - Am Bildschirm liegt (0, 0) nicht unten links wie in der Mathe, sondern oben links.
-  - Y wird nach unten grösser. Was bedeutet das für ein Y von 500?
-  answer: Das Feld ist 800 breit und 500 hoch. (0, 0) liegt oben links. Ein Y von 500 ist also ganz unten.
+  answer: Das Feld ist 800 breit und 500 hoch. (0, 0) liegt oben links. Y wird nach unten grösser, ein Y von 500 ist also ganz unten.
 - do: Beschreibe Ball und Punkte
   text: 'Schreib drei kurze Regeln auf: Wann prallt der Ball ab, wann gibt es einen Punkt, und wann hat jemand gewonnen?'
   tips:

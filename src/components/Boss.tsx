@@ -3,7 +3,7 @@ import type { Question } from '../lib/scenes';
 import { POINTS, winBoss } from '../lib/progress';
 import { WIN, beep } from '../lib/sound';
 import { setProgress, useProgress } from '../lib/store';
-import { Figure, Monster } from './WorldMap';
+import { Figure, Monster } from './sprites';
 
 const ROUND = 5;
 function shuffle<T>(list: T[]): T[] {
@@ -14,7 +14,7 @@ function shuffle<T>(list: T[]): T[] {
 const draw = (all: Question[]) => shuffle(all).slice(0, ROUND).map((q) => ({ ...q, options: shuffle(q.options) }));
 
 /** Bossrunde: Jede richtige Antwort schlägt den Ball am Boss vorbei. Falsche Fragen kommen am Schluss nochmals. */
-export default function Boss({ world, name, questions, mapUrl, nextName }: { world: number; name: string; questions: Question[]; mapUrl: string; nextName?: string }) {
+export default function Boss({ world, name, taunt, questions, mapUrl, nextName }: { world: number; name: string; taunt: string; questions: Question[]; mapUrl: string; nextName?: string }) {
   const p = useProgress();
   const [queue, setQueue] = useState<Question[] | null>(null);
   const [hits, setHits] = useState(0);
@@ -48,13 +48,13 @@ export default function Boss({ world, name, questions, mapUrl, nextName }: { wor
       <div className="arena" role="img" aria-label={`Du spielst gegen den Boss. Er hat noch ${ROUND - hits} von ${ROUND} Leben.`}>
         <span className="arena-me"><Figure /></span>
         <i className={`arena-ball ${ball}`} />
-        <span className={`arena-boss${won ? ' out' : right ? ' ouch' : ''}`}><Monster /></span>
+        <span className={`arena-boss${won ? ' out' : right ? ' ouch' : ''}`}><Monster nr={world} /></span>
         <span className="lives">{Array.from({ length: ROUND }, (_, i) => <i key={i} className={i < ROUND - hits ? 'on' : undefined} />)}</span>
       </div>
 
       {!queue && (
         <div className="boss-text">
-          <p className="lead">{name} schleicht sich in jeden Code ein. Beantworte fünf Fragen richtig, dann ist er besiegt.</p>
+          <p className="lead">{taunt} Beantworte fünf Fragen richtig, dann ist er besiegt.</p>
           <p>Liegst du falsch, kommt die Frage am Schluss nochmals. Du kannst nicht verlieren.</p>
           <button type="button" className="btn big" onClick={start}>{p.boss[world] ? 'Nochmals antreten' : 'Kampf starten'}</button>
         </div>
@@ -62,7 +62,7 @@ export default function Boss({ world, name, questions, mapUrl, nextName }: { wor
       {won && (
         <div className="boss-text">
           <h2 ref={head} tabIndex={-1}>{name} ist besiegt!</h2>
-          <p className="lead">{nextName ? `Die Wolken über «${nextName}» verziehen sich.` : 'Das war der letzte Boss.'} Dafür gibt es {POINTS.boss} Punkte.</p>
+          <p className="lead">{nextName ? `Die Wolken über «${nextName}» verziehen sich.` : 'Das war der letzte Boss. Du hast Pong von Anfang bis Schluss selbst gebaut.'} Dafür gibt es {POINTS.boss} Punkte.</p>
           <div className="row"><a className="btn big" href={mapUrl}>Weiter auf der Karte</a><button type="button" className="btn quiet" onClick={start}>Nochmals antreten</button></div>
         </div>
       )}

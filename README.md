@@ -1,6 +1,6 @@
 # Pong Quest
 
-Eine Lernplattform auf Deutsch: In sechs Welten und 26 Aufgaben entsteht ein Pong mit Blazor, C# und MVVM. Den Rahmen bildet ein Auftrag mit acht Zielen: MVVM verstehen, die Architektur planen und das Spiel umsetzen. Die Aufgabenseite passt neben den Editor: Sie zeigt immer nur einen Schritt, Hilfe kommt in Stufen, und die Lösung steht zuletzt. Jede Aufgabe baut ein neues Teil in das Spiel auf der Seite «Mein Pong» ein. Die Startseite ist eine Inselkarte. Fertig ist bisher Welt 1, die Aufgaben der anderen Welten kommen nach und nach auf die Karte.
+Eine Lernplattform auf Deutsch: In sechs Welten und 26 Aufgaben entsteht ein Pong mit Blazor, C# und MVVM. Den Rahmen bildet ein Auftrag mit acht Zielen: MVVM verstehen, die Architektur planen und das Spiel umsetzen. Die Aufgabenseite passt neben den Editor: Sie zeigt immer nur einen Schritt, Hilfe kommt in Stufen, und die Lösung steht zuletzt. Jede Aufgabe baut ein neues Teil in das Spiel auf der Seite «Mein Pong» ein. Die Startseite ist eine Inselkarte. Jede der sechs Welten endet mit einer Bossrunde, die alles nochmals abfragt und die nächste Brücke öffnet.
 
 Es gibt keinen Server und kein Login. Der Fortschritt liegt nur im Browser der lernenden Person und lässt sich auf der Seite «Mein Pong» als Datei sichern.
 
@@ -17,7 +17,7 @@ npm run build    # fertige Seite im Ordner dist
 
 ## Video zu einer Aufgabe hinzufügen
 
-1. Speichere das Video als `public/videos/<Aufgabe>.mp4`, zum Beispiel `2-3.mp4` für Level 2, Aufgabe 3.
+1. Speichere das Video als `public/videos/<Aufgabe>.mp4`, zum Beispiel `2-3.mp4` für die Aufgabe in `src/content/courses/pong/2-3.yaml`. Die Nummern sind nur Namen, die Reihenfolge steht in `src/lib/worlds.ts`.
 2. Optional: ein Vorschaubild `2-3.jpg` und Untertitel `2-3.vtt` daneben legen.
 3. Pushen. Die Seite findet das Video beim Bauen von selbst.
 
@@ -29,8 +29,7 @@ GitHub nimmt keine Dateien über 100 MB an, und die ganze Seite darf höchstens 
 | --- | --- |
 | `src/content/courses/pong/` | eine Datei pro Aufgabe: Schritte, Bilder, Test |
 | `src/content/bosses/` | Fragen der Bossrunden, eine Datei pro Welt |
-| `src/lib/worlds.ts` | Welten, ihre Aufgaben und ihr Platz auf der Karte |
-| `src/content/levels/pong/` | Ziel und Tipp pro Level |
+| `src/lib/worlds.ts` | Welten mit Ziel und Tipp, Reihenfolge der Aufgaben, Platz auf der Karte |
 | `src/content/theory/` | eine Datei pro Theorie-Thema |
 | `src/content/auftrag.yaml` | Ziele des Auftrags und die Aufgaben, die dazu gehören |
 | `src/content/resources.yaml` | Links zum Nachlesen, je mit passendem Theorie-Thema |
@@ -48,6 +47,9 @@ Bei Testfragen steht `ok: true` bei der richtigen Antwort. Die Seite verschiebt 
 - `src/lib/game.ts`: Regeln des Spiels auf «Mein Pong»
 - `src/lib/paint.ts`: Aussehen des Spiels und seiner Teile
 - `tools/karte.py`: zeichnet die Bilder der Inselkarte neu (`python tools/karte.py`, braucht Pillow)
+- `tools/loesungen.py`: baut das Pong aus allen Lösungen im Kurs und kompiliert nach jedem Schritt (`python tools/loesungen.py <leerer Ordner>`, braucht PyYAML und das .NET SDK). Nach jeder Änderung an einer Lösung ausführen.
+- `src/lib/store.ts`: einzige Stelle, die den Fortschritt liest und speichert
+- `src/components/experiments/`: Experimente unter «Schauen»
 - `src/scripts/workspace.ts`: Ablauf der Aufgabenseite
 - `src/components/`: interaktive Teile in React
 - `src/pages/`: Seiten in Astro

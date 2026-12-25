@@ -3,10 +3,12 @@
  * Gespeichert wird nur, was die Person getan hat. Punkte, Abzeichen und Spielteile
  * werden daraus berechnet, damit sie nie widersprüchlich sein können.
  */
-export interface TaskMeta { id: string; title: string; day: number; hours: number; steps: number }
+export interface TaskMeta { id: string; title: string; world: number; hours: number; steps: number }
 
 export interface Progress {
   version: 1;
+  /** Fassung des Kurses, zu der die Schritte gehören. Ältere Stände rechnet `toSixWorlds` um. */
+  course: 2;
   name: string;
   sound: boolean;
   steps: Record<string, number[]>;
@@ -22,7 +24,7 @@ export interface Progress {
 export const POINTS = { perHour: 100, firstTry: 25, topic: 10, boss: 50 };
 
 export const emptyProgress = (): Progress => ({
-  version: 1, name: '', sound: false, steps: {}, quiz: {}, done: {}, theory: {}, boss: {}, days: [],
+  version: 1, course: 2, name: '', sound: false, steps: {}, quiz: {}, done: {}, theory: {}, boss: {}, days: [],
 });
 
 export function dayKey(d: Date): string {
@@ -52,7 +54,41 @@ export function parseProgress(raw: unknown): Progress | null {
   if (Array.isArray(raw.days)) {
     p.days = [...new Set(raw.days.filter((d): d is string => typeof d === 'string' && /^\d{4}-\d\d-\d\d$/.test(d)))].sort();
   }
-  return p;
+  return raw.course === 2 ? p : toSixWorlds(p);
+}
+
+/** Schritte, die beim Umbau auf sechs Welten in eine andere Aufgabe gewandert sind: alt nach neu */
+const MOVED: Record<string, string[]> = {
+  '1-2': ['1-2:0', '1-2:1', '1-1:2'],
+  '1-1': ['1-1:0', '1-1:1', ''],
+  '2-3': ['2-3:0', '3-4:0', '2-3:1', '2-7:0 2-7:1'],
+  '2-5': ['2-5:0', '2-5:2'],
+  '2-6': ['2-6:0', '2-6:1', '2-6:2', '2-6:4'],
+  '3-2': ['3-2:0', '3-2:1', '2-4:2', '3-2:3'],
+  '3-3': ['3-3:0', '3-6:0 3-3:1', '3-6:1', '3-6:2 3-3:2 3-3:3', '3-2:2'],
+  '3-4': ['3-4:1', '3-4:2', '3-4:3'],
+  '3-5': ['', '', '2-6:3'],
+  '4-2': ['2-5:1', '4-2:0', '4-2:1', '4-2:2'],
+};
+/** Aufgaben, die geteilt wurden: Wer die alte geschafft hat, hat beide neuen geschafft. */
+const SPLIT = { '2-3': '2-7', '3-3': '3-6' };
+
+/** Spielstände aus der Zeit mit fünf Levels. Nichts Geschafftes geht verloren. */
+function toSixWorlds(p: Progress): Progress {
+  const steps: Record<string, number[]> = {};
+  const add = (id: string, n: number) => { if (!steps[id]?.includes(n)) steps[id] = [...(steps[id] ?? []), n].sort((a, b) => a - b); };
+  for (const [id, list] of Object.entries(p.steps)) {
+    for (const n of list) {
+      if (!MOVED[id]) add(id, n);
+      else for (const to of (MOVED[id][n] ?? '').split(' ').filter(Boolean)) { const [task, step] = to.split(':'); add(task, Number(step)); }
+    }
+  }
+  const done = { ...p.done };
+  const quiz = { ...p.quiz };
+  for (const [from, to] of Object.entries(SPLIT)) {
+    if (done[from] && !done[to]) { done[to] = done[from]; if (quiz[from]) quiz[to] = quiz[from]; }
+  }
+  return { ...p, steps, done, quiz };
 }
 
 export function touchDay(p: Progress, now: Date): Progress {
@@ -132,31 +168,31 @@ export function streak(p: Progress, now: Date): number {
 
 export const nextTask = (p: Progress, tasks: TaskMeta[]) => tasks.find((t) => !p.done[t.id]);
 
-/** Teile des Spiels auf der Startseite. Jede Aufgabe bringt genau ein Teil. */
+/** Teile des Spiels unter «Mein Pong», in der Reihenfolge des Kurses. Jede Aufgabe bringt genau ein Teil. */
 export const PARTS = [
   { id: 'power', task: '0-1', name: 'Strom', text: 'Der Bildschirm geht an und sagt Hallo.' },
   { id: 'bars', task: '0-2', name: 'Farben', text: 'Fünf Farbbalken leuchten auf.' },
   { id: 'title', task: '0-3', name: 'Titel', text: 'Der Schriftzug PONG erscheint.' },
   { id: 'stars', task: '0-4', name: 'Sterne', text: 'Eine ganze Liste von Sternen im Hintergrund.' },
-  { id: 'border', task: '1-1', name: 'Wände', text: 'Oben und unten bekommt das Feld eine Wand.' },
   { id: 'tube', task: '1-2', name: 'Bildröhre', text: 'Feine Zeilen wie bei einem alten Fernseher.' },
+  { id: 'border', task: '3-6', name: 'Wände', text: 'Oben und unten bekommt das Feld eine Wand.' },
   { id: 'field', task: '1-3', name: 'Mittellinie', text: 'Das Feld ist in zwei Seiten geteilt.' },
-  { id: 'plan', task: '1-4', name: 'Umrisse', text: 'Ball und Schläger sind als Plan eingezeichnet.' },
-  { id: 'path', task: '1-5', name: 'Flugbahn', text: 'Du siehst, wohin der Ball fliegen wird.' },
-  { id: 'glow', task: '1-6', name: 'Leuchten', text: 'Alles auf dem Feld leuchtet.' },
+  { id: 'plan', task: '1-1', name: 'Umrisse', text: 'Ball und Schläger sind als Plan eingezeichnet.' },
   { id: 'figures', task: '2-1', name: 'Ball und Schläger', text: 'Aus den Umrissen werden echte Figuren.' },
   { id: 'serve', task: '2-2', name: 'Anstoss', text: 'Der Ball startet aus der Mitte.' },
-  { id: 'bounce', task: '2-3', name: 'Abprallen', text: 'Der Ball prallt an Wänden und Schlägern ab.' },
-  { id: 'score', task: '2-4', name: 'Punkte', text: 'Tore werden gezählt.' },
-  { id: 'computer', task: '2-5', name: 'Computergegner', text: 'Der rechte Schläger spielt mit.' },
-  { id: 'trail', task: '2-6', name: 'Ballspur', text: 'Der Ball zieht eine Spur hinter sich her.' },
-  { id: 'names', task: '3-1', name: 'Namen', text: 'Über den Punkten steht, wer spielt.' },
-  { id: 'flash', task: '3-2', name: 'Blitz', text: 'Der Schläger blitzt auf, wenn er trifft.' },
-  { id: 'spin', task: '3-3', name: 'Winkel', text: 'Triffst du am Rand des Schlägers, fliegt der Ball steiler.' },
-  { id: 'keys', task: '3-4', name: 'Steuerung', text: 'Du steuerst den linken Schläger.' },
-  { id: 'rally', task: '3-5', name: 'Ballwechsel', text: 'Das Spiel zählt, wie oft ihr den Ball zurückspielt.' },
-  { id: 'menu', task: '4-1', name: 'Zwei Spieler', text: 'Du wählst 1 oder 2 Spieler, und jemand kann gewinnen.' },
+  { id: 'names', task: '3-1', name: 'Namen', text: 'Auf dem Feld steht, wer spielt.' },
+  { id: 'glow', task: '3-3', name: 'Leuchten', text: 'Alles auf dem Feld leuchtet.' },
+  { id: 'bounce', task: '2-3', name: 'Abprallen', text: 'Der Ball prallt an allen vier Seiten ab.' },
+  { id: 'trail', task: '3-2', name: 'Ballspur', text: 'Der Ball zieht eine Spur hinter sich her.' },
+  { id: 'path', task: '1-5', name: 'Flugbahn', text: 'Du siehst, wohin der Ball fliegen wird.' },
+  { id: 'keys', task: '3-4', name: 'Steuerung', text: 'Beide Schläger lassen sich bewegen, links und rechts.' },
+  { id: 'flash', task: '2-7', name: 'Treffer', text: 'Die Schläger halten den Ball auf und blitzen dabei.' },
+  { id: 'score', task: '2-4', name: 'Punkte', text: 'Tore werden gezählt, und jemand kann gewinnen.' },
+  { id: 'rally', task: '1-4', name: 'Ballwechsel', text: 'Das Spiel zählt, wie oft ihr den Ball zurückspielt.' },
+  { id: 'menu', task: '4-1', name: 'Menü', text: 'Dein Pong bekommt ein richtiges Startmenü.' },
+  { id: 'computer', task: '2-5', name: 'Computergegner', text: 'Du wählst 1 oder 2 Spieler. Allein spielst du gegen den Computer.' },
   { id: 'options', task: '4-2', name: 'Einstellungen', text: 'Du wählst Tempo und Punkte bis zum Sieg.' },
+  { id: 'spin', task: '2-6', name: 'Winkel', text: 'Triffst du am Rand des Schlägers, fliegt der Ball steiler.' },
   { id: 'pause', task: '4-3', name: 'Pausentaste', text: 'Mit P hältst du das Spiel an.' },
   { id: 'themes', task: '4-4', name: 'Farbwelten', text: 'Du wählst, wie dein Pong aussieht.' },
   { id: 'fireworks', task: '4-5', name: 'Feuerwerk', text: 'Nach dem Sieg wird gefeiert.' },
@@ -167,21 +203,19 @@ export const unlockedParts = (p: Progress): PartId[] => PARTS.filter((x) => p.do
 
 export interface Badge { id: string; name: string; text: string; earned: (p: Progress, tasks: TaskMeta[], topicCount: number) => boolean }
 
-const dayDone = (day: number) => (p: Progress, tasks: TaskMeta[]) => {
-  const own = tasks.filter((t) => t.day === day);
-  return own.length > 0 && own.every((t) => p.done[t.id]);
-};
+const boss = (world: number, name: string, text: string): Badge => ({ id: `boss${world}`, name, text, earned: (p) => !!p.boss[world] });
 
 export const BADGES: Badge[] = [
   { id: 'start', name: 'Münze eingeworfen', text: 'Erste Aufgabe geschafft', earned: (p, t) => t.some((x) => p.done[x.id]) },
-  { id: 'day0', name: 'Aufgewärmt', text: 'Aufwärmen abgeschlossen', earned: dayDone(0) },
-  { id: 'boss1', name: 'Fehlerfrei', text: 'Den Tippfehler besiegt', earned: (p) => !!p.boss['1'] },
+  { id: 'day0', name: 'Aufgewärmt', text: 'Alle Aufgaben in Welt 1 geschafft', earned: (p, t) => t.some((x) => x.world === 1) && t.every((x) => x.world !== 1 || p.done[x.id]) },
   { id: 'class', name: 'Baumeister', text: 'Erste eigene Klassen gebaut', earned: (p) => !!p.done['2-1'] },
-  { id: 'ball', name: 'Er fliegt!', text: 'Der Ball bewegt sich im Browser', earned: (p) => !!p.done['3-3'] },
-  { id: 'day1', name: 'Architekt', text: 'Level 1 abgeschlossen', earned: dayDone(1) },
-  { id: 'day2', name: 'Schiedsrichter', text: 'Level 2 abgeschlossen', earned: dayDone(2) },
-  { id: 'day3', name: 'Regie', text: 'Level 3 abgeschlossen', earned: dayDone(3) },
-  { id: 'day4', name: 'Pong-Profi', text: 'Level 4 abgeschlossen', earned: dayDone(4) },
+  { id: 'ball', name: 'Er fliegt!', text: 'Der Ball bewegt sich im Browser', earned: (p) => !!p.done['3-2'] },
+  boss(1, 'Fehlerfrei', 'Den Tippfehler besiegt'),
+  boss(2, 'Feldmeister', 'Den Pixelfresser besiegt'),
+  boss(3, 'Taktgeber', 'Den Doppelwecker besiegt'),
+  boss(4, 'Schiedsrichter', 'Den Klebeball besiegt'),
+  boss(5, 'Regie', 'Den Blechkopf besiegt'),
+  boss(6, 'Pong-Profi', 'Den Endgegner besiegt'),
   { id: 'sharp', name: 'Volltreffer', text: '5 Tests beim ersten Versuch gelöst', earned: (p) => Object.values(p.quiz).filter((q) => q.firstTry).length >= 5 },
   { id: 'streak', name: 'Dranbleiber', text: 'An 3 Tagen gelernt', earned: (p) => p.days.length >= 3 },
   { id: 'web', name: 'Webwerkstatt', text: 'Alle Übungen zu HTML und CSS gelöst', earned: (p) => LAB_TOPICS.every((id) => p.theory[id]) },

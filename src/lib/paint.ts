@@ -15,6 +15,22 @@ const STARS = Array.from({ length: 46 }, (_, i) => ({ x: (i * 137.5) % 800, y: 2
 
 export interface View { parts: ReadonlySet<PartId>; theme?: Theme; idle?: boolean; names?: [string, string] }
 
+/** Ecken der Flugbahn bis zum Rand: Mitte des Balls, Abpraller oben oder unten, Ende */
+function flightPath({ ball }: Game): [number, number][] {
+  let x = ball.x + BALL / 2, y = ball.y + BALL / 2, vy = ball.vy;
+  const path: [number, number][] = [[x, y]];
+  for (let i = 0; i < 4 && ball.vx !== 0; i++) {
+    const toSide = ((ball.vx > 0 ? FIELD.width : 0) - x) / ball.vx;
+    const toWall = vy === 0 ? Infinity : ((vy > 0 ? FIELD.height - BALL / 2 : BALL / 2) - y) / vy;
+    const time = Math.min(toSide, toWall);
+    x += ball.vx * time; y += vy * time;
+    path.push([x, y]);
+    if (toSide <= toWall) break;
+    vy = -vy;
+  }
+  return path;
+}
+
 export function paint(ctx: CanvasRenderingContext2D, g: Game, { parts, theme: t = BASE, idle = false, names = ['Du', 'Computer'] }: View) {
   const { width: W, height: H } = FIELD;
   const has = (id: PartId) => parts.has(id);
@@ -50,9 +66,9 @@ export function paint(ctx: CanvasRenderingContext2D, g: Game, { parts, theme: t 
     if (has('rally') && g.rally > 0) text(`${g.rally} mal gespielt`, W / 2, 478, 34, t.line);
   }
 
-  if (has('path') && !has('serve')) {
-    ctx.strokeStyle = t.ball; ctx.lineWidth = 4; ctx.setLineDash([12, 12]);
-    ctx.beginPath(); ctx.moveTo(W / 2, H / 2); ctx.lineTo(640, 20); ctx.lineTo(765, 140); ctx.stroke(); ctx.setLineDash([]);
+  if (has('path') && !g.winner) {
+    ctx.strokeStyle = t.ball; ctx.globalAlpha = 0.5; ctx.lineWidth = 3; ctx.setLineDash([10, 14]);
+    ctx.beginPath(); for (const [x, y] of flightPath(g)) ctx.lineTo(x, y); ctx.stroke(); ctx.setLineDash([]); ctx.globalAlpha = 1;
   }
   const box = (color: string, x: number, y: number, w: number, h: number) => {
     if (has('glow')) { ctx.shadowColor = color; ctx.shadowBlur = 26; }
@@ -91,7 +107,7 @@ export function poster(ctx: CanvasRenderingContext2D, before: readonly PartId[],
   if (part === 'flash') { g.flash.left = 5; g.ball.x = 45; g.ball.y = 240; }
   if (part === 'score' || part === 'names' || part === 'menu') { g.scoreLeft = 3; g.scoreRight = 1; }
   if (part === 'rally') g.rally = 7;
-  const still = !['score', 'names', 'trail', 'flash', 'rally', 'menu', 'serve', 'bounce', 'computer', 'spin', 'keys'].includes(part);
+  const still = !['score', 'names', 'trail', 'flash', 'rally', 'menu', 'serve', 'bounce', 'computer', 'spin', 'keys', 'path'].includes(part);
   paint(ctx, g, { parts, idle: still, theme: part === 'themes' ? THEMES.Nacht : BASE });
 
   ctx.strokeStyle = BASE.ball; ctx.fillStyle = BASE.text; ctx.lineWidth = 6;
@@ -105,8 +121,8 @@ export function poster(ctx: CanvasRenderingContext2D, before: readonly PartId[],
   if (part === 'bounce') line(400, 250, 540, 20, 750, 240, 540, 480);
   if (part === 'spin') { line(45, 210, 260, 70); line(45, 250, 300, 250); line(45, 290, 260, 430); }
   if (part === 'computer') say('Computer', 610, 270);
-  if (part === 'keys') { say('W', 120, 220, 80); say('S', 120, 340, 80); }
-  if (part === 'menu') { say('1 Spieler', 400, 260); say('2 Spieler', 400, 350); }
+  if (part === 'keys') { say('W', 120, 220, 80); say('S', 120, 340, 80); say('↑', 680, 220, 80); say('↓', 680, 340, 80); }
+  if (part === 'menu') { say('Start', 400, 260); say('Einstellungen', 400, 350); }
   if (part === 'options') { say('Tempo: schnell', 400, 210); say('Punkte: 10', 400, 300); }
   if (part === 'pause') say('Pause', 400, 270, 110);
   if (part === 'fireworks') { fireworks(ctx, 1); fireworks(ctx, 1.4); }

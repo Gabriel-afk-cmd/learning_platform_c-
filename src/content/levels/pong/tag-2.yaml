@@ -1,6 +1,0 @@
-day: 2
-title: "Model: Spiellogik in reinem C#"
-short: Model
-goal: Heute baust du das «Gehirn» von Pong – reine C#-Klassen, die nichts von Blazor oder dem Browser wissen.
-result: eine GameEngine, die den Ball bewegt, Kollisionen erkennt, Punkte zählt, den Sieger bestimmt und den Computer-Schläger steuert – dazu eine Checkliste mit Testfällen.
-tip: "Im Model steht kein <code>using Microsoft.AspNetCore…</code>. Du brauchst heute kein Test-Framework: Du prüfst die Regeln von Hand mit Beispielzahlen und probierst sie in Level 3 im Spiel aus."

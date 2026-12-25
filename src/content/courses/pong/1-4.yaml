@@ -1,29 +1,27 @@
-day: 1
-order: 4
-title: Klassendiagramm fertigstellen
+title: Klassendiagramm zeichnen
 hours: 2
 steps:
 - do: Zeichne die Klassen des Models
-  text: 'Ein <b>Klassendiagramm</b> ist ein Plan aus Kästen, auf Papier oder am Computer. Jeder Kasten ist eine Klasse: oben der Name, darunter ihre Werte, unten ihre Methoden. Zeichne <code>Ball</code>, <code>Paddle</code>, <code>GameSettings</code> und <code>GameEngine</code>.'
+  text: 'Dein Spiel hat jetzt schon viele Klassen. Ein <b>Klassendiagramm</b> zeigt sie auf einen Blick, auf Papier oder am Computer. Jeder Kasten ist eine Klasse: oben der Name, darunter ihre Werte, unten ihre Methoden. Zeichne <code>Ball</code>, <code>Paddle</code>, <code>GameSettings</code> und <code>GameEngine</code>.'
   topics:
   - klasse
   - uml
   tips:
-  - Schau dir den Kasten im ersten Bild unter «Ansehen» an und mach es gleich.
-  - Ball und Paddle haben eine Position (X und Y), ein Tempo und eine Grösse.
-  - Die GameEngine kennt den Ball, zwei Schläger, die Punkte und die Einstellungen. Sie kann ein Spiel neu starten.
-  answer: <b>Ball</b> und <b>Paddle:</b> PositionX, PositionY, SpeedX, SpeedY, Width, Height<br><b>GameSettings:</b> FieldWidth, FieldHeight, MaxScore, BallStartSpeed<br><b>GameEngine:</b> Ball, PaddleLeft, PaddleRight, ScoreLeft, ScoreRight, IsGameOver, Winner; Reset(), ResetBall(), CalculateNextStep()
+  - Schau dir den Kasten im ersten Bild unter «Schauen» an und mach es gleich.
+  - Öffne den Ordner <code>Models</code>. Alles mit <code>{ get; set; }</code> kommt in die Mitte des Kastens, alles mit runden Klammern nach unten.
+  - Ein Plus heisst <code>public</code>, ein Minus <code>private</code>.
+  answer: <b>Ball</b> und <b>Paddle:</b> PositionX, PositionY, SpeedX, SpeedY, Width, Height<br><b>GameSettings:</b> FieldWidth, FieldHeight, MaxScore, BallStartSpeed<br><b>GameEngine:</b> + Ball, PaddleLeft, PaddleRight, ScoreLeft, ScoreRight, IsGameOver, Winner, Settings; + Reset(), ResetBall(), CalculateNextStep(), SetDirection(); − MovePaddle(), CheckCollisions(), Hits(), CheckWinCondition()
 - do: Ergänze das ViewModel
-  text: Zeichne den Kasten <code>PongViewModel</code>. Es merkt sich, welcher Bildschirm gerade gezeigt wird, und meldet, wenn sich etwas ändert. Dazu kommt ein kleiner Kasten für das <code>enum Screen</code> mit deiner Liste aus der letzten Aufgabe.
+  text: Zeichne den Kasten <code>PongViewModel</code> mit allem, was die View davon benutzt. Dazu kommt ein kleiner Kasten für das <code>enum Screen</code>.
   topics:
   - enum
   - event
   tips:
-  - Das ViewModel bereitet vor, was die View anzeigt. Welche Werte braucht sie, um ein Bild zu zeichnen?
-  - 'Du brauchst zwei Meldungen: eine für «neues Bild», eine für «anderer Bildschirm».'
-  answer: <b>PongViewModel:</b> CurrentScreen, ScoreDisplayText, BallX, BallY, Paddle1Y, Paddle2Y; StartGame(), OpenMenu(); Events OnStateChanged und OnScreenChanged<br><b>enum Screen:</b> Menu, Game, GameOver, Settings, Instructions
+  - Welche Werte liest dein Spielfeld aus <code>Vm</code>?
+  - 'Vergiss die zwei Meldungen nicht: eine für «neues Bild», eine für «anderer Bildschirm».'
+  answer: <b>PongViewModel:</b> CurrentScreen, IsTwoPlayerMode, ScoreDisplayText, Winner, BallX, BallY, Paddle1Y, Paddle2Y; StartGame(), SetPaddleDirection(), Dispose(); Events OnStateChanged und OnScreenChanged<br><b>enum Screen:</b> Menu, Game, GameOver, Settings, Instructions
 - do: Zeichne die View und die Pfeile
-  text: 'Zum Schluss kommen die drei sichtbaren Teile dazu: <code>PongPage</code>, <code>MenuComponent</code> und <code>GameBoardComponent</code>. Verbinde die Kästen mit Pfeilen. Ein Pfeil heisst «kennt».'
+  text: 'Zum Schluss kommen die sichtbaren Teile dazu: <code>PongPage</code> und <code>GameBoardComponent</code>. Plane auch gleich <code>MenuComponent</code> ein, das baust du in der nächsten Welt. Verbinde die Kästen mit Pfeilen. Ein Pfeil heisst «kennt».'
   topics:
   - mvc-mvp-mvvm
   tips:

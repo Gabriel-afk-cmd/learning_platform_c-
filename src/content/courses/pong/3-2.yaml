@@ -1,5 +1,3 @@
-day: 3
-order: 2
 title: Game-Loop mit Timer
 hours: 2
 steps:
@@ -22,20 +20,23 @@ steps:
       }
   check: <code>dotnet build</code> meldet 0 Fehler.
 - do: Starte den Timer
-  text: 'Ein <b>Timer</b> ist ein Wecker, der immer wieder klingelt. Bei jedem Klingeln soll <code>UpdateGameFrame()</code> laufen. Schreib <code>StartGame()</code>: Spiel zurücksetzen, Bildschirm wechseln, Timer starten.'
+  text: Ein <b>Timer</b> ist ein Wecker, der immer wieder klingelt. Bei jedem Klingeln soll <code>UpdateGameFrame()</code> laufen. Ergänze ihn in <code>StartGame()</code>.
   topics:
   - methode
   - event
   tips:
   - 'Alle 16 Millisekunden ergibt rund 60 Bilder pro Sekunde: <code>new System.Timers.Timer(16)</code>'
   - '<code>timer.Elapsed += (_, _) =&gt; UpdateGameFrame();</code> heisst: Wenn du klingelst, ruf diese Methode auf.'
-  - Zuletzt meldest du den neuen Bildschirm mit OnScreenChanged.
+  - Das Feld <code>timer</code> steht ausserhalb der Methode. So kannst du ihn später wieder anhalten.
   code:
   - file: ViewModels/PongViewModel.cs
     how: add
     src: |
       private System.Timers.Timer? timer;
-
+  - file: ViewModels/PongViewModel.cs
+    how: replace
+    name: StartGame
+    src: |
       public void StartGame(bool twoPlayers)
       {
           IsTwoPlayerMode = twoPlayers;
@@ -49,36 +50,53 @@ steps:
           OnScreenChanged?.Invoke();
       }
   check: <code>dotnet build</code> meldet 0 Fehler.
-- do: Halte bei Game Over an
-  text: Hat jemand gewonnen, soll der Timer stoppen und der Bildschirm wechseln. Ergänze das am Ende von <code>UpdateGameFrame()</code>.
+- do: Lass den Ball fliegen
+  text: Der Ball bewegt sich jetzt im Model. Nur das Spielfeld weiss nichts davon. Melde es bei <code>OnStateChanged</code> an, damit es sich bei jeder Meldung neu zeichnet.
   topics:
-  - if
+  - event
+  - interface
   tips:
-  - 'Das Model weiss Bescheid: <code>engine.IsGameOver</code>'
-  - 'In der Bedingung stehen drei Zeilen: Timer stoppen, CurrentScreen setzen, OnScreenChanged melden.'
+  - 'Es ist dasselbe Muster wie in der PongPage: anmelden, neu zeichnen, abmelden.'
+  - Neu zeichnen heisst <code>InvokeAsync(StateHasChanged)</code>. Das InvokeAsync ist nötig, weil der Timer nebenher läuft.
   code:
-  - file: ViewModels/PongViewModel.cs
-    how: replace
-    name: UpdateGameFrame
+  - file: Components/GameBoardComponent.razor
+    how: new
+    lang: razor
     src: |
-      private void UpdateGameFrame()
-      {
-          engine.CalculateNextStep();
-          OnStateChanged?.Invoke();
+      @implements IDisposable
 
-          if (engine.IsGameOver)
+      <div class="board">
+          <p class="score">@Vm.ScoreDisplayText</p>
+          <div class="ball" style="left:@(Vm.BallX)px; top:@(Vm.BallY)px"></div>
+          <div class="paddle" style="left:20px; top:@(Vm.Paddle1Y)px"></div>
+          <div class="paddle" style="left:765px; top:@(Vm.Paddle2Y)px"></div>
+      </div>
+
+      @code {
+          [Parameter] public PongViewModel Vm { get; set; } = default!;
+
+          protected override void OnInitialized()
           {
-              timer?.Stop();
-              CurrentScreen = Screen.GameOver;
-              OnScreenChanged?.Invoke();
+              Vm.OnStateChanged += Refresh;
+          }
+
+          private void Refresh()
+          {
+              InvokeAsync(StateHasChanged);
+          }
+
+          public void Dispose()
+          {
+              Vm.OnStateChanged -= Refresh;
           }
       }
-  check: <code>dotnet build</code> meldet 0 Fehler.
+  check: Starte neu und klick auf Start. Der Ball fliegt! Er prallt an allen vier Seiten ab.
 - do: Räum den alten Timer weg
   text: Startest du ein zweites Spiel, läuft der alte Timer noch. Dann klingeln zwei, und der Ball ist doppelt so schnell. Räum den alten zuerst weg. Dasselbe brauchst du, wenn jemand die Seite verlässt.
   tips:
   - <code>timer?.Dispose();</code> stoppt den Timer und räumt ihn weg.
   - Die Zeile kommt ganz an den Anfang von StartGame. Dazu schreibst du eine kleine Methode <code>Dispose()</code> mit derselben Zeile.
+  - In der PongPage gibt es schon ein <code>Dispose()</code>. Ergänze dort <code>vm.Dispose();</code>.
   code:
   - file: ViewModels/PongViewModel.cs
     how: replace
@@ -105,7 +123,18 @@ steps:
       {
           timer?.Dispose();
       }
-  check: <code>dotnet build</code> meldet 0 Fehler. Gleich siehst du deinen Ball.
+  - file: Components/Pages/PongPage.razor
+    how: replace
+    name: Dispose
+    lang: razor
+    src: |
+      public void Dispose()
+      {
+          vm.OnScreenChanged -= Refresh;
+          vm.Dispose();
+      }
+  check: <code>dotnet build</code> meldet 0 Fehler. Der Ball fliegt weiterhin gleich schnell.
+experiment: timer
 refs:
 - to: mvvm
   label: Ein Bild im Game-Loop
@@ -150,21 +179,16 @@ walkthrough:
     hi:
     - 2
     - 3
-- text: Ist das Spiel vorbei, hält der Timer an und der Bildschirm wechselt.
+- text: Melde dich beim Event an, und beim Verlassen wieder ab.
   scene:
     type: code
-    file: PongViewModel.cs
+    file: GameBoardComponent.razor
     lines:
-    - if (engine.IsGameOver)
-    - '{'
-    - '    timer?.Stop();'
-    - '    CurrentScreen = Screen.GameOver;'
-    - '    OnScreenChanged?.Invoke();'
-    - '}'
+    - Vm.OnStateChanged += Refresh;   // anmelden
+    - Vm.OnStateChanged -= Refresh;   // abmelden
     hi:
-    - 2
-    - 3
-    - 4
+    - 0
+    - 1
 - text: Stoppe vor jedem Start den alten Timer. Sonst laufen zwei, und der Ball ist doppelt so schnell.
   scene:
     type: table
@@ -196,3 +220,12 @@ quiz:
     why: So würde immer das alte Bild gezeigt.
   - t: Melden, dann rechnen, dann zeichnen
     why: Dann gäbe es beim Melden noch gar nichts Neues.
+- q: Der Timer meldet ein neues Bild. Was ruft die Komponente auf?
+  options:
+  - t: <code>InvokeAsync(StateHasChanged)</code>
+    ok: true
+    why: Genau. Der Timer läuft auf einem anderen Thread.
+  - t: <code>StateHasChanged()</code>
+    why: Vom Timer aus gibt das einen Fehler. Es braucht InvokeAsync.
+  - t: <code>Dispose()</code>
+    why: Das räumt auf, wenn die Komponente verschwindet.

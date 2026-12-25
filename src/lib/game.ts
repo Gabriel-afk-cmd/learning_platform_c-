@@ -23,6 +23,7 @@ export interface Game {
   /** Letzte Ballpositionen für die Spur */
   trail: { x: number; y: number }[];
 }
+/** `twoPlayers` zählt erst, wenn es den Computer gibt. Vorher spielen immer zwei Personen. */
 export interface Rules { parts: ReadonlySet<PartId>; twoPlayers: boolean; speed: number; maxScore: number }
 export type Sound = 'wall' | 'paddle' | 'goal' | 'win';
 
@@ -57,8 +58,8 @@ export function step(g: Game, rules: Rules): Sound[] {
   g.flash.left = Math.max(0, g.flash.left - 1);
   g.flash.right = Math.max(0, g.flash.right - 1);
   if (parts.has('keys')) g.left = clamp(g.left + g.leftDir * PADDLE.speed);
-  if (rules.twoPlayers) g.right = clamp(g.right + g.rightDir * PADDLE.speed);
-  else if (parts.has('computer')) g.right = clamp(g.right + follow(g.right, g.ball.y, rules.speed * 0.52));
+  if (!parts.has('computer') || rules.twoPlayers) g.right = clamp(g.right + g.rightDir * PADDLE.speed);
+  else g.right = clamp(g.right + follow(g.right, g.ball.y, rules.speed * 0.52));
 
   if (!parts.has('serve')) return sounds;
   g.trail = [...g.trail.slice(-9), { x: g.ball.x, y: g.ball.y }];
@@ -68,6 +69,13 @@ export function step(g: Game, rules: Rules): Sound[] {
   if (parts.has('bounce')) {
     if (g.ball.y <= 0) { g.ball.y = 0; g.ball.vy = Math.abs(g.ball.vy); sounds.push('wall'); }
     if (g.ball.y + BALL >= FIELD.height) { g.ball.y = FIELD.height - BALL; g.ball.vy = -Math.abs(g.ball.vy); sounds.push('wall'); }
+    // Wie im Kurs: Bis die Schläger den Ball aufhalten, prallt er auch an den Seiten ab
+    if (!parts.has('flash') && (g.ball.x <= 0 || g.ball.x + BALL >= FIELD.width)) {
+      g.ball.vx = Math.abs(g.ball.vx) * (g.ball.x <= 0 ? 1 : -1);
+      sounds.push('wall');
+    }
+  }
+  if (parts.has('flash')) {
     const left = g.ball.vx < 0 && hits(g, LEFT_X, g.left);
     const right = g.ball.vx > 0 && hits(g, RIGHT_X, g.right);
     if (left || right) {
@@ -89,7 +97,7 @@ export function step(g: Game, rules: Rules): Sound[] {
       sounds.push('goal');
     }
     serve(g, rules, outLeft ? -1 : 1);
-    if (parts.has('menu') && Math.max(g.scoreLeft, g.scoreRight) >= rules.maxScore) {
+    if (parts.has('score') && Math.max(g.scoreLeft, g.scoreRight) >= rules.maxScore) {
       g.winner = g.scoreLeft > g.scoreRight ? 'Links' : 'Rechts';
       sounds.push('win');
     }

@@ -1,6 +1,4 @@
-day: 1
-order: 2
-title: Arbeitsumgebung prüfen
+title: Projekt anlegen
 hours: 1
 steps:
 - do: Erstelle das Projekt für dein Pong
@@ -22,7 +20,7 @@ steps:
   text: Eine Datei mit der Endung <code>.razor</code> ist eine Seite aus HTML und C#. Leg im Ordner <code>Components/Pages</code> die Datei <code>PongPage.razor</code> an. Sie soll unter der Adresse <code>/pong</code> erscheinen.
   topics:
   - html-elemente
-  - http-status
+  - namespace
   tips:
   - 'Die Adresse legst du in der ersten Zeile fest: <code>@page "/pong"</code>'
   - Darunter kommt <code>@rendermode InteractiveServer</code>. Ohne diese Zeile reagiert die Seite später auf keine Taste.
@@ -37,20 +35,6 @@ steps:
 
       <h1>Pong</h1>
   check: Stoppe das Programm mit Ctrl+C und starte es neu mit <code>dotnet run</code>. Unter <code>/pong</code> steht deine Überschrift.
-- do: Leg zwei Ordner für deine Klassen an
-  text: 'Damit die drei Teile von MVVM getrennt bleiben, bekommt jeder seinen Ort. Die Views liegen schon in <code>Components</code>. Leg im Projektordner zwei neue Ordner an: <code>Models</code> und <code>ViewModels</code>.'
-  topics:
-  - namespace
-  tips:
-  - Rechtsklick auf den Projektordner, dann «Neuer Ordner». Achte auf die Grossbuchstaben.
-  code:
-  - file: Terminal
-    how: run
-    lang: bash
-    src: |-
-      mkdir Models
-      mkdir ViewModels
-  check: Beide Ordner liegen direkt neben <code>Program.cs</code>.
 refs:
 - to: hilfe
   label: Projekt-Einstellungen ansehen

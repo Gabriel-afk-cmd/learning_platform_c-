@@ -1,30 +1,29 @@
-day: 1
-order: 5
 title: Sequenzdiagramm zeichnen
 hours: 1
 steps:
 - do: Zeichne den Start des Spiels
-  text: 'Ein <b>Sequenzdiagramm</b> zeigt, wer wann wem etwas sagt. Zeichne vier senkrechte Linien: Person, View, ViewModel und Model. Die Zeit läuft von oben nach unten. Zeichne ein, was nach dem Klick auf «2 Spieler» passiert.'
+  text: 'Ein <b>Sequenzdiagramm</b> zeigt, wer wann wem etwas sagt. Zeichne vier senkrechte Linien: Person, View, ViewModel und Model. Die Zeit läuft von oben nach unten. Zeichne ein, was nach dem Klick auf «Start» passiert. Du hast das gerade selbst gebaut.'
   topics:
   - methode
   tips:
   - Beginne links mit dem Klick. Jeder Pfeil geht zur nächsten Linie.
-  - Das ViewModel setzt zuerst das Model zurück und startet dann einen Timer.
-  answer: '1. Person klickt in der View auf «2 Spieler»<br>2. View → ViewModel: StartGame(true)<br>3. ViewModel → Model: Reset()<br>4. ViewModel startet den Timer<br>5. ViewModel meldet: OnScreenChanged<br>6. View zeigt das Spielfeld'
+  - Schau in dein <code>StartGame()</code>. Die Zeilen stehen dort schon in der richtigen Reihenfolge.
+  answer: '1. Person klickt in der View auf «Start»<br>2. View → ViewModel: StartGame(true)<br>3. ViewModel → Model: Reset()<br>4. ViewModel startet den Timer<br>5. ViewModel meldet: OnScreenChanged<br>6. View zeigt das Spielfeld'
 - do: Zeichne ein einzelnes Bild
-  text: 'Das passiert später 60-mal pro Sekunde: Der Timer klingelt, der Ball rückt ein Stück weiter, die Anzeige wird neu gezeichnet.'
+  text: 'Das passiert rund 60-mal pro Sekunde: Der Timer klingelt, der Ball rückt ein Stück weiter, die Anzeige wird neu gezeichnet.'
   topics:
   - event
   tips:
   - Diesmal beginnt es nicht bei der Person, sondern beim Timer im ViewModel.
   - Der Weg zurück zur View ist eine Meldung, kein direkter Aufruf.
   answer: '1. Timer ruft im ViewModel UpdateGameFrame() auf<br>2. ViewModel → Model: CalculateNextStep()<br>3. ViewModel meldet: OnStateChanged<br>4. View zeichnet neu'
-- do: Zeichne einen Tastendruck
-  text: Was passiert, wenn jemand W drückt, und was beim Loslassen?
+- do: Plane einen Tastendruck
+  text: 'Die Tasten baust du in Welt 4. Überleg dir den Weg schon jetzt: Was passiert, wenn jemand W drückt, und was beim Loslassen?'
   tips:
   - Die Taste bewegt den Schläger nicht direkt. Sie setzt nur eine Richtung.
   - Beim Loslassen wird die Richtung 0.
   answer: '1. Person drückt W<br>2. View → ViewModel: SetPaddleDirection(1, -1)<br>3. ViewModel → Model: Richtung merken<br>4. In jedem Bild rückt der Schläger weiter<br>5. Loslassen: SetPaddleDirection(1, 0)'
+note: <b>Zum Video:</b> Dort heisst der Knopf schon «2 Spieler». Bei dir steht noch «Start», der Weg ist derselbe.
 refs:
 - to: mvvm
   label: Abläufe Schritt für Schritt
@@ -39,12 +38,12 @@ quiz:
     why: Das zeigt das Klassendiagramm.
   - t: Wie das Spiel aussieht
     why: Dafür würdest du eine Skizze der Oberfläche zeichnen.
-- q: Du drückst W, aber nichts passiert. Was fehlt dem Spielfeld?
+- q: Wie kommt das neue Bild vom ViewModel zur View?
   options:
-  - t: Der Fokus
+  - t: 'Mit einem Event: <code>OnStateChanged</code>'
     ok: true
-    why: Richtig. Tasten gehen nur an das Element, das gerade den Fokus hat.
-  - t: Ein zweiter Spieler
-    why: Tasten funktionieren auch allein.
-  - t: Ein schnellerer Timer
-    why: Der Timer bewegt das Spiel, aber er empfängt keine Tasten.
+    why: Genau. Das ViewModel meldet sich, ohne die View zu kennen.
+  - t: Das ViewModel ruft das Spielfeld direkt auf
+    why: Dafür müsste es die View kennen. Der Pfeil zeigt aber nur in die andere Richtung.
+  - t: Die View fragt jede Sekunde nach
+    why: Das wäre viel zu langsam. Sie wird bei jedem Bild benachrichtigt.

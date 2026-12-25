@@ -7,7 +7,7 @@ import { getMission, getResources, getTasks } from '../lib/course';
 import { refUrl, taskUrl, url } from '../lib/paths';
 
 const goals = await getMission();
-const tasks = new Map((await getTasks()).map((t) => [t.id, t.data.title === 'Tagesabschluss' ? `Tagesabschluss Level ${t.data.day}` : t.data.title]));
+const tasks = new Map((await getTasks()).map((t) => [t.id, t.data.title]));
 for (const g of goals) for (const t of g.tasks) if (!tasks.has(t)) throw new Error(`auftrag.yaml, ${g.id}: Die Aufgabe ${t} gibt es nicht.`);
 const parts = [...new Set(goals.map((g) => g.part))];
 const resources = await getResources();

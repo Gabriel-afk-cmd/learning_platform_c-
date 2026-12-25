@@ -3,7 +3,7 @@ import { BADGES, canFinish, emptyProgress, finishTask, parseProgress, points, so
 import { worldOpen } from '../src/lib/worlds';
 
 const now = new Date(2026, 11, 23, 12);
-const task: TaskMeta = { id: '1-1', title: 'A', day: 1, hours: 2, steps: 2 };
+const task: TaskMeta = { id: '1-1', title: 'A', world: 2, hours: 2, steps: 2 };
 const tasks = [task, { ...task, id: '1-2', hours: 1 }];
 const ready = () => solveQuiz(toggleStep(toggleStep(emptyProgress(), '1-1', 0, now), '1-1', 1, now), '1-1', true, now);
 
@@ -25,7 +25,7 @@ describe('Aufgabe abschliessen', () => {
   });
   it('schaltet Spielteil und Abzeichen frei', () => {
     const p = finishTask(ready(), task, now);
-    expect(unlockedParts(p)).toEqual(['border']);
+    expect(unlockedParts(p)).toEqual(['plan']);
     expect(BADGES.filter((b) => b.earned(p, tasks, 15)).map((b) => b.id)).toEqual(['start']);
   });
 });
@@ -47,7 +47,7 @@ describe('Sicherung', () => {
   it('weist fremde Dateien ab und lässt kaputte Teile weg', () => {
     expect(parseProgress({ hallo: 1 })).toBeNull();
     expect(parseProgress([])).toBeNull();
-    const p = parseProgress({ version: 1, name: 5, done: { '1-1': 3 }, steps: { a: 'x', b: [1, 'y'] }, days: ['gestern'] })!;
+    const p = parseProgress({ version: 1, course: 2, name: 5, done: { '1-1': 3 }, steps: { a: 'x', b: [1, 'y'] }, days: ['gestern'] })!;
     expect(p).toEqual({ ...emptyProgress(), steps: { b: [1] } });
   });
 });
@@ -55,14 +55,33 @@ describe('Sicherung', () => {
 describe('Bossrunde', () => {
   it('öffnet die nächste Welt und zählt nur einmal', () => {
     const won = winBoss(emptyProgress(), 1, now);
-    expect(worldOpen(2, {})).toBe(false);
-    expect(worldOpen(2, won.boss)).toBe(true);
-    expect(worldOpen(3, won.boss)).toBe(false);
+    expect(worldOpen(2, emptyProgress())).toBe(false);
+    expect(worldOpen(2, won)).toBe(true);
+    expect(worldOpen(3, won)).toBe(false);
     expect(winBoss(won, 1, now)).toBe(won);
     expect(points(won, tasks)).toBe(50);
   });
   it('lädt einen alten Spielstand ohne Bosse', () => {
     const { boss: _, ...old } = finishTask(ready(), task, now);
     expect(parseProgress(old)).toEqual({ ...old, boss: {} });
+  });
+});
+
+describe('Spielstand aus der Zeit mit fünf Levels', () => {
+  const old = (x: object) => parseProgress({ version: 1, ...x })!;
+  it('zählt geteilte Aufgaben als ganz geschafft', () => {
+    const p = old({ done: { '2-3': '2026-12-23', '3-3': '2026-12-24', '1-6': '2026-12-23' }, quiz: { '2-3': { solved: true, firstTry: true } } });
+    expect(p.done).toMatchObject({ '2-3': '2026-12-23', '2-7': '2026-12-23', '3-3': '2026-12-24', '3-6': '2026-12-24' });
+    expect(p.quiz['2-7']).toEqual({ solved: true, firstTry: true });
+    expect(worldOpen(4, p)).toBe(true);
+    expect(worldOpen(5, p)).toBe(false);
+  });
+  it('nimmt einzelne Schritte in die neue Aufgabe mit', () => {
+    const p = old({ steps: { '0-3': [0, 1], '1-2': [0, 2], '2-3': [0, 1, 3], '3-4': [0], '3-3': [4] } });
+    expect(p.steps).toEqual({ '0-3': [0, 1], '1-2': [0], '1-1': [2], '2-3': [0], '3-4': [0, 1], '2-7': [0, 1], '3-2': [2] });
+  });
+  it('rechnet nur einmal um', () => {
+    const p = old({ steps: { '3-4': [0] } });
+    expect(parseProgress(JSON.parse(JSON.stringify(p)))).toEqual(p);
   });
 });

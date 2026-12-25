@@ -1,0 +1,92 @@
+# Welt 2. Pro Runde kommen fünf dieser Fragen, in zufälliger Reihenfolge.
+questions:
+- q: Wo liegt dieser Ball im Feld von 800 × 500?
+  code: <div class="ball" style="left:0px; top:0px"></div>
+  options:
+  - t: Oben links
+    ok: true
+    why: Genau. left und top zählen ab der Ecke oben links.
+  - t: Unten links
+    why: 'Dafür bräuchte er top: 480px.'
+  - t: In der Mitte
+    why: Die Mitte ist left 390, top 240.
+- q: Der Ball ist 20 breit, das Feld 800. Welches left legt ihn genau an den rechten Rand?
+  options:
+  - t: '780'
+    ok: true
+    why: Richtig. 780 plus 20 Breite gibt 800.
+  - t: '800'
+    why: Dann läge der ganze Ball schon ausserhalb.
+  - t: '820'
+    why: Dann läge er weit ausserhalb.
+- q: Ein Kasten ist da, aber du siehst ihn nicht. Was fehlt im CSS?
+  code: |-
+    .ball {
+        position: absolute;
+    }
+  options:
+  - t: Eine Grösse und eine Farbe
+    ok: true
+    why: Genau. Ein leeres div ist 0 hoch und durchsichtig.
+  - t: Ein Strichpunkt am Ende
+    why: Der letzte Strichpunkt in einer Regel darf fehlen.
+  - t: Ein Punkt vor position
+    why: Der Punkt gehört nur vor den Namen der Klasse.
+- q: Welche Zeile setzt dein Spielfeld auf die Seite?
+  options:
+  - t: <code>&lt;GameBoardComponent /&gt;</code>
+    ok: true
+    why: Genau. Der Name der Datei wird zum Element.
+  - t: <code>&lt;div class="GameBoardComponent"&gt;</code>
+    why: Das ist nur ein leerer Kasten mit einem Klassennamen.
+  - t: <code>@page "/GameBoardComponent"</code>
+    why: Damit bekommt eine Seite ihre Adresse.
+- q: Unter welcher Adresse findest du diese Seite?
+  code: |-
+    @page "/pong"
+
+    <h1>Pong</h1>
+  options:
+  - t: /pong
+    ok: true
+    why: Richtig. Was hinter @page steht, kommt an die Adresse des Servers.
+  - t: /PongPage
+    why: Der Dateiname spielt für die Adresse keine Rolle.
+  - t: /Components/Pages/PongPage.razor
+    why: Der Browser sieht deine Ordner nicht.
+- q: Der Ball hat Y = 100. Danach hat er Y = 140. Wohin ist er geflogen?
+  options:
+  - t: Nach unten
+    ok: true
+    why: Genau. Am Bildschirm wird Y nach unten grösser.
+  - t: Nach oben
+    why: So wäre es in der Mathe. Am Bildschirm ist oben die 0.
+  - t: Nach rechts
+    why: Rechts und links ist X.
+- q: In welchen Teil gehört die Regel «Bei 5 Punkten ist Schluss»?
+  options:
+  - t: Ins Model
+    ok: true
+    why: Richtig. Spielregeln stehen immer im Model.
+  - t: In die View
+    why: Die View zeigt nur an.
+  - t: Ins ViewModel
+    why: Es gibt Werte weiter, entscheidet aber keine Regeln.
+- q: Wer darf wen kennen?
+  options:
+  - t: Das ViewModel kennt das Model
+    ok: true
+    why: Genau. Die Pfeile gehen von der View zum ViewModel zum Model.
+  - t: Das Model kennt die View
+    why: Das Model weiss nichts von der Anzeige. Darum lässt es sich einzeln prüfen.
+  - t: Das Model kennt das ViewModel
+    why: 'Umgekehrt: Das ViewModel benutzt das Model.'
+- q: Du willst den Ball rot statt gelb. Welche Datei änderst du?
+  options:
+  - t: <code>GameBoardComponent.razor.css</code>
+    ok: true
+    why: Richtig. Farben gehören zum Aussehen.
+  - t: <code>GameEngine.cs</code>
+    why: Den Regeln ist die Farbe egal.
+  - t: <code>PongViewModel.cs</code>
+    why: Es bereitet Werte vor, aber keine Farben.

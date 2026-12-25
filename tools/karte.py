@@ -1,6 +1,6 @@
 # Zeichnet die Inselkarte nach public/karte. Aufruf: python3 tools/karte.py (braucht pillow und numpy)
 # basis.png: alle Inseln hell. nebel-<Welt>.png: liegt darüber, solange die Welt zu ist.
-import math, os, random
+import math, os, random, re
 import numpy as np
 from PIL import Image
 W,H=320,186
@@ -79,7 +79,7 @@ spr("""
 .rrrwkwrrr.
 rrrwkkkwrrr
 """,38,121,{'r':'#e4483f','w':'#fff3d8','k':'#5b1f2b'})
-for x,y in((66,56),(72,78),(124,60),(127,72),(86,42),(118,82)): spr(tree,x,y,T)
+for x,y in((66,56),(124,60),(127,72),(86,42),(118,82)): spr(tree,x,y,T)
 # Spielfeld auf der Wiese
 rect(94,43,26,15,'#12324a'); rect(95,44,24,13,'#1d5273')
 for y in range(44,57,3): rect(107,y,1,2,'#bfe9f5')
@@ -89,20 +89,20 @@ def mount(x,y,h,c1,c2,c3):
     for j in range(h):
         for i in range(-j,j+1):
             px(x+i,y+j,c3 if j<h*.3 else (c1 if i<j*.2 else c2))
-mount(132,118,13,'#8a7f8f','#6a6072','#ffffff'); mount(145,113,15,'#9a8f9f','#766b80','#ffffff')
-rect(181,122,7,13,'#fff3d8'); rect(183,130,3,5,'#7a4a34'); rect(180,120,9,3,'#d9433f')
+mount(140,122,13,'#8a7f8f','#6a6072','#ffffff'); mount(153,117,15,'#9a8f9f','#766b80','#ffffff')
+rect(169,128,7,13,'#fff3d8'); rect(171,136,3,5,'#7a4a34'); rect(168,126,9,3,'#d9433f')
 for d in range(1,10):
     for s in((1,1),(1,-1),(-1,1),(-1,-1)):
-        px(184+s[0]*d,122+s[1]*d,'#ffffff'); 
-        if d>3: px(184+s[0]*d+s[0]*0+1,122+s[1]*d,'#b9d4e6')
-for x,y in((124,142),(192,146),(122,132)): spr(tree,x,y,T)
+        px(172+s[0]*d,128+s[1]*d,'#ffffff'); 
+        if d>3: px(173+s[0]*d,128+s[1]*d,'#b9d4e6')
+for x,y in((142,140),(192,146),(156,140)): spr(tree,x,y,T)
 # Arena
 for a in np.linspace(0,6.28,260):
     for r,c in((1,'#7c2f3a'),(.9,'#ffd98f'),(.8,'#c9524a')): px(206+15*r*math.cos(a),46+8*r*math.sin(a),c)
 rect(198,43,17,7,'#1746a8'); rect(206,43,1,7,'#ffffff')
 for x in(190,221): rect(x,31,1,12,'#5b2a30'); rect(x+1,31,5,4,'#ffd23f' if x==190 else '#3fd0c9')
 # Stadt
-for x,h,c in((238,16,'#4a2f86'),(246,23,'#5a3a9c'),(254,14,'#3f2874'),(262,26,'#5a3a9c'),(271,18,'#4a2f86')):
+for x,h,c in((244,17,'#4a2f86'),(251,25,'#5a3a9c'),(258,15,'#3f2874'),(264,20,'#5a3a9c')):
     rect(x,127-h,7,h,c); rect(x,127-h,7,1,'#c9b2ff')
     for wy in range(130-h,125,3):
         for wx in(1,3,5):
@@ -122,7 +122,7 @@ def bridge(a,b):
         x=a[0]+(b[0]-a[0])*t/n; y=a[1]+(b[1]-a[1])*t/n+4*math.sin(math.pi*t/n)
         for o in range(-2,3): px(x,y+o,'#6b432c' if o in(-2,2) else('#c88d50' if t%3 else '#96623a'))
 bridge((66,117),(80,90)); bridge((116,90),(136,110)); bridge((180,108),(194,86)); bridge((226,84),(240,107)); bridge((271,104),(281,74))
-# Weg durch Welt 1 (gleiche Punkte wie in src/lib/worlds.ts, geteilt durch 4)
+# Wege durch die Welten: die Punkte stehen in src/lib/worlds.ts, dort viermal so gross
 def way(points):
     for a,b in zip(points,points[1:]):
         n=int(math.hypot(b[0]-a[0],b[1]-a[1]))
@@ -130,7 +130,11 @@ def way(points):
             if t%4<2:
                 x,y=a[0]+(b[0]-a[0])*t/n,a[1]+(b[1]-a[1])*t/n
                 for o in (0,1): px(x,y+o,'#a8743f'); px(x+1,y+o,'#a8743f')
-way([(21,142),(36,154),(53,151),(65,138),(62,121),(66,117)])
+worlds=open(os.path.join(os.path.dirname(__file__),'..','src','lib','worlds.ts'),encoding='utf-8').read()
+spots=[[(int(x)/4,int(y)/4) for x,y in re.findall(r'\[(\d+), (\d+)\]',s)] for s in re.findall(r'spots: \[(.+?)\], label',worlds)]
+ends=[((66,117),(80,90)),((116,90),(136,110)),((180,108),(194,86)),((226,84),(240,107)),((271,104),(281,74))]
+for i,s in enumerate(spots):
+    way(([ends[i-1][1]] if i>0 else [])+s+([ends[i][0]] if i<len(ends) else []))
 OUT=os.path.join(os.path.dirname(__file__),'..','public','karte')
 save=lambda a,name: Image.fromarray(a).save(os.path.join(OUT,name),optimize=True)
 def cloud(a,x,y,s=1):

@@ -3,13 +3,21 @@ import { join } from 'node:path';
 import { getCollection } from 'astro:content';
 import type { TaskMeta } from './progress';
 import { url } from './paths';
+import { WORLDS, worldOf } from './worlds';
 
 export async function getTasks() {
-  const all = await getCollection('tasks');
-  return all.sort((a, b) => a.data.day - b.data.day || a.data.order - b.data.order);
+  const all = new Map((await getCollection('tasks')).map((t) => [t.id, t]));
+  const order = WORLDS.flatMap((w) => w.tasks);
+  const lost = [...all.keys()].filter((id) => !order.includes(id));
+  if (lost.length > 0) throw new Error(`worlds.ts: Diese Aufgaben gehören zu keiner Welt: ${lost.join(', ')}`);
+  return order.map((id) => {
+    const task = all.get(id);
+    if (!task) throw new Error(`worlds.ts: Die Aufgabe ${id} gibt es nicht.`);
+    return task;
+  });
 }
 export async function getTaskMeta(): Promise<TaskMeta[]> {
-  return (await getTasks()).map((t) => ({ id: t.id, title: t.data.title, day: t.data.day, hours: t.data.hours, steps: t.data.steps.length }));
+  return (await getTasks()).map((t) => ({ id: t.id, title: t.data.title, world: worldOf(t.id).nr, hours: t.data.hours, steps: t.data.steps.length }));
 }
 export async function getTopics() {
   return (await getCollection('theory')).sort((a, b) => a.data.order - b.data.order);

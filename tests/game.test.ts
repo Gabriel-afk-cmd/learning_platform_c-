@@ -23,6 +23,15 @@ describe('Pong der Startseite', () => {
     step(g, rules()); step(g, rules());
     expect(g.ball.vx).toBeGreaterThan(0);
   });
+  it('prallt an den Seiten ab, solange die Schläger den Ball noch nicht aufhalten', () => {
+    const upTo = (id: PartId) => rules(PARTS.slice(0, PARTS.findIndex((p) => p.id === id) + 1).map((p) => p.id));
+    const g = newGame(6);
+    g.ball = { x: 2, y: 20, vx: -6, vy: 0 };
+    expect(step(g, upTo('bounce'))).toContain('wall');
+    expect(g.ball.vx).toBe(6);
+    g.ball = { x: -18, y: 20, vx: -6, vy: 0 };
+    expect(step(g, upTo('score'))).toContain('goal');
+  });
   it('zählt Tore für die Gegenseite und startet in der Mitte', () => {
     const g = newGame(6);
     g.ball = { x: -18, y: 20, vx: -6, vy: 0 };

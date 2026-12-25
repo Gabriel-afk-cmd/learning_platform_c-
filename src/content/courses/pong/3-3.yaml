@@ -1,7 +1,5 @@
-day: 3
-order: 3
-title: Spielfeld anzeigen
-hours: 2
+title: Feld mit dem Spiel verbinden
+hours: 1
 steps:
 - do: Mach deine Klassen bekannt
   text: Deine .razor-Dateien kennen die Ordner Models und ViewModels noch nicht. Die Datei <code>Components/_Imports.razor</code> gilt für alle zusammen. Häng dort zwei Zeilen an.
@@ -17,16 +15,16 @@ steps:
       @using Pong.Models
       @using Pong.ViewModels
   check: <code>dotnet build</code> meldet 0 Fehler.
-- do: Bau das Spielfeld
-  text: Das Feld ist ein Kasten, darin liegen Ball, zwei Schläger und der Punktestand. Jeder ist ein <code>&lt;div&gt;</code>. Leg im Ordner <code>Components</code> die Datei <code>GameBoardComponent.razor</code> an.
+- do: Hol die Zahlen aus dem ViewModel
+  text: Bis jetzt stehen im Spielfeld feste Zahlen. Ersetze sie durch die Werte aus dem ViewModel. Dann liegt der Ball immer dort, wo das Spiel ihn haben will.
   topics:
-  - html-elemente
+  - attribut
   - dom
   - canvas
   tips:
-  - 'Die Position kommt aus dem ViewModel: <code>style="left:@(Vm.BallX)px; top:@(Vm.BallY)px"</code>'
-  - Unten steht <code>@code { … }</code>. Mit <code>[Parameter]</code> bekommt das Spielfeld das ViewModel von aussen.
-  - Der linke Schläger steht immer bei 20px, der rechte bei 765px. Nur top ändert sich.
+  - 'Mit <code>@</code> schreibst du C# mitten in HTML: <code>style="left:@(Vm.BallX)px; top:@(Vm.BallY)px"</code>'
+  - Unten kommt ein Block <code>@code { … }</code> dazu. Mit <code>[Parameter]</code> bekommt das Spielfeld das ViewModel von aussen.
+  - Die Schläger bleiben bei 20px und 765px. Nur top ändert sich.
   code:
   - file: Components/GameBoardComponent.razor
     how: new
@@ -42,51 +40,29 @@ steps:
       @code {
           [Parameter] public PongViewModel Vm { get; set; } = default!;
       }
-  check: <code>dotnet build</code> meldet 0 Fehler. Zu sehen ist das Feld erst nach dem übernächsten Schritt.
-- do: Gib dem Feld Farbe und Grösse
-  text: Leg neben das Spielfeld die Datei <code>GameBoardComponent.razor.css</code>. Ihre Regeln gelten nur für diese Komponente. Die Grössen müssen zu deinem Model passen.
+  check: <code>dotnet build</code> meldet 0 Fehler. Zu sehen ist das Feld wieder nach dem letzten Schritt.
+- do: Schreib StartGame()
+  text: Jemand muss das Spiel starten. <code>StartGame()</code> im ViewModel setzt das Spiel zurück, wechselt den Bildschirm und meldet das.
   topics:
-  - css
-  - html-klassen
+  - methode
+  - event
   tips:
-  - 'Das Feld bekommt <code>position: relative</code>, alles darin <code>position: absolute</code>.'
-  - Ball 20 × 20, Schläger 15 × 100, Feld 800 × 500. Die Farben wählst du selbst.
+  - 'Zurücksetzen kann die Engine schon: <code>engine.Reset();</code>'
+  - Der neue Bildschirm heisst <code>Screen.Game</code>.
+  - 'Melden geht so: <code>OnScreenChanged?.Invoke();</code>. Das Fragezeichen heisst: nur wenn jemand zuhört.'
   code:
-  - file: Components/GameBoardComponent.razor.css
-    how: new
-    lang: css
+  - file: ViewModels/PongViewModel.cs
+    how: add
     src: |
-      .board {
-          position: relative;
-          width: 800px;
-          height: 500px;
-          background: #14213d;
-          overflow: hidden;
+      public void StartGame(bool twoPlayers)
+      {
+          IsTwoPlayerMode = twoPlayers;
+          engine.Reset();
+          CurrentScreen = Screen.Game;
+          OnScreenChanged?.Invoke();
       }
-
-      .ball {
-          position: absolute;
-          width: 20px;
-          height: 20px;
-          background: orange;
-      }
-
-      .paddle {
-          position: absolute;
-          width: 15px;
-          height: 100px;
-          background: white;
-      }
-
-      .score {
-          position: absolute;
-          top: 10px;
-          width: 100%;
-          text-align: center;
-          font-size: 40px;
-          color: white;
-      }
-- do: Zeig das Feld auf deiner Seite
+  check: <code>dotnet build</code> meldet 0 Fehler.
+- do: Verbinde die Seite mit dem ViewModel
   text: Die <code>PongPage</code> besitzt das ViewModel und entscheidet, was man sieht. Im Menü reicht vorerst eine Schaltfläche. Beim Bildschirm Game zeigt sie dein Spielfeld.
   topics:
   - if
@@ -96,6 +72,7 @@ steps:
   - Mit <code>@if (vm.CurrentScreen == Screen.Game)</code> zeigst du etwas nur in diesem Fall.
   - 'Deine Komponente benutzt du wie ein HTML-Element: <code>&lt;GameBoardComponent Vm="vm" /&gt;</code>'
   - Die Seite meldet sich mit <code>+=</code> bei OnScreenChanged an. Beim Verlassen meldet sie sich mit <code>-=</code> wieder ab.
+  - Neu zeichnen heisst <code>InvokeAsync(StateHasChanged)</code>.
   code:
   - file: Components/Pages/PongPage.razor
     how: new
@@ -133,55 +110,41 @@ steps:
           public void Dispose()
           {
               vm.OnScreenChanged -= Refresh;
-              vm.Dispose();
           }
       }
-  check: Starte mit <code>dotnet run</code>, öffne <code>/pong</code> und klick auf Start. Das Feld erscheint, aber der Ball steht noch still.
-- do: Lass den Ball fliegen
-  text: Der Ball bewegt sich im Model schon. Nur das Spielfeld weiss nichts davon. Melde es bei <code>OnStateChanged</code> an, damit es sich bei jeder Meldung neu zeichnet.
-  topics:
-  - event
-  - interface
-  tips:
-  - 'Es ist dasselbe Muster wie in der PongPage: anmelden, neu zeichnen, abmelden.'
-  - Neu zeichnen heisst <code>InvokeAsync(StateHasChanged)</code>. Das InvokeAsync ist nötig, weil der Timer nebenher läuft.
-  code:
-  - file: Components/GameBoardComponent.razor
-    how: new
-    lang: razor
-    src: |
-      @implements IDisposable
-
-      <div class="board">
-          <p class="score">@Vm.ScoreDisplayText</p>
-          <div class="ball" style="left:@(Vm.BallX)px; top:@(Vm.BallY)px"></div>
-          <div class="paddle" style="left:20px; top:@(Vm.Paddle1Y)px"></div>
-          <div class="paddle" style="left:765px; top:@(Vm.Paddle2Y)px"></div>
-      </div>
-
-      @code {
-          [Parameter] public PongViewModel Vm { get; set; } = default!;
-
-          protected override void OnInitialized()
-          {
-              Vm.OnStateChanged += Refresh;
-          }
-
-          private void Refresh()
-          {
-              InvokeAsync(StateHasChanged);
-          }
-
-          public void Dispose()
-          {
-              Vm.OnStateChanged -= Refresh;
-          }
-      }
-  check: Der Ball fliegt! Er prallt oben und unten ab, und an den Seiten zählt der Punktestand. Passt das Feld nicht in dein halbes Fenster, verkleinere die Ansicht mit Ctrl und Minus.
+  check: Starte mit <code>dotnet run</code>, öffne <code>/pong</code> und klick auf Start. Das Feld erscheint, und der Ball liegt in der Mitte. Diesmal hat ihn dein Model dorthin gelegt.
 refs:
 - to: hilfe
   label: 'Code-Beispiel: Spielfeld'
 walkthrough:
+- text: Bis jetzt hast du drei Teile, die nichts voneinander wissen. Jetzt verbindest du sie.
+  scene:
+    type: flow
+    nodes:
+    - t: View
+      sub: Spielfeld
+      c: view
+    - t: ViewModel
+      sub: PongViewModel
+      c: vm
+    - t: Model
+      sub: GameEngine
+      c: model
+    active: -1
+    labels:
+    - liest
+    - benutzt
+- text: Die Position kommt aus dem ViewModel direkt in den Style.
+  scene:
+    type: code
+    file: GameBoardComponent.razor
+    lines:
+    - <div class="ball"
+    - '     style="left:@(Vm.BallX)px;'
+    - '            top:@(Vm.BallY)px"></div>'
+    hi:
+    - 1
+    - 2
 - text: Die PongPage schaut auf CurrentScreen und zeigt die passende Komponente.
   scene:
     type: code
@@ -194,63 +157,16 @@ walkthrough:
     hi:
     - 0
     - 2
-- text: Das Spielfeld ist ein Kasten mit fester Grösse. Der Ball liegt absolut darin.
-  scene:
-    type: code
-    file: GameBoardComponent.razor.css
-    lines:
-    - '.board { position: relative;'
-    - '         width: 800px; height: 500px; }'
-    - '.ball  { position: absolute;'
-    - '         width: 20px; height: 20px; }'
-    hi:
-    - 0
-    - 2
-- text: Die Position kommt aus dem ViewModel direkt in den Style.
-  scene:
-    type: code
-    file: GameBoardComponent.razor
-    lines:
-    - <div class="ball"
-    - '     style="left:@(Vm.BallX)px;'
-    - '            top:@(Vm.BallY)px"></div>'
-    hi:
-    - 1
-    - 2
-- text: Melde dich beim Event an, und beim Verlassen wieder ab.
-  scene:
-    type: code
-    file: GameBoardComponent.razor
-    lines:
-    - Vm.OnStateChanged += Refresh;   // anmelden
-    - Vm.OnStateChanged -= Refresh;   // abmelden
-    hi:
-    - 0
-    - 1
-- text: 'Der grosse Moment: Dein Ball fliegt im Browser.'
-  scene:
-    type: court
-    ball:
-    - 430
-    - 260
-    ghost:
-    - - 310
-      - 200
-    - - 370
-      - 230
-    left: 200
-    right: 200
-    score: '0 : 0'
 quiz:
-- q: Der Timer meldet ein neues Bild. Was ruft die Komponente auf?
+- q: Woher weiss das Spielfeld, wo der Ball liegt?
   options:
-  - t: <code>InvokeAsync(StateHasChanged)</code>
+  - t: Aus dem ViewModel, zum Beispiel <code>Vm.BallX</code>
     ok: true
-    why: Genau. Der Timer läuft auf einem anderen Thread.
-  - t: <code>StateHasChanged()</code>
-    why: Vom Timer aus gibt das einen Fehler. Es braucht InvokeAsync.
-  - t: <code>Dispose()</code>
-    why: Das räumt auf, wenn die Komponente verschwindet.
+    why: Genau. Die View liest nur fertige Werte.
+  - t: Aus der CSS-Datei
+    why: Dort stehen Grösse und Farbe, aber nicht mehr der Ort.
+  - t: Direkt aus der GameEngine
+    why: Die Engine ist im ViewModel <code>private</code>. Die View kommt nicht an sie heran.
 - q: Warum meldest du dich in <code>Dispose()</code> vom Event ab?
   options:
   - t: Sonst wird eine verschwundene Komponente weiter benachrichtigt

@@ -4,7 +4,7 @@ import { WIN, beep } from '../lib/sound';
 import PongGame from './PongGame';
 import { getProgress, setProgress, useProgress } from '../lib/store';
 
-interface Props { task: TaskMeta; tasks: TaskMeta[]; topicCount: number; homeUrl: string; nextUrl?: string; nextTitle?: string }
+interface Props { task: TaskMeta; tasks: TaskMeta[]; topicCount: number; homeUrl: string; nextUrl: string; nextTitle: string }
 interface Reward { points: number; total: number; badges: string[] }
 
 const COLORS = ['#ffd23f', '#7ed063', '#ffffff', '#4fb4d8', '#e4483f'];
@@ -48,7 +48,7 @@ export default function Finish({ task, tasks, topicCount, homeUrl, nextUrl, next
         <>
           <p><b>{part?.name} ist eingebaut.</b> Du hast dafür {taskPoints(progress, task)} Punkte bekommen.</p>
           <div className="row">
-            {nextUrl ? <a className="btn big" href={nextUrl}>Weiter: {nextTitle}</a> : <a className="btn big" href={homeUrl}>Zur Karte</a>}
+            <a className="btn big" href={nextUrl}>Weiter: {nextTitle}</a>
           </div>
         </>
       ) : (

@@ -17,7 +17,7 @@ export default function PongGame({ bare = false }: { bare?: boolean }) {
   const canvas = useRef<HTMLCanvasElement>(null);
   const game = useRef<Game>(newGame(SPEEDS.normal));
   const [running, setRunning] = useState(false);
-  const [twoPlayers, setTwoPlayers] = useState(false);
+  const [two, setTwo] = useState(false);
   const [speed, setSpeed] = useState<keyof typeof SPEEDS>('normal');
   const [maxScore, setMaxScore] = useState(5);
   const [theme, setTheme] = useState('Röhre');
@@ -25,6 +25,8 @@ export default function PongGame({ bare = false }: { bare?: boolean }) {
 
   const moves = parts.has('figures') && parts.has('serve');
   const playable = moves && parts.has('keys');
+  // Bis es den Computer gibt, spielen immer zwei Personen
+  const twoPlayers = two || !parts.has('computer');
   const next = PARTS.find((p) => !parts.has(p.id));
 
   useEffect(() => {
@@ -124,9 +126,9 @@ export default function PongGame({ bare = false }: { bare?: boolean }) {
       {moves && (
         <div className="controls">
           <button type="button" className="btn small" onClick={toggle}>{running ? 'Pause' : winner ? 'Nochmal' : 'Spielen'}</button>
-          {parts.has('menu') && (
+          {parts.has('computer') && (
             <label>Spieler
-              <select value={twoPlayers ? 2 : 1} onChange={(e) => change(() => setTwoPlayers(e.target.value === '2'))}><option value="1">1</option><option value="2">2</option></select>
+              <select value={twoPlayers ? 2 : 1} onChange={(e) => change(() => setTwo(e.target.value === '2'))}><option value="1">1</option><option value="2">2</option></select>
             </label>
           )}
           {parts.has('options') && (

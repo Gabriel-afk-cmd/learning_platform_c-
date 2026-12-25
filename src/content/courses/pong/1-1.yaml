@@ -1,10 +1,8 @@
-day: 1
-order: 1
 title: MVVM verstehen
 hours: 1
 steps:
 - do: Lerne die drei Teile kennen
-  text: 'Geh auf «Ansehen» durch die Bilder. Schreib danach in eigenen Worten je einen Satz auf: Was macht das Model, was das ViewModel, was die View?'
+  text: 'Dein Feld steht, aber der Ball liegt mit festen Zahlen in der Seite. Damit er fliegt, muss jemand rechnen und jemand weitersagen. Dafür gibt es <b>MVVM</b>, eine Aufteilung in drei Teile. Geh auf «Schauen» durch die Bilder und schreib je einen Satz auf: Was macht das Model, was das ViewModel, was die View?'
   tips:
   - 'Denk an ein Fussballspiel im Fernsehen: Es gibt das Spiel, die Regie und den Bildschirm.'
   - 'Frag dich bei jedem Teil: rechnet er, vermittelt er oder zeigt er an?'
@@ -15,11 +13,21 @@ steps:
   - Alles, was eine Spielregel ist, gehört ins Model.
   - Alles, was man sieht oder drückt, gehört in die View. Der Rest vermittelt.
   answer: '<b>Model:</b> Ball bewegen, Kollision prüfen.<br><b>ViewModel:</b> Spiel starten, den Text «3 : 1» machen.<br><b>View:</b> Punktestand zeichnen, Tasten empfangen.'
-- do: Merk dir die wichtigste Spielregel
-  text: Trifft der Ball die Wand <b>oben oder unten</b>, prallt er ab. Geht er <b>links oder rechts</b> hinaus, bekommt die andere Seite einen Punkt. Danach startet er wieder in der Mitte. Erklär die Regel jemandem oder schreib sie auf.
+- do: Leg zwei Ordner für die anderen Teile an
+  text: 'Jeder der drei Teile bekommt seinen Ort. Die Views liegen schon in <code>Components</code>. Leg im Projektordner zwei neue Ordner an: <code>Models</code> und <code>ViewModels</code>.'
+  topics:
+  - namespace
   tips:
-  - Zeichne ein Rechteck mit einem Ball und schreib an jede der vier Seiten, was dort passiert.
-  answer: 'Oben: prallt ab. Unten: prallt ab. Links: Punkt für rechts. Rechts: Punkt für links.'
+  - Rechtsklick auf den Projektordner, dann «Neuer Ordner». Achte auf die Grossbuchstaben.
+  code:
+  - file: Terminal
+    how: run
+    lang: bash
+    src: |-
+      mkdir Models
+      mkdir ViewModels
+  check: Beide Ordner liegen direkt neben <code>Program.cs</code>.
+experiment: zuordnen
 refs:
 - to: mvvm
   label: MVVM & Abläufe
@@ -84,27 +92,19 @@ walkthrough:
       c: model
     active: 0
     labels: []
-- text: 'Die wichtigste Pong-Regel dazu: Oben und unten prallt der Ball ab. Links und rechts gibt es einen Punkt für die andere Seite.'
+- text: 'Das hilft dir später: Willst du das Feld anders färben, änderst du nur die View. Willst du eine Regel ändern, nur das Model.'
   scene:
-    type: court
-    ball:
-    - 400
-    - 40
-    v:
-    - 90
-    - 90
-    left: 200
-    right: 200
-    marks:
-    - x: 400
-      y: 120
-      t: prallt ab
-    - x: 110
-      y: 440
-      t: Punkt rechts
-    - x: 690
-      y: 440
-      t: Punkt links
+    type: table
+    head:
+    - Du änderst
+    - Teil
+    rows:
+    - - Farbe des Balls
+      - View
+    - - Punkte bis zum Sieg
+      - Model
+    - - 'Text «3 : 1»'
+      - ViewModel
 quiz:
 - q: Welcher Teil weiss, ob der Ball den Schläger trifft?
   options:
@@ -115,12 +115,12 @@ quiz:
     why: Die View zeigt nur an. Sie kennt keine Regeln.
   - t: Das ViewModel
     why: Das ViewModel startet und verbindet. Die Regel selbst steht im Model.
-- q: Der Ball fliegt links aus dem Feld. Was passiert?
+- q: In welche Datei gehört die Regel «Links hinaus gibt rechts einen Punkt»?
   options:
-  - t: Rechts bekommt einen Punkt
+  - t: In eine Klasse im Ordner Models
     ok: true
-    why: Richtig. Danach startet der Ball wieder in der Mitte.
-  - t: Der Ball prallt ab
-    why: Abprallen tut er nur oben, unten und an den Schlägern.
-  - t: Links bekommt einen Punkt
-    why: 'Umgekehrt: Links hat den Ball verpasst.'
+    why: Genau. Regeln stehen immer im Model.
+  - t: In <code>GameBoardComponent.razor</code>
+    why: Das ist die View. Sie zeigt den Punktestand nur an.
+  - t: In die CSS-Datei
+    why: CSS bestimmt nur das Aussehen.

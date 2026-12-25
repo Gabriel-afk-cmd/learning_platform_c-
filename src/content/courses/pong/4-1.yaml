@@ -1,5 +1,3 @@
-day: 4
-order: 1
 title: Menü, Game Over und Neustart
 hours: 2
 steps:
@@ -104,10 +102,11 @@ steps:
               vm.Dispose();
           }
       }
-  check: Du kannst aus dem Menü starten, nach dem Sieg nochmals spielen und ins Menü zurück. Der Computer spielt noch nicht mit, das kommt als Nächstes.
+  check: Du kannst aus dem Menü starten, nach dem Sieg nochmals spielen und ins Menü zurück. Der Computer spielt noch nicht mit, das kommt in der nächsten Aufgabe.
+experiment: bildschirme
 refs: []
 walkthrough:
-- text: Das Menü besteht aus vier Schaltflächen. Jede ruft eine Methode im ViewModel auf.
+- text: So sieht das Menü am Schluss aus. In dieser Aufgabe baust du die ersten zwei Schaltflächen. Jede ruft eine Methode im ViewModel auf.
   scene:
     type: window
     url: localhost/pong

@@ -1,0 +1,102 @@
+# Welt 6. Pro Runde kommen fünf dieser Fragen, in zufälliger Reihenfolge.
+questions:
+- q: Ball bei X 100, SpeedX −4. Wo ist er nach drei Bildern?
+  options:
+  - t: '88'
+    ok: true
+    why: 'Richtig. Dreimal 4 nach links: 100 − 12.'
+  - t: '112'
+    why: Das Minus heisst nach links, X wird also kleiner.
+  - t: '96'
+    why: Das ist erst ein Bild.
+- q: Was zeigt, dass dein Model sauber ist?
+  options:
+  - t: Es braucht kein <code>using</code> für Blazor
+    ok: true
+    why: Genau. Das Model weiss nicht, dass es einen Browser gibt.
+  - t: Es ist die kürzeste Datei
+    why: Die Länge sagt nichts über die Aufteilung.
+  - t: Es hat keine Methoden
+    why: Die Regeln sind Methoden, zum Beispiel CheckCollisions().
+- q: Diese Zeile steht in deinem Spielfeld. Warum gehört sie dort nicht hin?
+  code: if (Vm.BallX < 0) { scoreRight++; }
+  options:
+  - t: Punkte zählen ist eine Regel und gehört ins Model
+    ok: true
+    why: Richtig. Die View zeigt nur an.
+  - t: Es fehlt ein $
+    why: Das $ braucht es nur bei Text.
+  - t: Sie ist zu langsam
+    why: Um Tempo geht es nicht, sondern um die Aufteilung.
+- q: Du findest einen Fehler. Was machst du zuerst?
+  options:
+  - t: Ihn nochmals auslösen und aufschreiben, wie
+    ok: true
+    why: Genau. Erst wenn du ihn sicher auslösen kannst, weisst du, ob er danach weg ist.
+  - t: Das Projekt neu anlegen
+    why: Damit verlierst du alles, was schon stimmt.
+  - t: Verschiedene Zeilen ändern, bis es geht
+    why: So weisst du am Schluss nicht, was geholfen hat.
+- q: 'Das Spiel zeigt immer 0 : 0, aber im Model steht 2 : 1. Wo suchst du?'
+  options:
+  - t: Beim Text im ViewModel oder bei der Anzeige
+    ok: true
+    why: Richtig. Das Model rechnet ja richtig.
+  - t: Bei CheckCollisions()
+    why: Die Treffer stimmen, sonst gäbe es keine Punkte.
+  - t: In der CSS-Datei
+    why: CSS kann keine Zahlen ändern.
+- q: Bringe die Kette nach einem Tastendruck in Ordnung.
+  options:
+  - t: View, ViewModel, Model
+    ok: true
+    why: Genau. Die View meldet die Taste, das ViewModel gibt sie weiter, das Model bewegt den Schläger.
+  - t: Model, View, ViewModel
+    why: Das Model weiss nichts von Tasten.
+  - t: ViewModel, View, Model
+    why: Die Taste kommt zuerst in der View an.
+- q: Was erscheint im Terminal?
+  code: |-
+    int right = 3;
+    int left = 5;
+    Console.WriteLine($"{left} : {right}");
+  options:
+  - t: '5 : 3'
+    ok: true
+    why: Richtig. Es ist die Reihenfolge im Text, nicht die der Variablen.
+  - t: '3 : 5'
+    why: Schau, welcher Name im Text zuerst kommt.
+  - t: '8'
+    why: Es entsteht ein Text, gerechnet wird nicht.
+- q: Welches Diagramm zeigt, in welcher Reihenfolge etwas passiert?
+  options:
+  - t: Das Sequenzdiagramm
+    ok: true
+    why: Genau. Dort liest du von oben nach unten, wer wen aufruft.
+  - t: Das Klassendiagramm
+    why: Es zeigt, welche Klassen es gibt und wer wen kennt.
+  - t: Beide
+    why: Im Klassendiagramm gibt es keine Reihenfolge.
+- q: Was erscheint im Terminal?
+  code: |-
+    Ball a = new Ball();
+    Ball b = a;
+    b.PositionX = 10;
+    Console.WriteLine(a.PositionX);
+  options:
+  - t: '10'
+    ok: true
+    why: Richtig. b zeigt auf denselben Ball wie a. Es gibt nur ein new.
+  - t: '0'
+    why: a und b sind zwei Namen für denselben Ball.
+  - t: Ein Fehler
+    why: Der Code läuft. Zwei Variablen dürfen auf dasselbe Objekt zeigen.
+- q: Jemand möchte dein Pong als Handy-App. Was kannst du behalten?
+  options:
+  - t: Das ganze Model
+    ok: true
+    why: Genau. Es kennt keinen Browser. Neu bauen musst du nur die Anzeige.
+  - t: Nur die CSS-Datei
+    why: Gerade die Anzeige müsstest du neu bauen.
+  - t: Nichts
+    why: Die Regeln bleiben dieselben.

@@ -1,0 +1,114 @@
+# Welt 4. Pro Runde kommen fünf dieser Fragen, in zufälliger Reihenfolge.
+questions:
+- q: Was erscheint im Terminal?
+  code: |-
+    double newY = 430;
+    Console.WriteLine(Math.Clamp(newY, 0, 400));
+  options:
+  - t: '400'
+    ok: true
+    why: Genau. Math.Clamp lässt nie mehr als 400 zu.
+  - t: '430'
+    why: Der Wert ist grösser als die obere Grenze.
+  - t: '0'
+    why: 0 ist die untere Grenze. Sie zählt nur bei negativen Werten.
+- q: Was erscheint im Terminal?
+  code: |-
+    double newY = -6;
+    Console.WriteLine(Math.Clamp(newY, 0, 400));
+  options:
+  - t: '0'
+    ok: true
+    why: Richtig. Unter 0 geht es nicht, der Schläger bleibt oben im Feld.
+  - t: '-6'
+    why: Math.Clamp hält den Wert zwischen 0 und 400.
+  - t: '6'
+    why: Clamp dreht kein Vorzeichen um. Das wäre Math.Abs.
+- q: Der Schläger fährt weiter, obwohl niemand mehr drückt. Was fehlt?
+  options:
+  - t: KeyUp stellt die Richtung nicht auf 0
+    ok: true
+    why: Genau. Drücken startet, Loslassen muss stoppen.
+  - t: Math.Clamp
+    why: Das hält ihn nur im Feld.
+  - t: Ein zweiter Timer
+    why: Damit würde er noch schneller fahren.
+- q: Was erscheint im Terminal?
+  code: |-
+    double speedX = 4;
+    Console.WriteLine(-Math.Abs(speedX));
+    Console.WriteLine(Math.Abs(-speedX));
+  options:
+  - t: -4 und 4
+    ok: true
+    why: Richtig. Math.Abs entfernt das Minus. So fliegt der Ball nach links oder rechts, wie du es willst.
+  - t: 4 und -4
+    why: Vor der ersten Ausgabe steht ein Minus.
+  - t: 4 und 4
+    why: Schau auf das Minus vor dem ersten Math.Abs.
+- q: Der Ball klebt am Schläger und zittert. Warum hilft <code>Math.Abs</code>?
+  options:
+  - t: Er fliegt sicher weg, auch wenn er zwei Bilder lang trifft
+    ok: true
+    why: Genau. Mit nur einem Minus würde er bei jedem Bild wieder umdrehen.
+  - t: Er wird dadurch schneller
+    why: Das Tempo bleibt gleich, nur die Richtung ist festgelegt.
+  - t: Er trifft dadurch öfter
+    why: Ob er trifft, entscheidet Hits().
+- q: Der linke Schläger geht von X 20 bis 35. Der Ball ist 20 breit und liegt bei X 40. Berühren sie sich?
+  options:
+  - t: Nein
+    ok: true
+    why: Richtig. 40 ist nicht kleiner als 35, also ist noch Platz dazwischen.
+  - t: Ja
+    why: Dafür müsste der Ball bei weniger als 35 liegen.
+  - t: Nur, wenn Y stimmt
+    why: Ein falscher Vergleich reicht schon für «nicht getroffen».
+- q: Der Ball verschwindet links aus dem Feld. Wer bekommt den Punkt?
+  options:
+  - t: Rechts
+    ok: true
+    why: Genau. Links hat den Ball verpasst.
+  - t: Links
+    why: Links hat ihn ja nicht erwischt.
+  - t: Niemand
+    why: Hinaus an der Seite ist immer ein Tor.
+- q: 'Bei jedem Tor springt der Punktestand auf 0 : 0. Was ist falsch?'
+  options:
+  - t: Es wird <code>Reset()</code> statt <code>ResetBall()</code> aufgerufen
+    ok: true
+    why: Richtig. Reset() stellt das ganze Spiel zurück, auch die Punkte.
+  - t: MaxScore ist zu klein
+    why: Dann wäre das Spiel nur früher fertig.
+  - t: Der Timer läuft zweimal
+    why: Dann wäre der Ball zu schnell.
+- q: Was erscheint im Terminal?
+  code: |-
+    int scoreLeft = 5;
+    int maxScore = 5;
+
+    if (scoreLeft >= maxScore)
+    {
+        Console.WriteLine("Links gewinnt");
+    }
+    else
+    {
+        Console.WriteLine("Weiterspielen");
+    }
+  options:
+  - t: Links gewinnt
+    ok: true
+    why: Genau. 5 >= 5 stimmt.
+  - t: Weiterspielen
+    why: Das >= schliesst die 5 mit ein.
+  - t: Beides
+    why: Bei if und else läuft nur einer der zwei Teile.
+- q: Im Klassendiagramm steht «− Hits()». Was heisst das Minus?
+  options:
+  - t: Die Methode ist private
+    ok: true
+    why: Richtig. Nur die GameEngine selbst darf sie aufrufen.
+  - t: Die Methode gibt es nicht mehr
+    why: Dann stünde sie gar nicht im Diagramm.
+  - t: Sie gibt eine negative Zahl zurück
+    why: Hits() antwortet mit true oder false.

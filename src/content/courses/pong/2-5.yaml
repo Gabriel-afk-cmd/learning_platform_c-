@@ -1,5 +1,3 @@
-day: 2
-order: 5
 title: Computergegner
 hours: 1
 steps:
@@ -29,12 +27,43 @@ steps:
               PaddleRight.PositionY += 1.5;
           }
       }
-  check: <code>dotnet build</code> meldet 0 Fehler. Aufgerufen wird die Methode erst in Level 4.
+  check: <code>dotnet build</code> meldet 0 Fehler.
+- do: Lass den Computer mitspielen
+  text: Die Methode gibt es, aber noch ruft sie niemand auf. Ergänze das im ViewModel, aber nur für den Fall, dass eine Person allein spielt.
+  topics:
+  - if
+  tips:
+  - '«Nicht» schreibst du mit einem Ausrufezeichen: <code>if (!IsTwoPlayerMode)</code>'
+  - Der Aufruf gehört in UpdateGameFrame, vor CalculateNextStep.
+  code:
+  - file: ViewModels/PongViewModel.cs
+    how: replace
+    name: UpdateGameFrame
+    src: |
+      private void UpdateGameFrame()
+      {
+          if (!IsTwoPlayerMode)
+          {
+              engine.MoveComputerPaddle();
+          }
+
+          engine.CalculateNextStep();
+          OnStateChanged?.Invoke();
+
+          if (engine.IsGameOver)
+          {
+              timer?.Stop();
+              CurrentScreen = Screen.GameOver;
+              OnScreenChanged?.Invoke();
+          }
+      }
+  check: Mit «1 Spieler» bewegt sich der rechte Schläger von selbst.
 - do: Überleg dir, warum er verlieren kann
   text: Der Ball bewegt sich pro Bild um 2 nach oben oder unten, der Computer nur um 1.5. Was würde passieren, wenn auch der Computer 2 oder mehr schafft?
   tips:
   - Stell dir ein Wettrennen vor. Wer schneller ist, wird nie abgehängt.
   answer: Ab 2 kommt er immer rechtzeitig und ist unschlagbar. Mit 1.5 ist er manchmal zu spät, und du hast eine Chance.
+experiment: gegner
 refs: []
 walkthrough:
 - text: 'Der Computer schaut auf eine einzige Sache: Ist der Ball über oder unter der Mitte seines Schlägers?'
@@ -95,6 +124,19 @@ walkthrough:
       c: model
     active: 2
     labels: []
+- text: Im 1-Spieler-Modus lässt du vor jedem Schritt den Computer ziehen.
+  scene:
+    type: code
+    file: PongViewModel.cs
+    lines:
+    - if (!IsTwoPlayerMode)
+    - '{'
+    - '    engine.MoveComputerPaddle();'
+    - '}'
+    - engine.CalculateNextStep();
+    hi:
+    - 0
+    - 2
 quiz:
 - q: Warum ist der Computer etwas langsamer als der Ball?
   options:
@@ -105,12 +147,12 @@ quiz:
     why: Die Rechnung ist gleich gross, egal wie schnell er ist.
   - t: Weil Schläger nicht schneller sein können
     why: Könnten sie schon. Es wäre nur nicht fair.
-- q: Wohin gehört <code>MoveComputerPaddle()</code>?
+- q: Wann bewegt sich der rechte Schläger von selbst?
   options:
-  - t: In die GameEngine
+  - t: Wenn <code>IsTwoPlayerMode</code> false ist
     ok: true
-    why: Richtig. Was der Computer tut, ist Spiellogik.
-  - t: In die GameBoardComponent
-    why: Die View zeigt nur an und entscheidet nichts.
-  - t: In die GameSettings
-    why: Dort stehen Werte wie MaxScore, aber keine Abläufe.
+    why: Richtig, dann spielt der Computer rechts.
+  - t: Immer
+    why: Zu zweit steuert ihn die zweite Person.
+  - t: Wenn <code>IsGameOver</code> true ist
+    why: Dann steht das Spiel still.

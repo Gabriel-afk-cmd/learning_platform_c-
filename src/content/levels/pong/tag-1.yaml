@@ -1,6 +1,0 @@
-day: 1
-title: Spielregeln, Projekt und Architektur
-short: Regeln & Architektur
-goal: Heute legst du fest, wie dein Pong funktioniert, richtest das Projekt ein und machst deine Architektur fertig.
-result: ein lauffähiges Blazor-Projekt, klare Spielregeln, ein Klassendiagramm und ein Sequenzdiagramm.
-tip: Du musst noch nichts über MVVM wissen. Die erste Aufgabe erklärt dir die drei Teile.

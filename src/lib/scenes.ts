@@ -20,3 +20,7 @@ export interface Slide { text: string; scene: Scene }
 export interface Question { q: string; code?: string; fixed?: boolean; options: { t: string; ok?: boolean; why: string }[] }
 export interface Check { t: string; sel: string; count?: number; prop?: string; is?: string; not?: string[]; at?: number; linked?: boolean }
 export interface LabData { task: string; start: string; solution: string; bootstrap?: boolean; widths?: boolean; checks: Check[] }
+
+/** Kleine Experimente unter «Schauen», gebaut in src/components/experiments */
+export const EXPERIMENTS = ['werte', 'entscheiden', 'baelle', 'schleife', 'feld', 'zuordnen', 'meldung', 'abprallen', 'timer', 'tasten', 'treffer', 'gegner', 'bildschirme'] as const;
+export type ExperimentId = (typeof EXPERIMENTS)[number];

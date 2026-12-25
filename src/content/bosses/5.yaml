@@ -1,0 +1,106 @@
+# Welt 5. Pro Runde kommen fünf dieser Fragen, in zufälliger Reihenfolge.
+questions:
+- q: Wer darf <code>CurrentScreen</code> ändern?
+  code: public Screen CurrentScreen { get; private set; }
+  options:
+  - t: Nur das ViewModel
+    ok: true
+    why: 'Genau. private set heisst: lesen dürfen alle, ändern nur die Klasse selbst.'
+  - t: Jede Komponente
+    why: Lesen ja, ändern nein. Dafür sorgt private set.
+  - t: Niemand
+    why: Das ViewModel selbst darf es, zum Beispiel in StartGame().
+- q: Du klickst auf «Einstellungen», und nichts passiert. Welche Zeile fehlt in <code>OpenSettings()</code>?
+  code: |-
+    public void OpenSettings()
+    {
+        CurrentScreen = Screen.Settings;
+    }
+  options:
+  - t: <code>OnScreenChanged?.Invoke();</code>
+    ok: true
+    why: Richtig. Der Wert hat gewechselt, aber die Seite weiss es nicht.
+  - t: <code>engine.Reset();</code>
+    why: Zurückgesetzt wird nur bei einem neuen Spiel.
+  - t: <code>timer.Start();</code>
+    why: Für ein Menü braucht es keinen Timer.
+- q: Was bewirkt dieser Teil der PongPage?
+  code: |-
+    @if (vm.CurrentScreen == Screen.Menu)
+    {
+        <MenuComponent Vm="vm" />
+    }
+  options:
+  - t: Das Menü erscheint nur auf dem Menü-Bildschirm
+    ok: true
+    why: Genau. Bei jedem anderen Wert ist es gar nicht auf der Seite.
+  - t: Es wechselt zum Menü
+    why: Ein if prüft nur. Gewechselt wird im ViewModel.
+  - t: Das Menü erscheint immer
+    why: Dafür müsste es ausserhalb des if stehen.
+- q: Die Mitte des Schlägers ist bei 250, der Ball bei 180. Was macht der Computer?
+  options:
+  - t: Er fährt nach oben
+    ok: true
+    why: Richtig. 180 ist kleiner als 250, und klein heisst oben.
+  - t: Er fährt nach unten
+    why: Unten sind die grossen Werte.
+  - t: Er bleibt stehen
+    why: Er folgt dem Ball bei jedem Bild.
+- q: Der Computer verliert nie. Was änderst du?
+  options:
+  - t: Sein Tempo wird kleiner
+    ok: true
+    why: Genau. Ist er langsamer als der Ball, kommt er manchmal zu spät.
+  - t: Sein Tempo wird grösser
+    why: Dann wäre er noch besser.
+  - t: MaxScore wird grösser
+    why: Damit dauert das Spiel nur länger.
+- q: Im 2-Spieler-Modus fährt der rechte Schläger von selbst. Was fehlt?
+  options:
+  - t: Die Prüfung <code>if (!IsTwoPlayerMode)</code>
+    ok: true
+    why: Richtig. Der Computer darf nur spielen, wenn jemand allein ist.
+  - t: Die Pfeiltasten
+    why: Die Tasten gibt es. Der Computer drückt dagegen.
+  - t: Ein zweites ViewModel
+    why: Beide Schläger gehören zum selben Spiel.
+- q: Was erscheint im Terminal?
+  code: |-
+    bool isTwoPlayerMode = true;
+    Console.WriteLine(!isTwoPlayerMode);
+  options:
+  - t: 'False'
+    ok: true
+    why: Genau. Das Ausrufezeichen dreht true um.
+  - t: 'True'
+    why: Vor der Variable steht ein Ausrufezeichen.
+  - t: '!True'
+    why: Ausgegeben wird das Ergebnis, nicht die Rechnung.
+- q: Was erscheint im Terminal?
+  code: |-
+    int maxScore = 5;
+    maxScore = 10;
+    Console.WriteLine(maxScore);
+  options:
+  - t: '10'
+    ok: true
+    why: Richtig. In der zweiten Zeile bekommt maxScore einen neuen Wert.
+  - t: '5'
+    why: Das war der Wert vor der Änderung.
+  - t: '15'
+    why: Ein einfaches = ersetzt den Wert, es zählt nicht dazu.
+- q: Welche Schaltflächen erscheinen?
+  code: |-
+    @foreach (int n in new[] { 3, 5, 10 })
+    {
+        <button>@n</button>
+    }
+  options:
+  - t: 3, 5 und 10
+    ok: true
+    why: Genau. foreach geht die Liste einmal durch.
+  - t: Nur 10
+    why: Jede Runde erzeugt eine eigene Schaltfläche.
+  - t: 0, 1 und 2
+    why: Das wären die Stellen. foreach gibt dir die Werte.

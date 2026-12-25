@@ -1,5 +1,3 @@
-day: 2
-order: 4
 title: Punkte und Sieg
 hours: 1
 steps:
@@ -38,7 +36,7 @@ steps:
               ResetBall();
           }
       }
-  check: Du rufst <code>ResetBall()</code> auf, nicht <code>Reset()</code>. Sonst wären die Punkte gleich wieder weg.
+  check: 'Der Punktestand zählt, und der Ball startet nach jedem Tor in der Mitte. Rufst du aus Versehen <code>Reset()</code> auf, bleibt er immer auf 0 : 0.'
 - do: Bestimme, wer gewonnen hat
   text: Schreib <code>CheckWinCondition()</code>. Hat eine Seite MaxScore erreicht, ist das Spiel vorbei, und du merkst dir den Namen. Ruf die Methode am Ende von <code>CalculateNextStep()</code> auf.
   topics:
@@ -94,6 +92,31 @@ steps:
           CheckWinCondition();
       }
   check: <code>dotnet build</code> meldet 0 Fehler. Damit kennt dein Model alle Spielregeln.
+- do: Halte bei Game Over an
+  text: Hat jemand gewonnen, sollen der Timer stoppen und der Bildschirm wechseln. Ergänze das im ViewModel, am Ende von <code>UpdateGameFrame()</code>.
+  topics:
+  - if
+  tips:
+  - 'Das Model weiss Bescheid: <code>engine.IsGameOver</code>'
+  - 'In der Bedingung stehen drei Zeilen: Timer stoppen, CurrentScreen setzen, OnScreenChanged melden.'
+  code:
+  - file: ViewModels/PongViewModel.cs
+    how: replace
+    name: UpdateGameFrame
+    src: |
+      private void UpdateGameFrame()
+      {
+          engine.CalculateNextStep();
+          OnStateChanged?.Invoke();
+
+          if (engine.IsGameOver)
+          {
+              timer?.Stop();
+              CurrentScreen = Screen.GameOver;
+              OnScreenChanged?.Invoke();
+          }
+      }
+  check: Spiel, bis eine Seite 5 Punkte hat. Dann verschwindet das Feld. Das ist richtig so, die Game-Over-Anzeige baust du in Welt 5.
 refs: []
 walkthrough:
 - text: Verlässt der Ball links das Feld, bekommt rechts einen Punkt.
@@ -137,16 +160,21 @@ walkthrough:
     hi:
     - 0
     - 2
-- text: Ist <code>IsGameOver</code> true, bleibt das Spiel stehen. Die Anzeige dazu baust du in Level 4.
+- text: Das ViewModel schaut nach jedem Bild nach. Ist <code>IsGameOver</code> true, hält es den Timer an und wechselt den Bildschirm.
   scene:
-    type: court
-    left: 200
-    right: 200
-    score: '5 : 3'
-    marks:
-    - x: 400
-      y: 260
-      t: Links gewinnt
+    type: code
+    file: PongViewModel.cs
+    lines:
+    - if (engine.IsGameOver)
+    - '{'
+    - '    timer?.Stop();'
+    - '    CurrentScreen = Screen.GameOver;'
+    - '    OnScreenChanged?.Invoke();'
+    - '}'
+    hi:
+    - 2
+    - 3
+    - 4
 quiz:
 - q: MaxScore ist 5, links hat 5 Punkte. Welche Bedingung erkennt den Sieg?
   options:

@@ -1,7 +1,7 @@
 import { defineCollection } from 'astro:content';
 import { file, glob } from 'astro/loaders';
 import { z } from 'astro/zod';
-import type { Scene } from './lib/scenes';
+import { EXPERIMENTS, type Scene } from './lib/scenes';
 
 const SCENES = ['court', 'code', 'flow', 'window', 'table', 'list', 'keys', 'uml', 'blueprint', 'boxes', 'branch', 'tree'];
 const scene = z.custom<Scene>((v) => SCENES.includes((v as Scene | undefined)?.type ?? ''), 'Unbekannter Bildtyp');
@@ -44,21 +44,15 @@ const lab = z.object({
 });
 
 export const collections = {
-  levels: defineCollection({
-    loader: glob({ pattern: '*.yaml', base: './src/content/levels/pong' }),
-    schema: z.object({ day: z.number(), title: z.string(), short: z.string(), goal: z.string(), result: z.string(), tip: z.string() }),
-  }),
   tasks: defineCollection({
     loader: glob({ pattern: '*.yaml', base: './src/content/courses/pong' }),
     schema: z.object({
-      day: z.number(),
-      order: z.number(),
       title: z.string(),
       hours: z.number(),
       steps: z.array(step).min(1),
       note: z.string().optional(),
       /** Kleines Experiment unter «Schauen», siehe Experiment.tsx */
-      experiment: z.enum(['werte', 'entscheiden', 'baelle', 'schleife']).optional(),
+      experiment: z.enum(EXPERIMENTS).optional(),
       refs: z.array(z.object({ to: z.string(), label: z.string() })),
       walkthrough: z.array(z.object({ text: z.string(), scene })),
       quiz: z.array(question).min(1),

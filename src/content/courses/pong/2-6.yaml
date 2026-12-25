@@ -1,10 +1,8 @@
-day: 2
-order: 6
-title: Model prüfen und Tagesabschluss
+title: Spielregeln prüfen
 hours: 2
 steps:
 - do: Schreib eine Checkliste
-  text: Notiere für jede Regel, was passieren soll. So prüfst du später im Spiel, ob alles stimmt. Sechs bis sieben Zeilen reichen.
+  text: Dein Spiel ist fertig gebaut. Jetzt prüfst du es wie ein Profi. Notiere für jede Regel, was passieren soll. Sechs bis sieben Zeilen reichen. Durchgespielt wird die Liste in der nächsten Aufgabe.
   tips:
   - 'Eine Zeile sieht so aus: «Ball trifft obere Wand, prallt nach unten ab».'
   - 'Geh die Methoden durch: CheckCollisions, die Tore, CheckWinCondition, MovePaddle und Reset.'
@@ -29,13 +27,21 @@ steps:
     lang: bash
     src: dotnet build
   check: 0 Fehler, und keine Datei im Model erwähnt Blazor.
+- do: Prüfe, ob die View sauber ist
+  text: Schau in deine .razor-Dateien. Steht dort irgendwo eine Spielregel, zum Beispiel eine Rechnung mit dem Punktestand?
+  topics:
+  - zugriff
+  - mvc-mvp-mvvm
+  tips:
+  - 'Erlaubt ist: anzeigen, anmelden, Tasten weitergeben. Alles andere gehört ins ViewModel oder ins Model.'
+  answer: In der View stehen nur Anzeige, An- und Abmelden und das Weitergeben von Tasten. So ist es gut getrennt.
 - do: Gleich dein Klassendiagramm ab
-  text: Beim Programmieren sind neue Methoden dazugekommen. Ergänze sie in deinem Diagramm von Level 1.
+  text: Seit Welt 4 ist im Model eine Methode dazugekommen. Ergänze sie in deinem Klassendiagramm.
   topics:
   - uml
   tips:
-  - In der GameEngine sind vier Methoden dazugekommen, die nur sie selbst benutzt. Dazu eine für den Computer.
-  answer: 'Neu in der GameEngine: − MovePaddle(), − CheckCollisions(), − Hits(), − CheckWinCondition(), + MoveComputerPaddle().<br>Das Minus steht für <code>private</code>, das Plus für <code>public</code>.'
+  - Sie bewegt den rechten Schläger, wenn du allein spielst.
+  answer: 'Neu in der GameEngine: + MoveComputerPaddle(). Das Plus steht für <code>public</code>, weil das ViewModel sie aufruft.'
 refs: []
 walkthrough:
 - text: Schreib für jede Regel einen Fall und das erwartete Ergebnis auf.
@@ -93,6 +99,15 @@ walkthrough:
     - namespace Pong.Models;
     hi:
     - 0
+- text: 'Such in den .razor-Dateien nach Regeln. So etwas gehört ins Model:'
+  scene:
+    type: code
+    file: GameBoardComponent.razor
+    lines:
+    - '// gehört nicht hierher:'
+    - if (Vm.BallX > 800) { score++; }
+    hi:
+    - 1
 quiz:
 - q: Der Ball ist bei Y = 2 mit SpeedY = −5. Was ist nach einem Schritt richtig?
   options:
@@ -112,3 +127,12 @@ quiz:
     why: Das Model hängt dann an Blazor. Das verletzt MVVM.
   - t: Ins ViewModel kopieren
     why: Auch das ViewModel kommt in diesem Projekt ohne Blazor aus.
+- q: In einer .razor-Datei steht <code>if (BallX > 800) score++</code>. Ist das gut?
+  options:
+  - t: Nein, das gehört ins Model
+    ok: true
+    why: Genau. Punkte zählen ist eine Spielregel.
+  - t: Ja, dort sieht man den Ball ja
+    why: Die View zeigt den Ball nur an.
+  - t: Ja, wenn es kurz ist
+    why: Auch kurze Regeln gehören ins Model.

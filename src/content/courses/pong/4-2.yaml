@@ -1,38 +1,6 @@
-day: 4
-order: 2
-title: 1-Spieler-Modus, Einstellungen, Anleitung
+title: Einstellungen und Anleitung
 hours: 2
 steps:
-- do: Lass den Computer mitspielen
-  text: Den Computergegner hast du in Level 2 gebaut. Jetzt rufst du ihn auf, aber nur wenn eine Person allein spielt.
-  topics:
-  - if
-  tips:
-  - '«Nicht» schreibst du mit einem Ausrufezeichen: <code>if (!IsTwoPlayerMode)</code>'
-  - Der Aufruf gehört in UpdateGameFrame, vor CalculateNextStep.
-  code:
-  - file: ViewModels/PongViewModel.cs
-    how: replace
-    name: UpdateGameFrame
-    src: |
-      private void UpdateGameFrame()
-      {
-          if (!IsTwoPlayerMode)
-          {
-              engine.MoveComputerPaddle();
-          }
-
-          engine.CalculateNextStep();
-          OnStateChanged?.Invoke();
-
-          if (engine.IsGameOver)
-          {
-              timer?.Stop();
-              CurrentScreen = Screen.GameOver;
-              OnScreenChanged?.Invoke();
-          }
-      }
-  check: Mit «1 Spieler» bewegt sich der rechte Schläger von selbst.
 - do: Baue die Einstellungen
   text: 'Man soll wählen können, bis zu wie vielen Punkten gespielt wird. Dafür nimmst du die Liste vom Aufwärmen: 3, 5 und 10. Für jeden Wert entsteht eine Schaltfläche.'
   topics:
@@ -79,7 +47,7 @@ steps:
           [Parameter] public PongViewModel Vm { get; set; } = default!;
           private readonly List<int> choices = new() { 3, 5, 10 };
       }
-  check: <code>dotnet build</code> meldet 0 Fehler. Sichtbar wird es im übernächsten Schritt.
+  check: <code>dotnet build</code> meldet 0 Fehler. Sichtbar wird es im letzten Schritt.
 - do: Schreib die Anleitung
   text: 'Ein kurzer Text genügt: Was ist das Ziel, welche Tasten gibt es, und wie kommt man zurück?'
   topics:
@@ -152,19 +120,6 @@ refs:
 - to: hilfe#zeit
   label: Sparversionen, wenn die Zeit knapp ist
 walkthrough:
-- text: Im 1-Spieler-Modus lässt du vor jedem Schritt den Computer ziehen.
-  scene:
-    type: code
-    file: PongViewModel.cs
-    lines:
-    - if (!IsTwoPlayerMode)
-    - '{'
-    - '    engine.MoveComputerPaddle();'
-    - '}'
-    - engine.CalculateNextStep();
-    hi:
-    - 0
-    - 2
 - text: Für die Einstellungen nimmst du feste Auswahl-Schaltflächen. So kann niemand «abc» als Punktzahl eintippen.
   scene:
     type: window
@@ -210,12 +165,12 @@ quiz:
     why: Doch, die gibt es. Sie machen hier nur mehr Arbeit.
   - t: Schaltflächen laden schneller
     why: Das macht keinen Unterschied.
-- q: Wann bewegt sich der rechte Schläger von selbst?
+- q: Du wählst 10 Punkte. Wo wird diese Zahl gespeichert?
   options:
-  - t: Wenn <code>IsTwoPlayerMode</code> false ist
+  - t: Im Model, in <code>GameSettings.MaxScore</code>
     ok: true
-    why: Richtig, dann spielt der Computer rechts.
-  - t: Immer
-    why: Zu zweit steuert ihn die zweite Person.
-  - t: Wenn <code>IsGameOver</code> true ist
-    why: Dann steht das Spiel still.
+    why: Genau. Dort braucht sie die Regel für den Sieg.
+  - t: In der SettingsComponent
+    why: Die zeigt die Auswahl nur an und gibt den Klick weiter.
+  - t: In der CSS-Datei
+    why: CSS bestimmt nur, wie die Schaltflächen aussehen.

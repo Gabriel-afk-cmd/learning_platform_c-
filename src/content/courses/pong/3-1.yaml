@@ -1,10 +1,8 @@
-day: 3
-order: 1
-title: PongViewModel-Grundgerüst
+title: Das ViewModel anlegen
 hours: 1
 steps:
 - do: Schreib die Liste der Bildschirme
-  text: Aus deiner Liste von Level 1 wird ein <b>enum</b>. Das ist ein eigener Datentyp mit festen Werten. Leg im Ordner <code>ViewModels</code> die Datei <code>Screen.cs</code> an.
+  text: In Welt 2 hast du alle Bildschirme aufgeschrieben. Aus dieser Liste wird ein <b>enum</b>. Das ist ein eigener Datentyp mit festen Werten. Leg im Ordner <code>ViewModels</code> die Datei <code>Screen.cs</code> an.
   topics:
   - enum
   tips:
@@ -82,7 +80,8 @@ steps:
     src: |
       public event Action? OnStateChanged;
       public event Action? OnScreenChanged;
-  check: Der Compiler warnt vielleicht, dass die Events nie benutzt werden. Das ändert sich in der nächsten Aufgabe.
+  check: Der Compiler warnt vielleicht, dass die Events nie benutzt werden. Das ändert sich in den nächsten Aufgaben.
+experiment: meldung
 refs: []
 walkthrough:
 - text: Das ViewModel steht in der Mitte. Es besitzt die GameEngine und liefert der View fertige Werte.
