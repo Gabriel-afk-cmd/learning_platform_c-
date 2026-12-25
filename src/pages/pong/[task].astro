@@ -42,7 +42,7 @@ const where = (c: (typeof t.steps)[number]['code'][number]) => ({
   before: `Einfügen vor der Zeile ${c.name}`,
 })[c.how];
 ---
-<Base title={t.title} description={`${t.title}: Aufgabe aus dem Pong-Kurs`}>
+<Base music="aufgabe" title={t.title} description={`${t.title}: Aufgabe aus dem Pong-Kurs`}>
   <article class="work" data-task={task.id} data-steps={t.steps.length}>
     <header class={`work-head island-${world.nr}`}>
       <a class="btn quiet small" href={url()}>Zur Karte</a>

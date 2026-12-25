@@ -11,7 +11,7 @@ const topics = await getTopics();
 const groups = [...new Set(topics.map((t) => t.data.group))];
 const quizzes = [(await getEntry('quizzes', 'csharp'))!.data, (await getEntry('quizzes', 'web'))!.data];
 ---
-<Base title="Theorie">
+<Base music="aufgabe" title="Theorie">
   <div class="page wide">
     <Subnav group="nachschlagen" />
     <h1>Theorie</h1>

@@ -15,7 +15,7 @@ export default function SoundMenu() {
         <button type="button" className="btn small" onClick={() => { change({ on: !a.on }); play('klick'); }}>{a.on ? 'Ton ausschalten' : 'Ton einschalten'}</button>
         <label>Musik<input type="range" min={0} max={100} step={5} disabled={!a.on} value={a.music} onChange={(e) => change({ music: Number(e.target.value) })} /></label>
         <label>Geräusche<input type="range" min={0} max={100} step={5} disabled={!a.on} value={a.effects} onChange={(e) => change({ effects: Number(e.target.value) })} onPointerUp={() => play('richtig')} onKeyUp={() => play('richtig')} /></label>
-        <p>Musik läuft auf der Karte und bei den Bossen. In den Aufgaben ist sie aus, damit du dich konzentrieren kannst.</p>
+        <p>In den Aufgaben ist die Musik leiser. Während eines Videos macht sie Pause.</p>
       </div>
     </>
   );

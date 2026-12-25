@@ -10,7 +10,7 @@ import Status from '../components/Status';
 import { SITE } from '../config';
 import { url } from '../lib/paths';
 
-interface Props { title?: string; description?: string; music?: 'karte' | 'meer' }
+interface Props { title?: string; description?: string; music?: 'karte' | 'meer' | 'aufgabe' }
 const { title, description = SITE.description, music } = Astro.props;
 const nav = [
   { to: '', label: 'Karte', also: ['pong'] },

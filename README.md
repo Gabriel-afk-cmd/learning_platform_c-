@@ -25,7 +25,7 @@ GitHub nimmt keine Dateien über 100 MB an, und die ganze Seite darf höchstens 
 
 ## Musik und Geräusche
 
-Der Ordner `public/ton` ist absichtlich nicht im Repository: ElevenLabs erlaubt die Geräusche im Spiel, aber nicht als einzelne Dateien zum Herunterladen. Leg ihn vor dem Bauen von Hand an, mit `ton.json`, `effekte.mp3`, `karte.mp3`, `boss.mp3` und `meer.mp3`. Fehlt er, piepst das Spiel nur, und die Musik bleibt aus.
+Der Ordner `public/ton` ist absichtlich nicht im Repository: ElevenLabs erlaubt die Geräusche im Spiel, aber nicht als einzelne Dateien zum Herunterladen. Leg ihn vor dem Bauen von Hand an, mit `ton.json`, `effekte.mp3`, `karte.mp3`, `boss.mp3`, `aufgabe.mp3` und `meer.mp3`. Fehlt er, piepst das Spiel nur, und die Musik bleibt aus.
 
 Geräusche spielt `play('richtig')` aus `src/lib/sound.ts`. Welche Seite Musik hat, steht bei `<Base music="karte">`.
 

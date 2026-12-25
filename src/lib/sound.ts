@@ -7,7 +7,8 @@ import { getProgress, onProgress } from './store';
  * Fehlen die Dateien, piepst es wie früher, und die Musik bleibt aus.
  */
 export type Sfx = keyof typeof BEEPS;
-export type Track = 'karte' | 'boss';
+/** `aufgabe` ist die ruhige Fassung der Kartenmusik, zum Arbeiten und Nachlesen. */
+export type Track = 'karte' | 'boss' | 'aufgabe';
 
 /** Ersatztöne in Hertz, falls `effekte.mp3` fehlt */
 const BEEPS = {
@@ -27,6 +28,8 @@ const FADE = 0.6;
 const PLACE = 'pong-quest-musik';
 /** So lange nach dem Seitenwechsel geht die Musik an derselben Stelle weiter. */
 const RESUME = 15_000;
+/** In den Aufgaben läuft die Musik so lange weiter, auch wenn der Editor die Seite verdeckt. */
+const COVERED = 20 * 60_000;
 
 let ctx: AudioContext | undefined;
 let plan: Promise<Plan | null> | undefined;
@@ -109,6 +112,8 @@ interface Playing { src: AudioBufferSourceNode; gain: GainNode; cut: Cut; began:
 let wanted: { track: Track; sea: boolean } | null = null;
 let current: { track: Track; layers: Playing[] } | null = null;
 let turn = 0;
+/** Solange ein Video läuft, schweigt die Musik. */
+let film = false;
 let choice = 0;
 
 const position = (p: Playing) => {
@@ -144,9 +149,9 @@ function fadeOut(seconds: number) {
 async function update() {
   const mine = ++turn;
   const a = settings();
-  const next = wanted && a.on && a.music > 0 ? wanted : null;
+  const next = wanted && !film && a.on && a.music > 0 ? wanted : null;
   if (current?.track === next?.track) return;
-  if (!next) return fadeOut(FADE);
+  if (!next) { savePlace(); return fadeOut(FADE); }
   const [cuts, buffer, sea] = await Promise.all([loadPlan(), load(next.track), next.sea ? load('meer') : null]);
   if (mine !== turn || !cuts || !buffer) return;
   fadeOut(FADE);
@@ -189,7 +194,7 @@ function savePlace() {
 /** Läuft auf jeder Seite einmal, siehe Base.astro. */
 export function startSound() {
   const { musik } = document.documentElement.dataset;
-  if (musik) wanted = { track: 'karte', sea: musik === 'meer' };
+  if (musik) wanted = { track: musik === 'aufgabe' ? 'aufgabe' : 'karte', sea: musik === 'meer' };
   const refresh = () => {
     applyVolume();
     // Ohne Ton wird gar nichts geladen
@@ -201,7 +206,18 @@ export function startSound() {
   // Browser erlauben Ton erst nach einer Berührung. Je nach Browser gilt die von der Seite davor noch.
   const wake = () => { if (settings().on && !document.hidden) void context().resume(); };
   for (const sign of ['pointerdown', 'keydown']) window.addEventListener(sign, wake, { passive: true });
-  // Im Hintergrund ist Ruhe, zum Beispiel wenn jemand in einem anderen Tab arbeitet.
-  document.addEventListener('visibilitychange', () => { if (document.hidden) void ctx?.suspend(); else wake(); });
+  // Im Hintergrund ist Ruhe. Nur wer an einer Aufgabe sitzt, hört noch eine Weile weiter.
+  let quiet: ReturnType<typeof setTimeout> | undefined;
+  document.addEventListener('visibilitychange', () => {
+    clearTimeout(quiet);
+    if (!document.hidden) wake();
+    else if (musik === 'aufgabe') quiet = setTimeout(() => void ctx?.suspend(), COVERED);
+    else void ctx?.suspend();
+  });
+  // Diese Ereignisse steigen nicht auf, darum `capture`
+  for (const sign of ['play', 'pause', 'ended']) document.addEventListener(sign, () => {
+    film = [...document.querySelectorAll('video')].some((v) => !v.paused && !v.ended);
+    void update();
+  }, { capture: true });
   window.addEventListener('pagehide', savePlace);
 }
