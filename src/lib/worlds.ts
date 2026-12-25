@@ -17,6 +17,8 @@ export interface World {
   taunt: string;
 }
 export const MAP = { width: 1280, height: 744 };
+/** Die Kinoinsel im Meer: linke obere Ecke und Grösse von kino.png */
+export const KINO = { x: 0, y: 192, width: 208, height: 200 };
 
 export const WORLDS: World[] = [
   { nr: 1, name: 'Aufwärmen', goal: 'Vier kleine Programme zeigen dir, was du für Pong brauchst.',

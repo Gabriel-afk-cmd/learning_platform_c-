@@ -58,7 +58,7 @@ export function dayKey(d: Date): string {
 
 const isRecord = (v: unknown): v is Record<string, unknown> => typeof v === 'object' && v !== null && !Array.isArray(v);
 
-/** Liest gespeicherte oder importierte Daten. Unbrauchbare Teile fallen weg. */
+/** Liest gespeicherte Daten, aus dem Browser oder vom Server. Unbrauchbare Teile fallen weg. */
 export function parseProgress(raw: unknown): Progress | null {
   if (!isRecord(raw) || raw.version !== 1) return null;
   const p = emptyProgress();

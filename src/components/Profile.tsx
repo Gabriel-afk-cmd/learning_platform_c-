@@ -1,5 +1,5 @@
-import { useRef, useState } from 'react';
-import { BADGES, emptyProgress, parseProgress, points, streak, type TaskMeta } from '../lib/progress';
+import { useState } from 'react';
+import { BADGES, emptyProgress, points, streak, type TaskMeta } from '../lib/progress';
 import { canSave, setProgress, useProgress } from '../lib/store';
 import { SYNC } from '../lib/sync';
 
@@ -7,25 +7,9 @@ interface Goal { text: string; task: string }
 
 export default function Profile({ tasks, topicCount, goals }: { tasks: TaskMeta[]; topicCount: number; goals: Goal[] }) {
   const p = useProgress();
-  const file = useRef<HTMLInputElement>(null);
   const [note, setNote] = useState('');
   const [asking, setAsking] = useState(false);
   const done = tasks.filter((t) => p.done[t.id]).length;
-
-  function save() {
-    const href = URL.createObjectURL(new Blob([JSON.stringify(p, null, 2)], { type: 'application/json' }));
-    const a = Object.assign(document.createElement('a'), { href, download: 'pong-quest-fortschritt.json' });
-    a.click();
-    setTimeout(() => URL.revokeObjectURL(href), 1000);
-    setNote('Sicherung gespeichert. Du findest sie bei deinen Downloads.');
-  }
-  async function load(f: File) {
-    let data = null;
-    try { data = parseProgress(JSON.parse(await f.text())); } catch { /* unten gemeldet */ }
-    if (!data) return setNote(`«${f.name}» ist keine Sicherung von Pong Quest. Wähle die Datei pong-quest-fortschritt.json.`);
-    setProgress(() => data);
-    setNote('Fortschritt geladen.');
-  }
 
   return (
     <>
@@ -54,15 +38,10 @@ export default function Profile({ tasks, topicCount, goals }: { tasks: TaskMeta[
         <ul className="goals">{goals.map((g) => <li key={g.text} className={p.done[g.task] ? 'got' : undefined}>{g.text}<span className="sr">{p.done[g.task] ? ' (geschafft)' : ' (noch offen)'}</span></li>)}</ul>
       </section>
       <section className="sheet">
-        <h2>Fortschritt sichern</h2>
-        <p>{SYNC ? 'Dein Fortschritt wird unter deinem Konto auf dem Server gespeichert und ist auf jedem deiner Geräte da.' : 'Dein Fortschritt liegt nur in diesem Browser. Mit einer Sicherung nimmst du ihn auf ein anderes Gerät mit.'}</p>
-        {!canSave() && <p className="warn">Dieser Browser erlaubt das Speichern nicht. Lade eine Sicherung herunter, bevor du die Seite schliesst.</p>}
-        <div className="row">
-          <button type="button" className="btn" onClick={save}>Sicherung herunterladen</button>
-          <button type="button" className="btn quiet" onClick={() => file.current?.click()}>Sicherung laden</button>
-          <input ref={file} type="file" accept="application/json,.json" hidden onChange={(e) => { const f = e.target.files?.[0]; if (f) void load(f); e.target.value = ''; }} />
-          {!asking && <button type="button" className="btn quiet" onClick={() => setAsking(true)}>Von vorn anfangen</button>}
-        </div>
+        <h2>Dein Fortschritt</h2>
+        <p>{SYNC ? 'Dein Fortschritt wird automatisch in deinem Konto gespeichert und ist auf jedem deiner Geräte da.' : 'Dein Fortschritt wird automatisch in diesem Browser gespeichert.'}</p>
+        {!SYNC && !canSave() && <p className="warn">Dieser Browser erlaubt das Speichern nicht. Dein Fortschritt geht verloren, sobald du die Seite wechselst. Nimm einen anderen Browser oder schalte den privaten Modus aus.</p>}
+        {!asking && <div className="row"><button type="button" className="btn quiet" onClick={() => setAsking(true)}>Von vorn anfangen</button></div>}
         {asking && (
           <div className="warn">
             <p>Wirklich alles löschen? Punkte, Abzeichen und dein Spiel gehen verloren{p.pet && `, und ${p.pet.name} zieht aus`}.</p>

@@ -4,7 +4,7 @@ import Base from '../layouts/Base.astro';
 import { findVideo, getTaskMeta } from '../lib/course';
 import { taskUrl, url } from '../lib/paths';
 
-const tasks = (await getTaskMeta()).map((t) => ({ ...t, url: taskUrl(t.id), video: findVideo(t.id) !== null }));
+const tasks = (await getTaskMeta()).map((t) => ({ ...t, url: taskUrl(t.id), film: findVideo(t.id) }));
 ---
 <Base music="meer">
   <h1 class="sr">Bau dein eigenes Pong: die Karte</h1>

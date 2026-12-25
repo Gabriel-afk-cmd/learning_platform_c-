@@ -40,12 +40,12 @@ describe('Lerntage', () => {
   });
 });
 
-describe('Sicherung', () => {
+describe('Gespeicherter Stand', () => {
   it('überlebt Speichern und Laden', () => {
     const p = toggleTopic(finishTask(ready(), task, now), 'klasse', now);
     expect(parseProgress(JSON.parse(JSON.stringify(p)))).toEqual(p);
   });
-  it('weist fremde Dateien ab und lässt kaputte Teile weg', () => {
+  it('weist fremde Daten ab und lässt kaputte Teile weg', () => {
     expect(parseProgress({ hallo: 1 })).toBeNull();
     expect(parseProgress([])).toBeNull();
     const p = parseProgress({ version: 1, course: 2, name: 5, done: { '1-1': 3 }, steps: { a: 'x', b: [1, 'y'] }, days: ['gestern'] })!;

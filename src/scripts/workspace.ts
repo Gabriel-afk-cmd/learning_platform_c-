@@ -93,7 +93,10 @@ if (root) {
     }
   });
   // Klick neben das Fenster schliesst es
-  for (const d of all<HTMLDialogElement>('dialog.lookup')) d.addEventListener('click', (e) => { if (e.target === d) d.close(); });
+  for (const d of all<HTMLDialogElement>('dialog.lookup')) {
+    d.addEventListener('click', (e) => { if (e.target === d) d.close(); });
+    d.addEventListener('close', () => d.querySelector('video')?.pause());
+  }
 
   onProgress(refresh);
   refresh();

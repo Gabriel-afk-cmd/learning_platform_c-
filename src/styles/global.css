@@ -126,7 +126,8 @@ button.world-label:hover, button.world-label[aria-pressed='true'] { background: 
 .world-panel > div { flex: 1; min-width: 0; }
 .world-panel p:first-child { color: var(--sun); }
 .world-panel h2 { font-size: 2rem; }
-.world-panel .btn { flex: none; }
+.world-panel > .world-go { flex: none; display: flex; align-items: center; gap: .5rem 1rem; } .world-go .btn { flex: none; text-align: center; }
+@media (max-width: 900px) { .world-panel > .world-go { flex-direction: column-reverse; align-items: stretch; gap: .5rem; } }
 
 /* Aufgabe: passt neben den Editor in ein halbes Laptop-Fenster */
 .work { max-width: 800px; margin: auto; }
@@ -367,7 +368,7 @@ p code, li code, dd code, td code, legend code, .answer code { background: rgb(2
 
 /* Garderobe */
 .hero { display: block; width: 100%; }
-.world { position: relative; } .wardrobe { position: absolute; left: 14px; top: 10px; z-index: 3; display: flex; align-items: center; gap: .5rem; } .wardrobe .hero { width: 40px; margin: -10px 0 -4px; } .wardrobe em { font-style: normal; background: #e4483f; color: #fff; padding: .1rem .4rem; }
+.world { position: relative; } .map-tools { position: absolute; left: 14px; top: 10px; z-index: 3; display: flex; gap: .3rem; } .wardrobe { display: flex; align-items: center; gap: .5rem; } .wardrobe .hero { width: 40px; margin: -10px 0 -4px; } .wardrobe em { font-style: normal; background: #e4483f; color: #fff; padding: .1rem .4rem; }
 .stage-hero, .stage-pet { position: absolute; bottom: 22px; } .stage-hero { left: 50%; width: 132px; margin-left: -66px; } .stage-hero.new .hero { animation: pet-hop .4s steps(4); } .stage-pet { left: calc(50% + 74px); width: 80px; bottom: 28px; }
 .pet-scene .btn { position: absolute; right: 10px; top: 10px; }
 .closet { display: grid; gap: 1.1rem; }
@@ -463,3 +464,23 @@ p code, li code, dd code, td code, legend code, .answer code { background: rgb(2
 .sound-menu p { color: var(--on-dark-soft); font-size: .95rem; }
 .status .sound-menu .btn { background: var(--sun); padding: .5rem .9rem; margin: 4px; text-decoration: none; justify-self: start; }
 .sound-offer { position: absolute; right: 26px; top: 22px; z-index: 3; display: flex; flex-wrap: wrap; align-items: center; gap: .3rem .6rem; max-width: calc(100% - 52px); padding: .5rem .9rem; background: var(--navy); color: #fff; box-shadow: var(--window); }
+
+/* Kino: die Insel auf der Karte, das Zeichen an den Punkten und der Saal */
+.map-cinema { position: absolute; padding: 0; border: 0; background: none; } .world-map .map-cinema img { position: static; display: block; mask-image: none; } .map-cinema:hover img { transform: translateY(-4px); }
+@media (min-width: 1300px) and (min-height: 820px) { .to-cinema { display: none; } }
+.spot.film::after { content: ''; position: absolute; right: -12px; bottom: -12px; width: 24px; height: 24px; background: #a8323f; box-shadow: 0 0 0 3px var(--navy); }
+.spot.film::before { content: ''; position: absolute; right: -6px; bottom: -6px; width: 12px; height: 12px; background: #fff; clip-path: polygon(10% 0, 100% 50%, 10% 100%); z-index: 1; }
+.cinema { border: 0; padding: 0; width: min(900px, calc(100vw - 1.5rem)); max-height: calc(100dvh - 1.5rem); background: var(--navy); color: var(--on-dark); }
+.cinema::backdrop { background: rgb(20 35 63 / .72); } .cinema :focus-visible { outline-color: #fff; }
+.cinema header { position: sticky; top: 0; z-index: 1; display: flex; justify-content: space-between; align-items: center; gap: 1rem; padding: .5rem 1.1rem; background: #a8323f; } .cinema header h2 { font-size: 2.1rem; }
+.cinema section, .cinema-now { padding: 1.1rem; display: grid; grid-template-columns: minmax(0, 1fr); gap: .8rem; } .cinema section { padding-top: .4rem; }
+/* Vorhang links und rechts der Leinwand */
+.cinema-screen { padding: 0 clamp(14px, 4vw, 44px); background: repeating-linear-gradient(90deg, #a8323f 0 8px, #7c2230 8px 14px); }
+.cinema-screen video { display: block; width: 100%; max-height: calc(100dvh - 210px); aspect-ratio: 16 / 9; background: #000; }
+.cinema-title { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: .5rem 1rem; } .cinema-title p { color: var(--on-dark-soft); }
+.cinema-films { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 200px), 1fr)); gap: 1rem; }
+.cinema-films button { width: 100%; height: 100%; display: grid; align-content: start; text-align: left; padding: 0 0 .6rem; border: 0; background: var(--navy-light); color: #fff; } .cinema-films button:hover { background: #4b648c; } .cinema-films button[aria-pressed='true'] { box-shadow: 0 0 0 4px var(--sun); }
+.cinema-films img { width: 100%; height: auto; display: block; } .cinema-films b { font: 400 1.4rem/1.1 var(--display); padding: .6rem .7rem .15rem; } .cinema-films span { padding: 0 .7rem; color: var(--on-dark); font-size: .95rem; }
+.cinema-soon { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 230px), 1fr)); gap: 1rem 1.4rem; } .cinema-soon h4 { margin: 0 0 .2rem; font: 400 1.25rem/1.2 var(--display); color: var(--sun); } .cinema-soon li { color: var(--on-dark-soft); padding: .1rem 0; }
+.rail-steps .rail-film { width: auto; padding: 0 .7rem; background: #a8323f; color: #fff; } .rail-steps .rail-film:hover { background: #c23f4d; }
+.lookup > video { display: block; width: 100%; max-height: calc(100dvh - 7rem); aspect-ratio: 16 / 9; background: #000; }

@@ -2,7 +2,7 @@
 
 Eine Lernplattform auf Deutsch: In sechs Welten und 26 Aufgaben entsteht ein Pong mit Blazor, C# und MVVM. Den Rahmen bildet ein Auftrag mit acht Zielen: MVVM verstehen, die Architektur planen und das Spiel umsetzen. Die Aufgabenseite passt neben den Editor: Sie zeigt immer nur einen Schritt, Hilfe kommt in Stufen, und die Lösung steht zuletzt. Jede Aufgabe baut ein neues Teil in das Spiel auf der Seite «Mein Pong» ein. Die Startseite ist eine Inselkarte. Jede der sechs Welten endet mit einer Bossrunde, die alles nochmals abfragt und die nächste Brücke öffnet.
 
-Auf GitHub Pages gibt es keinen Server und kein Login: Der Fortschritt liegt nur im Browser der lernenden Person und lässt sich auf der Seite «Mein Pong» als Datei sichern.
+Auf GitHub Pages gibt es keinen Server und kein Login: Der Fortschritt liegt nur im Browser der lernenden Person. Auf dem eigenen Server (siehe `mac/README.md`) gehört er zum Konto und wird dort automatisch gespeichert.
 
 ## Starten
 
@@ -19,7 +19,7 @@ npm run build    # fertige Seite im Ordner dist
 
 1. Speichere das Video als `public/videos/<Aufgabe>.mp4`, zum Beispiel `2-3.mp4` für die Aufgabe in `src/content/courses/pong/2-3.yaml`. Die Nummern sind nur Namen, die Reihenfolge steht in `src/lib/worlds.ts`.
 2. Optional: ein Vorschaubild `2-3.jpg` und Untertitel `2-3.vtt` daneben legen.
-3. Pushen. Die Seite findet das Video beim Bauen von selbst.
+3. Pushen. Die Seite findet das Video beim Bauen von selbst. Es erscheint in der Aufgabe unter «Schauen», als Knopf beim Bauen, auf der Karte beim Punkt der Aufgabe und im Kino auf der Karte. Aufgaben ohne Video stehen im Kino als «Kommt noch».
 
 GitHub nimmt keine Dateien über 100 MB an, und die ganze Seite darf höchstens 1 GB gross sein.
 
