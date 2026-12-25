@@ -47,6 +47,9 @@ export const WORLDS: World[] = [
 ];
 
 export const worldOf = (task: string) => WORLDS.find((w) => w.tasks.includes(task))!;
+/** Die Welt, in der es weitergeht. Ist alles geschafft, bleibt es bei der letzten. */
+export const worldNow = (p: Pick<Progress, 'boss' | 'done'>) =>
+  (WORLDS.find((w) => !p.boss[w.nr] || w.tasks.some((t) => !p.done[t])) ?? WORLDS[WORLDS.length - 1]).nr;
 /** Welt 1 ist immer offen, jede weitere nach dem Boss davor oder wenn dort schon etwas geschafft ist. */
 export const worldOpen = (nr: number, p: Pick<Progress, 'boss' | 'done'>) =>
   nr === 1 || !!p.boss[nr - 1] || WORLDS.some((w) => w.nr >= nr && w.tasks.some((t) => p.done[t]));

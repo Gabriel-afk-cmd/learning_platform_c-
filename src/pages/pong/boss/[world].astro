@@ -11,7 +11,7 @@ const { world } = Astro.props;
 const entry = await getEntry('bosses', String(world.nr));
 if (!entry) throw new Error(`Für Welt ${world.nr} fehlt src/content/bosses/${world.nr}.yaml.`);
 ---
-<Base title={`Boss: ${world.boss}`} description={`Bossrunde von Welt ${world.nr}`} music="karte">
+<Base title={`Boss: ${world.boss}`} description={`Bossrunde von Welt ${world.nr}`} music="karte" world={world.nr}>
   <article class="work boss-page">
     <header class={`work-head island-${world.nr}`}><a class="btn quiet small" href={url()}>Zur Karte</a></header>
     <div class="frame">

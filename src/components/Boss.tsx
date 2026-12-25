@@ -28,7 +28,7 @@ export default function Boss({ world, name, taunt, questions, mapUrl, nextName }
 
   useEffect(() => { if (queue) head.current?.focus({ preventScroll: true }); }, [queue, won]);
 
-  function start() { setHits(0); setPick(null); setQueue(draw(questions)); play('monster'); setMusic('boss'); }
+  function start() { setHits(0); setPick(null); setQueue(draw(questions)); play('monster'); setMusic('boss', { world }); }
   function answer(i: number) {
     if (!q || pick !== null) return;
     setPick(i);

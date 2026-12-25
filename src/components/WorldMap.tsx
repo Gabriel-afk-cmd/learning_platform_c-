@@ -1,6 +1,6 @@
 import { useEffect, useLayoutEffect, useRef, useState } from 'react';
 import { PARTS, taskShare, type TaskMeta } from '../lib/progress';
-import { play } from '../lib/sound';
+import { play, setMusic } from '../lib/sound';
 import { useProgress } from '../lib/store';
 import { petSeat } from '../lib/pet';
 import { PetSprite } from './PetSprite';
@@ -101,7 +101,7 @@ export default function WorldMap({ tasks, images, bossUrl, gameUrl, petUrl, look
                           type="button" style={place(s.at)} aria-pressed={stop?.id === s.id}
                           className={`spot${s.done ? ' done' : ''}${s.id === next?.id ? ' next' : ''}${s.boss ? ' boss' : ''}`}
                           aria-label={`${s.boss ? '' : `Aufgabe ${i + 1}: `}${s.title}${s.done ? ', geschafft' : s.id === next?.id ? ', hier geht es weiter' : ''}`}
-                          onClick={() => { play('klick'); setPicked(s.id); }}
+                          onClick={() => { play('klick'); setPicked(s.id); setMusic('karte', { world: w.nr, sea: true }); }}
                         >{s.done ? '✓' : s.boss ? <Monster nr={w.nr} /> : i + 1}</button>
                       </li>
                     ))}

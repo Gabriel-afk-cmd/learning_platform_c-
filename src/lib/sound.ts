@@ -1,5 +1,6 @@
 import type { Audio } from './progress';
 import { getProgress, onProgress } from './store';
+import { worldNow } from './worlds';
 
 /**
  * Geräusche und Musik. Alles läuft über einen AudioContext: Geräusche liegen zusammen in `effekte.mp3`
@@ -7,7 +8,10 @@ import { getProgress, onProgress } from './store';
  * Fehlen die Dateien, piepst es wie früher, und die Musik bleibt aus.
  */
 export type Sfx = keyof typeof BEEPS;
-/** `aufgabe` ist die ruhige Fassung der Kartenmusik, zum Arbeiten und Nachlesen. */
+/**
+ * Jede Welt hat eigene Stücke: `karte-3.mp3` gehört zu Welt 3. Fehlt eines, läuft das ohne Nummer.
+ * `aufgabe` ist die ruhige Fassung der Kartenmusik, zum Arbeiten und Nachlesen.
+ */
 export type Track = 'karte' | 'boss' | 'aufgabe';
 
 /** Ersatztöne in Hertz, falls `effekte.mp3` fehlt */
@@ -22,7 +26,7 @@ const VARIED: Sfx[] = ['schlaeger', 'wand', 'treffer', 'miau', 'klick', 'stoff']
 
 /** Alle Angaben in Sekunden. Bei Musik läuft die Schleife von `start` bis `end`, davor und danach ist Reserve für das MP3-Format. */
 interface Cut { start: number; end: number }
-interface Plan { effekte: Record<Sfx, Cut>; musik: Record<Track | 'meer', Cut> }
+interface Plan { effekte: Record<Sfx, Cut>; musik: Record<string, Cut> }
 
 const FADE = 0.6;
 const PLACE = 'pong-quest-musik';
@@ -109,8 +113,9 @@ export function play(name: Sfx, delay = 0) {
 
 /** Ein laufendes Stück. `began` ist der Zeitpunkt, an dem es bei gleichem Tempo am Anfang gestanden wäre. */
 interface Playing { src: AudioBufferSourceNode; gain: GainNode; cut: Cut; began: number; rate: number }
-let wanted: { track: Track; sea: boolean } | null = null;
-let current: { track: Track; layers: Playing[] } | null = null;
+let wanted: { track: Track; world: number; sea: boolean } | null = null;
+/** `file` ist der Name der Datei, die wirklich läuft */
+let current: { file: string; layers: Playing[] } | null = null;
 let turn = 0;
 /** Solange ein Video läuft, schweigt die Musik. */
 let film = false;
@@ -150,20 +155,24 @@ async function update() {
   const mine = ++turn;
   const a = settings();
   const next = wanted && !film && a.on && a.music > 0 ? wanted : null;
-  if (current?.track === next?.track) return;
   if (!next) { savePlace(); return fadeOut(FADE); }
-  const [cuts, buffer, sea] = await Promise.all([loadPlan(), load(next.track), next.sea ? load('meer') : null]);
-  if (mine !== turn || !cuts || !buffer) return;
+  const cuts = await loadPlan();
+  if (mine !== turn || !cuts) return;
+  const own = `${next.track}-${next.world}`;
+  const file = cuts.musik[own] ? own : next.track;
+  if (current?.file === file) return;
+  const [buffer, sea] = await Promise.all([load(file), next.sea ? load('meer') : null]);
+  if (mine !== turn || !buffer) return;
   fadeOut(FADE);
-  const cut = cuts.musik[next.track];
-  const from = readPlace(next.track) % (cut.end - cut.start);
-  current = { track: next.track, layers: [layer(buffer, cut, 1, from)] };
+  const cut = cuts.musik[file];
+  const from = readPlace(file) % (cut.end - cut.start);
+  current = { file, layers: [layer(buffer, cut, 1, from)] };
   if (sea) current.layers.push(layer(sea, cuts.musik.meer, 0.5, 0));
 }
 
-/** Wählt die Musik der Seite. `null` macht sie aus, `later` wartet so viele Sekunden, etwa bis eine Fanfare vorbei ist. */
-export function setMusic(track: Track | null, { sea = false, later = 0 } = {}) {
-  const next = track && { track, sea };
+/** Wählt die Musik der Seite. Ohne `world` gilt die Welt, in der es weitergeht. `null` macht sie aus, `later` wartet so viele Sekunden, etwa bis eine Fanfare vorbei ist. */
+export function setMusic(track: Track | null, { world, sea = false, later = 0 }: { world?: number; sea?: boolean; later?: number } = {}) {
+  const next = track && { track, world: world ?? worldNow(getProgress()), sea };
   const mine = ++choice;
   if (!later) { wanted = next; void update(); return; }
   wanted = null;
@@ -180,21 +189,21 @@ export function hurry() {
   }
 }
 
-function readPlace(track: Track): number {
+function readPlace(file: string): number {
   try {
-    const s = JSON.parse(sessionStorage.getItem(PLACE) ?? 'null') as { track: Track; at: number; when: number } | null;
-    return s && s.track === track && Date.now() - s.when < RESUME ? s.at : 0;
+    const s = JSON.parse(sessionStorage.getItem(PLACE) ?? 'null') as { file: string; at: number; when: number } | null;
+    return s && s.file === file && Date.now() - s.when < RESUME ? s.at : 0;
   } catch { return 0; }
 }
 function savePlace() {
   if (!current) return;
-  try { sessionStorage.setItem(PLACE, JSON.stringify({ track: current.track, at: position(current.layers[0]), when: Date.now() })); } catch { /* fängt dann vorne an */ }
+  try { sessionStorage.setItem(PLACE, JSON.stringify({ file: current.file, at: position(current.layers[0]), when: Date.now() })); } catch { /* fängt dann vorne an */ }
 }
 
 /** Läuft auf jeder Seite einmal, siehe Base.astro. */
 export function startSound() {
-  const { musik } = document.documentElement.dataset;
-  if (musik) wanted = { track: musik === 'aufgabe' ? 'aufgabe' : 'karte', sea: musik === 'meer' };
+  const { musik, welt } = document.documentElement.dataset;
+  if (musik) wanted = { track: musik === 'aufgabe' ? 'aufgabe' : 'karte', world: Number(welt) || worldNow(getProgress()), sea: musik === 'meer' };
   const refresh = () => {
     applyVolume();
     // Ohne Ton wird gar nichts geladen
