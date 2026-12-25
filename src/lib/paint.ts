@@ -99,7 +99,7 @@ export function poster(ctx: CanvasRenderingContext2D, before: readonly PartId[],
   const say = (s: string, x: number, y: number, size = 64) => {
     ctx.font = `400 ${size}px "Jersey 10", monospace`; ctx.textAlign = 'center';
     const w = ctx.measureText(s).width + 36;
-    ctx.fillStyle = '#f5be2e'; ctx.fillRect(x - w / 2, y - size * 0.72, w, size); ctx.fillStyle = '#2b1710'; ctx.fillText(s, x, y);
+    ctx.fillStyle = '#ffd23f'; ctx.fillRect(x - w / 2, y - size * 0.72, w, size); ctx.fillStyle = '#14233f'; ctx.fillText(s, x, y);
   };
   if (part === 'serve') line(430, 250, 600, 250, 570, 225, 600, 250, 570, 275);
   if (part === 'bounce') line(400, 250, 540, 20, 750, 240, 540, 480);

@@ -1,8 +1,8 @@
 # Pong Quest
 
-Eine Lernplattform auf Deutsch: In einem Aufwärmen, vier Levels und 26 Aufgaben entsteht ein Pong mit Blazor, C# und MVVM. Den Rahmen bildet ein Auftrag mit acht Zielen: MVVM verstehen, die Architektur planen und das Spiel umsetzen. Die Aufgabenseite passt neben den Editor: Sie zeigt immer nur einen Schritt, Hilfe kommt in Stufen, und die Lösung steht zuletzt. Jede Aufgabe baut ein neues Teil in das Spiel auf der Startseite ein.
+Eine Lernplattform auf Deutsch: In sechs Welten und 26 Aufgaben entsteht ein Pong mit Blazor, C# und MVVM. Den Rahmen bildet ein Auftrag mit acht Zielen: MVVM verstehen, die Architektur planen und das Spiel umsetzen. Die Aufgabenseite passt neben den Editor: Sie zeigt immer nur einen Schritt, Hilfe kommt in Stufen, und die Lösung steht zuletzt. Jede Aufgabe baut ein neues Teil in das Spiel auf der Seite «Mein Pong» ein. Die Startseite ist eine Inselkarte. Fertig ist bisher Welt 1, die Aufgaben der anderen Welten kommen nach und nach auf die Karte.
 
-Es gibt keinen Server und kein Login. Der Fortschritt liegt nur im Browser der lernenden Person und lässt sich auf der Seite «Erfolge» als Datei sichern.
+Es gibt keinen Server und kein Login. Der Fortschritt liegt nur im Browser der lernenden Person und lässt sich auf der Seite «Mein Pong» als Datei sichern.
 
 ## Starten
 
@@ -28,6 +28,8 @@ GitHub nimmt keine Dateien über 100 MB an, und die ganze Seite darf höchstens 
 | Ordner | Inhalt |
 | --- | --- |
 | `src/content/courses/pong/` | eine Datei pro Aufgabe: Schritte, Bilder, Test |
+| `src/content/bosses/` | Fragen der Bossrunden, eine Datei pro Welt |
+| `src/lib/worlds.ts` | Welten, ihre Aufgaben und ihr Platz auf der Karte |
 | `src/content/levels/pong/` | Ziel und Tipp pro Level |
 | `src/content/theory/` | eine Datei pro Theorie-Thema |
 | `src/content/auftrag.yaml` | Ziele des Auftrags und die Aufgaben, die dazu gehören |
@@ -43,8 +45,9 @@ Bei Testfragen steht `ok: true` bei der richtigen Antwort. Die Seite verschiebt 
 ## Aufbau
 
 - `src/lib/progress.ts`: Punkte, Abzeichen, Lerntage und Spielteile, ohne Anzeige
-- `src/lib/game.ts`: Regeln des Spiels auf der Startseite
+- `src/lib/game.ts`: Regeln des Spiels auf «Mein Pong»
 - `src/lib/paint.ts`: Aussehen des Spiels und seiner Teile
+- `tools/karte.py`: zeichnet die Bilder der Inselkarte neu (`python tools/karte.py`, braucht Pillow)
 - `src/scripts/workspace.ts`: Ablauf der Aufgabenseite
 - `src/components/`: interaktive Teile in React
 - `src/pages/`: Seiten in Astro

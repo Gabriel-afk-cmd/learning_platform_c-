@@ -74,6 +74,7 @@ steps:
 
       Console.WriteLine(ball.X);
   check: 'Es erscheint 108: zweimal 4 Schritte weiter als 100.'
+experiment: baelle
 refs: []
 walkthrough:
 - text: Eine <b>Klasse</b> ist ein Bauplan. Sie beschreibt, was ein Ball hat.

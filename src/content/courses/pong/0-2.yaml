@@ -64,14 +64,15 @@ steps:
           return score >= 5;
       }
   check: Zuerst erscheint False, dann True.
+experiment: entscheiden
 refs: []
 walkthrough:
 - text: Mit <code>if</code> stellst du eine Frage. Nur bei Ja läuft der Code in den Klammern.
   scene:
     type: branch
     cond: 5 Punkte erreicht?
-    true: Links gewinnt!
-    false: Weiterspielen
+    yes: Links gewinnt!
+    no: Weiterspielen
 - text: Eine <b>Methode</b> ist ein Stück Code mit Namen. In die runden Klammern gibst du ihr, was sie braucht.
   scene:
     type: flow

@@ -1,10 +1,12 @@
 ---
 import { getCollection } from 'astro:content';
+import PongGame from '../components/PongGame';
 import Profile from '../components/Profile';
+import Subnav from '../components/Subnav.astro';
 import Base from '../layouts/Base.astro';
 import { getTaskMeta, getTopics } from '../lib/course';
 const goals = (await getCollection('goals')).map((g) => g.data);
 ---
-<Base title="Erfolge">
-  <div class="page"><h1>Erfolge</h1><Profile client:load tasks={await getTaskMeta()} topicCount={(await getTopics()).length} goals={goals} /></div>
+<Base title="Mein Pong">
+  <div class="page"><Subnav group="pong" /><h1>Mein Pong</h1><PongGame client:load /><Profile client:load tasks={await getTaskMeta()} topicCount={(await getTopics()).length} goals={goals} /></div>
 </Base>

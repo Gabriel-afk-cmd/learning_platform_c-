@@ -18,7 +18,7 @@ export default function Walkthrough({ slides }: { slides: Slide[] }) {
               <li key={k}><button type="button" aria-label={`Bild ${k + 1}`} aria-current={k === i ? 'step' : undefined} onClick={() => setI(k)} /></li>
             ))}
           </ol>
-          <button type="button" className="btn" onClick={() => setI(i + 1)} disabled={i === slides.length - 1}>Weiter</button>
+          <button type="button" className="btn quiet" onClick={() => setI(i + 1)} disabled={i === slides.length - 1}>Weiter</button>
         </div>
       </div>
     </div>

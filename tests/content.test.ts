@@ -1,6 +1,7 @@
 import { existsSync, readFileSync, readdirSync } from 'node:fs';
 import { expect, it } from 'vitest';
 import { LAB_TOPICS, PARTS } from '../src/lib/progress';
+import { WORLDS } from '../src/lib/worlds';
 
 const dir = 'src/content/courses/pong';
 const files = readdirSync(dir);
@@ -23,5 +24,12 @@ it('kennt alle Themen mit Übung', () => {
 it('verlinkt Ressourcen nur zu Themen, die es gibt', () => {
   for (const [, id] of readFileSync('src/content/resources.yaml', 'utf8').matchAll(/topic: ([\w-]+)/g)) {
     expect(id === 'mvvm' || existsSync(`src/content/theory/${id}.md`), id).toBe(true);
+  }
+});
+it('legt nur Aufgaben auf die Karte, die es gibt, jede mit einem Platz', () => {
+  for (const w of WORLDS) {
+    for (const id of w.tasks) expect(files, `Welt ${w.nr}`).toContain(`${id}.yaml`);
+    if (w.tasks.length > 0) expect(w.spots.length, `Welt ${w.nr}`).toBe(w.tasks.length + (w.boss ? 1 : 0));
+    if (w.boss) expect(existsSync(`src/content/bosses/${w.nr}.yaml`), `Boss ${w.nr}`).toBe(true);
   }
 });

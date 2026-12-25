@@ -17,6 +17,6 @@ export type Scene =
   | { type: 'tree'; root: string; items: { t: string; kids: string[]; c: Tone }[] };
 
 export interface Slide { text: string; scene: Scene }
-export interface Question { q: string; fixed?: boolean; options: { t: string; ok?: boolean; why: string }[] }
+export interface Question { q: string; code?: string; fixed?: boolean; options: { t: string; ok?: boolean; why: string }[] }
 export interface Check { t: string; sel: string; count?: number; prop?: string; is?: string; not?: string[]; at?: number; linked?: boolean }
 export interface LabData { task: string; start: string; solution: string; bootstrap?: boolean; widths?: boolean; checks: Check[] }

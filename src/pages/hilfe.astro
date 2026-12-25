@@ -1,5 +1,6 @@
 ---
 import { Code } from 'astro:components';
+import Subnav from '../components/Subnav.astro';
 import Base from '../layouts/Base.astro';
 import board from '../content/snippets/GameBoardComponent.razor.txt?raw';
 
@@ -51,6 +52,7 @@ const short = [
 ---
 <Base title="Hilfe">
   <div class="page">
+    <Subnav group="nachschlagen" />
     <h1>Hilfe</h1>
     <p class="lead">Lösungen für häufige Probleme, die richtigen Einstellungen und ein Plan, wenn die Zeit knapp wird.</p>
     <p class="refs"><a href="#probleme">Häufige Probleme</a><a href="#einrichten">Projekt einrichten</a><a href="#spielfeld">Code-Beispiel</a><a href="#zeit">Wenig Zeit</a></p>

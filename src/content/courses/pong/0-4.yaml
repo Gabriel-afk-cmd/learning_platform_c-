@@ -64,6 +64,7 @@ steps:
           Console.WriteLine(ball.X);
       }
   check: Die Zahlen steigen bis 50 und fallen danach wieder bis 0.
+experiment: schleife
 refs: []
 walkthrough:
 - text: Eine Liste hält viele Werte in einer Reihe. Gezählt wird ab 0.

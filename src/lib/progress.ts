@@ -13,14 +13,16 @@ export interface Progress {
   quiz: Record<string, { solved: boolean; firstTry: boolean }>;
   done: Record<string, string>;
   theory: Record<string, string>;
+  /** Gewonnene Bossrunden, nach Nummer der Welt */
+  boss: Record<string, string>;
   /** Lerntage als JJJJ-MM-TT, aufsteigend */
   days: string[];
 }
 
-export const POINTS = { perHour: 100, firstTry: 25, topic: 10 };
+export const POINTS = { perHour: 100, firstTry: 25, topic: 10, boss: 50 };
 
 export const emptyProgress = (): Progress => ({
-  version: 1, name: '', sound: false, steps: {}, quiz: {}, done: {}, theory: {}, days: [],
+  version: 1, name: '', sound: false, steps: {}, quiz: {}, done: {}, theory: {}, boss: {}, days: [],
 });
 
 export function dayKey(d: Date): string {
@@ -40,6 +42,7 @@ export function parseProgress(raw: unknown): Progress | null {
   p.sound = raw.sound === true;
   p.done = strings(raw.done);
   p.theory = strings(raw.theory);
+  p.boss = strings(raw.boss);
   for (const [id, v] of Object.entries(isRecord(raw.steps) ? raw.steps : {})) {
     if (Array.isArray(v)) p.steps[id] = v.filter((n): n is number => Number.isInteger(n));
   }
@@ -90,6 +93,11 @@ export function toggleTopic(p: Progress, id: string, now: Date): Progress {
   return touchDay({ ...p, theory }, now);
 }
 
+export function winBoss(p: Progress, world: number, now: Date): Progress {
+  if (p.boss[world]) return p;
+  return touchDay({ ...p, boss: { ...p.boss, [world]: now.toISOString() } }, now);
+}
+
 /** Themen mit Übung. Der Test vergleicht die Liste mit den Dateien in src/content/theory. */
 export const LAB_TOPICS = ['bootstrap', 'css', 'formulare', 'html-elemente', 'html-klassen', 'layout', 'responsive', 'textformatierung'];
 
@@ -102,7 +110,7 @@ export function taskPoints(p: Progress, t: TaskMeta): number {
 
 export function points(p: Progress, tasks: TaskMeta[]): number {
   const fromTasks = tasks.filter((t) => p.done[t.id]).reduce((sum, t) => sum + taskPoints(p, t), 0);
-  return fromTasks + Object.keys(p.theory).length * POINTS.topic;
+  return fromTasks + Object.keys(p.theory).length * POINTS.topic + Object.keys(p.boss).length * POINTS.boss;
 }
 
 const DAY = 86_400_000;
@@ -167,6 +175,7 @@ const dayDone = (day: number) => (p: Progress, tasks: TaskMeta[]) => {
 export const BADGES: Badge[] = [
   { id: 'start', name: 'Münze eingeworfen', text: 'Erste Aufgabe geschafft', earned: (p, t) => t.some((x) => p.done[x.id]) },
   { id: 'day0', name: 'Aufgewärmt', text: 'Aufwärmen abgeschlossen', earned: dayDone(0) },
+  { id: 'boss1', name: 'Fehlerfrei', text: 'Den Tippfehler besiegt', earned: (p) => !!p.boss['1'] },
   { id: 'class', name: 'Baumeister', text: 'Erste eigene Klassen gebaut', earned: (p) => !!p.done['2-1'] },
   { id: 'ball', name: 'Er fliegt!', text: 'Der Ball bewegt sich im Browser', earned: (p) => !!p.done['3-3'] },
   { id: 'day1', name: 'Architekt', text: 'Level 1 abgeschlossen', earned: dayDone(1) },

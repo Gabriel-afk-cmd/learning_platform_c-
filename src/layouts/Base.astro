@@ -4,19 +4,21 @@ import '@fontsource/atkinson-hyperlegible/400.css';
 import '@fontsource/atkinson-hyperlegible/700.css';
 import '@fontsource/jetbrains-mono/400.css';
 import '@fontsource/jetbrains-mono/700.css';
-import '@fontsource/righteous/400.css';
+import '@fontsource/jersey-15/400.css';
 import '../styles/global.css';
 import Status from '../components/Status';
 import { SITE } from '../config';
-import { getTaskMeta } from '../lib/course';
 import { url } from '../lib/paths';
 
 interface Props { title?: string; description?: string }
 const { title, description = SITE.description } = Astro.props;
-const tasks = await getTaskMeta();
-const nav = [['', 'Kurs'], ['auftrag', 'Auftrag'], ['theorie', 'Theorie'], ['hilfe', 'Hilfe'], ['erfolge', 'Erfolge']];
+const nav = [
+  { to: '', label: 'Karte', also: ['pong'] },
+  { to: 'theorie', label: 'Nachschlagen', also: ['begriffe', 'hilfe'] },
+  { to: 'erfolge', label: 'Mein Pong', also: ['auftrag'] },
+];
 const here = Astro.url.pathname;
-const active = (p: string) => (p ? here.startsWith(url(p)) || (p === 'theorie' && here.startsWith(url('begriffe'))) : here === url() || here.startsWith(url('pong')));
+const active = (n: (typeof nav)[number]) => (n.to ? here.startsWith(url(n.to)) : here === url()) || n.also.some((p) => here.startsWith(url(p)));
 ---
 <!doctype html>
 <html lang="de-CH">
@@ -25,20 +27,20 @@ const active = (p: string) => (p ? here.startsWith(url(p)) || (p === 'theorie' &
     <meta name="viewport" content="width=device-width, initial-scale=1" />
     <title>{title ? `${title} | ${SITE.name}` : SITE.name}</title>
     <meta name="description" content={description} />
-    <meta name="theme-color" content="#f5be2e" />
+    <meta name="theme-color" content="#14233f" />
     <link rel="icon" href={url('favicon.svg')} type="image/svg+xml" />
   </head>
   <body>
     <a class="skip" href="#inhalt">Zum Inhalt</a>
     <header class="top">
       <a class="logo" href={url()}>
-        <svg viewBox="0 0 28 20" aria-hidden="true"><rect width="28" height="20" rx="4" fill="#10292b" /><rect x="3" y="4" width="2.5" height="8" fill="#ff7d6b" /><rect x="22.500" y="8" width="2.5" height="8" fill="#63d6b0" /><rect x="12.500" y="8.500" width="3" height="3" fill="#ffb02e" /></svg>
+        <svg viewBox="0 0 28 20" aria-hidden="true"><rect width="28" height="20" fill="#1f6fa8" /><rect x="3" y="4" width="3" height="8" fill="#fff" /><rect x="22" y="8" width="3" height="8" fill="#fff" /><rect x="12" y="8" width="4" height="4" fill="#ffd23f" /></svg>
         <span>{SITE.name}</span>
       </a>
       <nav aria-label="Hauptmenü">
-        {nav.map(([p, label]) => <a href={url(p)} aria-current={active(p) ? 'page' : undefined}>{label}</a>)}
+        {nav.map((n) => <a href={url(n.to)} aria-current={active(n) ? 'page' : undefined}>{n.label}</a>)}
       </nav>
-      <Status client:load tasks={tasks} />
+      <Status client:load />
     </header>
     <main id="inhalt"><slot /></main>
     <script>import '../scripts/copy';</script>

@@ -1,6 +1,7 @@
 ---
 import GoalMeter from '../components/GoalMeter';
 import Resources from '../components/Resources.astro';
+import Subnav from '../components/Subnav.astro';
 import Base from '../layouts/Base.astro';
 import { getMission, getResources, getTasks } from '../lib/course';
 import { refUrl, taskUrl, url } from '../lib/paths';
@@ -14,6 +15,7 @@ const groups = [...new Set(resources.map((r) => r.group))];
 ---
 <Base title="Auftrag" description="Die Ziele des Kurses und alle Links zum Nachlesen.">
   <div class="page">
+    <Subnav group="pong" />
     <h1>Dein Auftrag</h1>
     <p class="lead">Lerne MVVM kennen, und baue damit dein eigenes Spiel. Diese acht Ziele führen dich durch den ganzen Kurs.</p>
     <p class="refs"><a href="#ziele">Ziele</a><a href="#vorgehen">Vorgehen</a><a href="#ressourcen">Ressourcen</a></p>

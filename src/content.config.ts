@@ -8,6 +8,8 @@ const scene = z.custom<Scene>((v) => SCENES.includes((v as Scene | undefined)?.t
 
 const question = z.object({
   q: z.string(),
+  /** Ein Stück C#, das zur Frage gehört */
+  code: z.string().optional(),
   /** true: Antworten behalten ihre Reihenfolge */
   fixed: z.boolean().optional(),
   options: z.array(z.object({ t: z.string(), ok: z.boolean().optional(), why: z.string() }))
@@ -55,6 +57,8 @@ export const collections = {
       hours: z.number(),
       steps: z.array(step).min(1),
       note: z.string().optional(),
+      /** Kleines Experiment unter «Schauen», siehe Experiment.tsx */
+      experiment: z.enum(['werte', 'entscheiden', 'baelle', 'schleife']).optional(),
       refs: z.array(z.object({ to: z.string(), label: z.string() })),
       walkthrough: z.array(z.object({ text: z.string(), scene })),
       quiz: z.array(question).min(1),
@@ -71,6 +75,11 @@ export const collections = {
   quizzes: defineCollection({
     loader: glob({ pattern: '*.yaml', base: './src/content/quizzes' }),
     schema: z.object({ title: z.string(), questions: z.array(question) }),
+  }),
+  /** Fragen für die Bossrunden, eine Datei pro Welt */
+  bosses: defineCollection({
+    loader: glob({ pattern: '*.yaml', base: './src/content/bosses' }),
+    schema: z.object({ questions: z.array(question).min(5) }),
   }),
   glossary: defineCollection({
     loader: file('./src/content/glossary.yaml'),

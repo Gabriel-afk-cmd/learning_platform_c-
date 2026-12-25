@@ -1,0 +1,23 @@
+---
+import type { GetStaticPaths } from 'astro';
+import { getEntry } from 'astro:content';
+import Boss from '../../../components/Boss';
+import Base from '../../../layouts/Base.astro';
+import { url } from '../../../lib/paths';
+import { WORLDS } from '../../../lib/worlds';
+
+export const getStaticPaths = (() => WORLDS.filter((w) => w.boss).map((w) => ({ params: { world: String(w.nr) }, props: { world: w } }))) satisfies GetStaticPaths;
+const { world } = Astro.props;
+const entry = await getEntry('bosses', String(world.nr));
+if (!entry) throw new Error(`Für Welt ${world.nr} fehlt src/content/bosses/${world.nr}.yaml.`);
+---
+<Base title={`Boss: ${world.boss}`} description={`Bossrunde von Welt ${world.nr}`}>
+  <article class="work boss-page">
+    <header class={`work-head island-${world.nr}`}><a class="btn quiet small" href={url()}>Zur Karte</a></header>
+    <div class="frame">
+      <p class="crumb">Welt {world.nr}: {world.name}</p>
+      <h1>Boss: {world.boss}</h1>
+      <Boss client:load world={world.nr} name={world.boss!} questions={entry.data.questions} mapUrl={url()} nextName={WORLDS.find((w) => w.nr === world.nr + 1)?.name} />
+    </div>
+  </article>
+</Base>

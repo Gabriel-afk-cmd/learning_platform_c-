@@ -1,5 +1,6 @@
 import { describe, expect, it } from 'vitest';
-import { BADGES, canFinish, emptyProgress, finishTask, parseProgress, points, solveQuiz, streak, toggleStep, toggleTopic, unlockedParts, type TaskMeta } from '../src/lib/progress';
+import { BADGES, canFinish, emptyProgress, finishTask, parseProgress, points, solveQuiz, streak, toggleStep, toggleTopic, unlockedParts, winBoss, type TaskMeta } from '../src/lib/progress';
+import { worldOpen } from '../src/lib/worlds';
 
 const now = new Date(2026, 11, 23, 12);
 const task: TaskMeta = { id: '1-1', title: 'A', day: 1, hours: 2, steps: 2 };
@@ -48,5 +49,20 @@ describe('Sicherung', () => {
     expect(parseProgress([])).toBeNull();
     const p = parseProgress({ version: 1, name: 5, done: { '1-1': 3 }, steps: { a: 'x', b: [1, 'y'] }, days: ['gestern'] })!;
     expect(p).toEqual({ ...emptyProgress(), steps: { b: [1] } });
+  });
+});
+
+describe('Bossrunde', () => {
+  it('öffnet die nächste Welt und zählt nur einmal', () => {
+    const won = winBoss(emptyProgress(), 1, now);
+    expect(worldOpen(2, {})).toBe(false);
+    expect(worldOpen(2, won.boss)).toBe(true);
+    expect(worldOpen(3, won.boss)).toBe(false);
+    expect(winBoss(won, 1, now)).toBe(won);
+    expect(points(won, tasks)).toBe(50);
+  });
+  it('lädt einen alten Spielstand ohne Bosse', () => {
+    const { boss: _, ...old } = finishTask(ready(), task, now);
+    expect(parseProgress(old)).toEqual({ ...old, boss: {} });
   });
 });

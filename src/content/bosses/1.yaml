@@ -1,0 +1,140 @@
+# Welt 1. Pro Runde kommen fünf dieser Fragen, in zufälliger Reihenfolge.
+questions:
+- q: Diese Zeile gibt einen Fehler. Was fehlt?
+  code: int score = 3
+  options:
+  - t: Der Strichpunkt am Ende
+    ok: true
+    why: Genau. Jede Anweisung endet mit einem Strichpunkt.
+  - t: Anführungszeichen um die 3
+    why: Anführungszeichen braucht nur Text. Die 3 ist eine Zahl.
+  - t: Ein $ am Anfang
+    why: Das $ steht nur vor einem Text, in den du Variablen einsetzt.
+- q: Was erscheint im Terminal?
+  code: |-
+    int score = 2;
+    score += 3;
+    Console.WriteLine(score);
+  options:
+  - t: '5'
+    ok: true
+    why: Richtig. += zählt zum alten Wert dazu.
+  - t: '3'
+    why: Das wäre so bei score = 3. Mit += kommt 3 dazu.
+  - t: '23'
+    why: Zahlen werden addiert, nicht aneinandergehängt.
+- q: Was erscheint im Terminal?
+  code: |-
+    int score = 5;
+
+    if (score > 5)
+    {
+        Console.WriteLine("Gewonnen");
+    }
+    else
+    {
+        Console.WriteLine("Weiter");
+    }
+  options:
+  - t: Weiter
+    ok: true
+    why: Genau. 5 ist nicht grösser als 5. Für «mindestens 5» brauchst du >=.
+  - t: Gewonnen
+    why: Das Zeichen > heisst «grösser als». 5 ist nicht grösser als 5.
+  - t: Beides
+    why: Es läuft immer nur einer der zwei Teile.
+- q: Hier hat sich ein Fehler eingeschlichen. Was erscheint?
+  code: |-
+    int score = 3;
+    Console.WriteLine("{score} Punkte");
+  options:
+  - t: '{score} Punkte'
+    ok: true
+    why: Richtig. Ohne $ vor dem Text setzt C# den Wert nicht ein.
+  - t: 3 Punkte
+    why: Dafür müsste ein $ vor dem Anführungszeichen stehen.
+  - t: Nichts
+    why: Der Code läuft. Er gibt den Text genau so aus, wie er dasteht.
+- q: Was erscheint im Terminal?
+  code: |-
+    Console.WriteLine(IsWall(50));
+
+    bool IsWall(int x)
+    {
+        return x >= 50;
+    }
+  options:
+  - t: 'True'
+    ok: true
+    why: Genau. 50 ist grösser oder gleich 50.
+  - t: 'False'
+    why: Das >= schliesst die 50 mit ein.
+  - t: '50'
+    why: Vor der Methode steht bool. Sie antwortet also mit ja oder nein.
+- q: Was erscheint im Terminal?
+  code: |-
+    Ball a = new Ball();
+    Ball b = new Ball();
+    a.X = 10;
+    b.X = 20;
+    a.X = 5;
+    Console.WriteLine(b.X);
+  options:
+  - t: '20'
+    ok: true
+    why: Richtig. a und b sind zwei Bälle mit eigenen Werten.
+  - t: '5'
+    why: Die 5 gehört zu Ball a. Ausgegeben wird b.
+  - t: '10'
+    why: Die 10 stand einmal in Ball a. Ausgegeben wird b.
+- q: Welche Zeile baut einen echten Ball?
+  options:
+  - t: <code>Ball ball = new Ball();</code>
+    ok: true
+    why: Genau. Mit new entsteht ein Objekt.
+  - t: <code>public class Ball</code>
+    why: Das ist der Anfang vom Bauplan. Ein Ball entsteht erst mit new.
+  - t: <code>ball.Move();</code>
+    why: Damit fliegt ein Ball, den es schon gibt.
+- q: Was erscheint im Terminal?
+  code: |-
+    List<int> choices = new() { 3, 5, 10 };
+    Console.WriteLine(choices[2]);
+  options:
+  - t: '10'
+    ok: true
+    why: Richtig. Gezählt wird ab 0, also ist 2 die dritte Stelle.
+  - t: '5'
+    why: Die 5 steht an Stelle 1, weil ab 0 gezählt wird.
+  - t: '2'
+    why: Die 2 ist die Stelle, nicht der Wert.
+- q: Welche Zahlen erscheinen?
+  code: |-
+    for (int i = 0; i < 3; i++)
+    {
+        Console.WriteLine(i);
+    }
+  options:
+  - t: 0, 1, 2
+    ok: true
+    why: Genau. Bei 3 stimmt i < 3 nicht mehr, und die Schleife hört auf.
+  - t: 1, 2, 3
+    why: i startet bei 0, nicht bei 1.
+  - t: 0, 1, 2, 3
+    why: Das wäre so bei i <= 3.
+- q: Move() erhöht X um SpeedX. Was erscheint?
+  code: |-
+    Ball ball = new Ball();
+    ball.X = 40;
+    ball.SpeedX = -10;
+    ball.Move();
+    ball.Move();
+    Console.WriteLine(ball.X);
+  options:
+  - t: '20'
+    ok: true
+    why: Richtig. Minus heisst zurück, und das zweimal.
+  - t: '60'
+    why: Das Tempo ist negativ. Der Ball fliegt zurück.
+  - t: '30'
+    why: Move() wird zweimal aufgerufen, nicht nur einmal.

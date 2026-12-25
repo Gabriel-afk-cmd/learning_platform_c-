@@ -1,11 +1,13 @@
 ---
 import { getCollection } from 'astro:content';
+import Subnav from '../components/Subnav.astro';
 import Base from '../layouts/Base.astro';
 const NAMES = { view: 'View', vm: 'ViewModel', model: 'Model', all: 'Überall' };
 const terms = await getCollection('glossary');
 ---
 <Base title="Begriffe">
   <div class="page wide">
+    <Subnav group="nachschlagen" />
     <h1>Begriffe</h1>
     <p class="lead">Die wichtigsten Wörter aus dem Kurs, kurz erklärt. Die Farbe zeigt, zu welchem Teil sie gehören.</p>
     <dl class="gloss">

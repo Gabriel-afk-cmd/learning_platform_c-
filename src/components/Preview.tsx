@@ -8,11 +8,11 @@ const COLS = 8;
 const ROWS = 5;
 const ALL = COLS * ROWS;
 const SIZE = FIELD.width / COLS;
-/** Feste, gut verteilte Reihenfolge, in der die Steine verschwinden */
+/** Feste, gut verteilte Reihenfolge, in der die Wolken verschwinden */
 const ORDER = Array.from({ length: ALL }, (_, i) => (i * 17 + 5) % ALL);
-const STONE = ['#c63a22', '#d8591f', '#a92f1c'];
+const STONE = ['#ffffff', '#eaf3fa', '#d8e6f2'];
 
-/** Kleiner Bildschirm in der Aufgabe: Unter den Steinen steckt das neue Spielteil. Jeder Schritt räumt Steine weg. */
+/** Kleiner Bildschirm in der Aufgabe: Unter den Wolken steckt das neue Spielteil. Jeder Schritt schiebt Wolken weg. */
 export default function Preview({ task }: { task: TaskMeta }) {
   const share = taskShare(useProgress(), task);
   const canvas = useRef<HTMLCanvasElement>(null);
@@ -36,8 +36,8 @@ export default function Preview({ task }: { task: TaskMeta }) {
         const x = (n % COLS) * SIZE, y = Math.floor(n / COLS) * SIZE;
         ctx.fillStyle = STONE[(n * 7) % 3];
         ctx.fillRect(x, y, SIZE, SIZE);
-        ctx.fillStyle = 'rgb(255 255 255 / .22)'; ctx.fillRect(x, y, SIZE - 8, 10);
-        ctx.fillStyle = 'rgb(0 0 0 / .35)'; ctx.fillRect(x, y + SIZE - 8, SIZE, 8); ctx.fillRect(x + SIZE - 8, y, 8, SIZE);
+        ctx.fillStyle = 'rgb(255 255 255 / .6)'; ctx.fillRect(x, y, SIZE - 8, 10);
+        ctx.fillStyle = 'rgb(47 90 140 / .22)'; ctx.fillRect(x, y + SIZE - 8, SIZE, 8); ctx.fillRect(x + SIZE - 8, y, 8, SIZE);
       }
     };
     draw();

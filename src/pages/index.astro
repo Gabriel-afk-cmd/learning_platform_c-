@@ -1,26 +1,15 @@
 ---
-import { getCollection } from 'astro:content';
-import CourseMap from '../components/CourseMap';
-import Hero from '../components/Hero';
-import PongGame from '../components/PongGame';
+import WorldMap from '../components/WorldMap';
 import Base from '../layouts/Base.astro';
 import { findVideo, getTaskMeta } from '../lib/course';
 import { taskUrl, url } from '../lib/paths';
+import { WORLDS } from '../lib/worlds';
 
-const levels = (await getCollection('levels')).map((l) => l.data).sort((a, b) => a.day - b.day)
-  .map(({ day, title, short, goal }) => ({ day, title, short, goal }));
-const tasks = (await getTaskMeta()).map((t) => ({ ...t, url: taskUrl(t.id), video: findVideo(t.id) !== null }));
+const onMap = new Set(WORLDS.flatMap((w) => w.tasks));
+const tasks = (await getTaskMeta()).filter((t) => onMap.has(t.id)).map((t) => ({ ...t, url: taskUrl(t.id), video: findVideo(t.id) !== null }));
+for (const id of onMap) if (!tasks.some((t) => t.id === id)) throw new Error(`worlds.ts: Die Aufgabe ${id} gibt es nicht.`);
 ---
 <Base>
-  <div class="home">
-    <div class="home-top">
-      <PongGame client:load />
-      <div class="home-text">
-        <h1>Bau dein eigenes Pong</h1>
-        <Hero client:load tasks={tasks} profileUrl={url('erfolge')} />
-        <p class="aside">Alles, was du hier lernst, gehört zu den <a href={url('auftrag')}>acht Zielen deines Auftrags</a>.</p>
-      </div>
-    </div>
-    <CourseMap client:load levels={levels} tasks={tasks} />
-  </div>
+  <h1 class="sr">Bau dein eigenes Pong: die Karte</h1>
+  <WorldMap client:load tasks={tasks} images={url('karte/x.png').replace('x.png', '')} bossUrl={url('pong/boss')} />
 </Base>

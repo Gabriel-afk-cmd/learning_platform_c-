@@ -57,6 +57,7 @@ steps:
 
       Console.WriteLine($"{scoreLeft} : {scoreRight}");
   check: 'Im Terminal steht «3 : 1». Ändere eine Zahl und starte nochmals.'
+experiment: werte
 refs: []
 walkthrough:
 - text: Ein Programm ist eine Liste von Anweisungen. Der Computer liest sie von oben nach unten.
