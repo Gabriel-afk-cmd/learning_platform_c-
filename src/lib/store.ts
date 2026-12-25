@@ -34,6 +34,13 @@ export function setProgress(change: (p: Progress) => Progress): Progress {
   return next;
 }
 
+/** Entfernt den Fortschritt aus diesem Browser. */
+export function clearProgress() {
+  memory = null;
+  if (!blocked) { try { localStorage.removeItem(KEY); } catch { blocked = true; } }
+  window.dispatchEvent(new Event(CHANGE));
+}
+
 export const canSave = () => { if (typeof window === 'undefined') return true; readRaw(); return !blocked; };
 
 /** Ruft `cb` bei jeder Änderung auf, auch aus einem anderen Tab. */

@@ -1,0 +1,61 @@
+<!doctype html>
+<html lang="de-CH">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Anmelden | Pong Quest</title>
+    <style>
+      :root { --navy: #14233f; --sun: #ffd23f; }
+      * { box-sizing: border-box; }
+      body { margin: 0; min-height: 100vh; display: grid; place-items: center; padding: 2rem 1.5rem; background: #1f6fa8; color: var(--navy); font: 1.0625rem/1.5 system-ui, sans-serif; }
+      main { width: 100%; max-width: 23rem; background: #f6faff; padding: 1.75rem; box-shadow: 0 0 0 4px var(--navy), 0 0 0 8px #fff, 0 0 0 12px var(--navy); }
+      svg { width: 56px; display: block; margin-bottom: .75rem; }
+      h1 { margin: 0 0 1.25rem; font-size: 1.7rem; line-height: 1.15; }
+      label { display: block; font-weight: 700; margin-bottom: 1rem; }
+      input { display: block; width: 100%; margin-top: .3rem; padding: .6rem .7rem; font: inherit; color: inherit; background: #fff; border: 3px solid var(--navy); border-radius: 0; }
+      button { width: 100%; padding: .7rem; font: inherit; font-weight: 700; color: inherit; background: var(--sun); border: 3px solid var(--navy); cursor: pointer; }
+      button:disabled { opacity: .6; cursor: default; }
+      :focus-visible { outline: 3px solid #1f6fa8; outline-offset: 3px; }
+      [role=alert] { margin: 1rem 0 0; color: #a82a36; font-weight: 700; }
+      [role=alert]:empty { display: none; }
+    </style>
+  </head>
+  <body>
+    <main>
+      <svg viewBox="0 0 28 20" aria-hidden="true"><rect width="28" height="20" fill="#1f6fa8" /><rect x="3" y="4" width="3" height="8" fill="#fff" /><rect x="22" y="8" width="3" height="8" fill="#fff" /><rect x="12" y="8" width="4" height="4" fill="#ffd23f" /></svg>
+      <h1>Bei Pong Quest anmelden</h1>
+      <form>
+        <label>Benutzername<input name="username" autocomplete="username" autocapitalize="none" spellcheck="false" required autofocus /></label>
+        <label>Passwort<input name="password" type="password" autocomplete="current-password" required /></label>
+        <button>Anmelden</button>
+        <p role="alert"></p>
+      </form>
+    </main>
+    <script>
+      const form = document.querySelector('form');
+      const note = document.querySelector('[role=alert]');
+      const button = document.querySelector('button');
+      form.addEventListener('submit', async (e) => {
+        e.preventDefault();
+        note.textContent = '';
+        button.disabled = true;
+        try {
+          const res = await fetch('/api/auth/sign-in/username', {
+            method: 'POST', headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({ username: form.username.value.trim(), password: form.password.value }),
+          });
+          if (res.ok) {
+            // Nur Adressen dieser Seite, damit ein Link nicht auf eine fremde Seite weiterleitet.
+            const next = new URL(new URLSearchParams(location.search).get('weiter') || '/', location.origin);
+            location.replace(next.origin === location.origin ? next.pathname + next.search : '/');
+            return;
+          }
+          note.textContent = res.status === 429 ? 'Zu viele Versuche. Warte 15 Minuten und probier es dann nochmals.'
+            : res.status < 500 ? 'Benutzername oder Passwort stimmt nicht.' : 'Der Server hat gerade ein Problem. Probier es später nochmals.';
+        } catch { note.textContent = 'Der Server ist nicht erreichbar. Prüfe deine Internetverbindung.'; }
+        button.disabled = false;
+        form.password.focus();
+      });
+    </script>
+  </body>
+</html>

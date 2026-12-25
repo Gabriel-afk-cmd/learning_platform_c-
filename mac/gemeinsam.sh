@@ -19,6 +19,7 @@ seite_bauen() {
   npm ci --no-fund --no-audit
   npm test
   BASE_PATH=/ PUBLIC_SYNC=1 npm run build
+  (cd server && npm ci --no-fund --no-audit && npm test)
   mkdir -p "$APP/data"
   chmod 700 "$APP" "$APP/data"
   rm -rf "$APP/site.neu"
@@ -27,15 +28,18 @@ seite_bauen() {
   if [ -d "$APP/site" ]; then mv "$APP/site" "$APP/site.alt"; fi
   mv "$APP/site.neu" "$APP/site"
   rm -rf "$APP/site.alt"
-  cp server/server.mjs "$APP/server.mjs"
+  rm -rf "$APP/server.neu"
+  cp -R server "$APP/server.neu"
+  rm -rf "$APP/server"
+  mv "$APP/server.neu" "$APP/server"
 }
 
-# Ohne Tailscale-Konto muss der Server 403 antworten: Er läuft, und er lässt niemanden hinein.
+# Ohne Login muss der Server 401 antworten: Er läuft, und er lässt niemanden hinein.
 server_pruefen() {
   local code=""
   for _ in 1 2 3 4 5 6 7 8 9 10; do
     code="$(curl -s -o /dev/null -w '%{http_code}' "http://127.0.0.1:$PORT/" || true)"
-    if [ "$code" = 403 ]; then echo "Server läuft und ist ohne Konto gesperrt."; return; fi
+    if [ "$code" = 401 ]; then echo "Server läuft und ist ohne Login gesperrt."; return; fi
     sleep 1
   done
   fehler "Der Server antwortet nicht wie erwartet (Code $code). Schau in $APP/server.log."

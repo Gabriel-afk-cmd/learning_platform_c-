@@ -1,0 +1,14 @@
+{
+  "name": "pong-quest-server",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "test": "node --test"
+  },
+  "engines": {
+    "node": ">=22.23.4"
+  },
+  "dependencies": {
+    "better-auth": "1.7.32"
+  }
+}

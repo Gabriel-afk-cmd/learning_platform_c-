@@ -30,10 +30,14 @@ export default function Profile({ tasks, topicCount, goals }: { tasks: TaskMeta[
   return (
     <>
       <section className="sheet">
-        <h2>Dein Name</h2>
-        <label className="field">So begrüsst dich die Seite. {SYNC ? 'Der Name wird mit deinem Fortschritt gespeichert.' : 'Der Name bleibt in diesem Browser.'}
-          <input type="text" maxLength={20} autoComplete="off" value={p.name} onChange={(e) => setProgress((x) => ({ ...x, name: e.target.value }))} />
-        </label>
+        {SYNC ? <h2>Dein Stand</h2> : (
+          <>
+            <h2>Dein Name</h2>
+            <label className="field">So begrüsst dich die Seite. Der Name bleibt in diesem Browser.
+              <input type="text" maxLength={20} autoComplete="off" value={p.name} onChange={(e) => setProgress((x) => ({ ...x, name: e.target.value }))} />
+            </label>
+          </>
+        )}
         <p className="tally"><span><b>{points(p, tasks)}</b> Punkte</span><span><b>{done}</b> von {tasks.length} Aufgaben</span><span><b>{Object.keys(p.theory).length}</b> von {topicCount} Themen</span><span><b>{streak(p, new Date())}</b> Lerntage in Folge</span></p>
       </section>
       <section>

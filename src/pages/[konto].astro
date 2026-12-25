@@ -1,0 +1,10 @@
+---
+import Account from '../components/Account';
+import Base from '../layouts/Base.astro';
+import { SYNC } from '../lib/sync';
+// Konten gibt es nur auf dem eigenen Server. Auf GitHub Pages entsteht die Seite nicht.
+export const getStaticPaths = () => (SYNC ? [{ params: { konto: 'konto' } }] : []);
+---
+<Base title="Konto">
+  <div class="page"><h1>Konto</h1><Account client:load /></div>
+</Base>

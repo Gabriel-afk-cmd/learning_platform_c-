@@ -50,7 +50,7 @@ Bei Testfragen steht `ok: true` bei der richtigen Antwort. Die Seite verschiebt 
 - `tools/loesungen.py`: baut das Pong aus allen Lösungen im Kurs und kompiliert nach jedem Schritt (`python tools/loesungen.py <leerer Ordner>`, braucht PyYAML und das .NET SDK). Nach jeder Änderung an einer Lösung ausführen.
 - `src/lib/store.ts`: einzige Stelle, die den Fortschritt liest und speichert
 - `src/lib/sync.ts`: Abgleich mit dem eigenen Server, nur mit `PUBLIC_SYNC=1` gebaut
-- `server/server.mjs`: Webserver für den Betrieb zu Hause, mit Zugriffsliste und Spielständen
+- `server/server.mjs`: Webserver für den Betrieb zu Hause, mit Login, Fotos und Spielständen (eigene Pakete, Tests mit `npm test` im Ordner `server`)
 - `src/components/experiments/`: Experimente unter «Schauen»
 - `src/scripts/workspace.ts`: Ablauf der Aufgabenseite
 - `src/components/`: interaktive Teile in React
@@ -60,6 +60,6 @@ Bei Testfragen steht `ok: true` bei der richtigen Antwort. Die Seite verschiebt 
 
 **GitHub Pages:** In den Repository-Einstellungen unter «Pages» als Quelle «GitHub Actions» wählen. Danach baut und veröffentlicht `.github/workflows/deploy.yml` die Seite bei jedem Push auf `main`.
 
-**Mac mini zu Hause, nur für freigegebene Konten:** Anleitung in [mac/README.md](mac/README.md).
+**Mac mini zu Hause, mit Login:** Anleitung in [mac/README.md](mac/README.md).
 
 **Anderer Server:** `npm run build` ausführen und den Inhalt von `dist` auf einen beliebigen Webserver kopieren. Liegt die Seite in einem Unterordner, vorher `BASE_PATH` setzen, in PowerShell: `$env:BASE_PATH="/ordner"`.

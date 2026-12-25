@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { BADGES, canFinish, emptyProgress, finishTask, parseProgress, points, solveQuiz, streak, toggleStep, toggleTopic, unlockedParts, winBoss, type TaskMeta } from '../src/lib/progress';
+import { BADGES, canFinish, emptyProgress, finishTask, mergeProgress, parseProgress, points, solveQuiz, streak, toggleStep, toggleTopic, unlockedParts, winBoss, type TaskMeta } from '../src/lib/progress';
 import { worldOpen } from '../src/lib/worlds';
 
 const now = new Date(2026, 11, 23, 12);
@@ -83,5 +83,13 @@ describe('Spielstand aus der Zeit mit fünf Levels', () => {
   it('rechnet nur einmal um', () => {
     const p = old({ steps: { '3-4': [0] } });
     expect(parseProgress(JSON.parse(JSON.stringify(p)))).toEqual(p);
+  });
+});
+
+describe('Zwei Geräte', () => {
+  it('werden vereint, ohne etwas zu verlieren', () => {
+    const a = { ...emptyProgress(), steps: { x: [0, 2] }, done: { x: '2026-12-24' }, days: ['2026-12-24'], quiz: { x: { solved: true, firstTry: true } } };
+    const b = { ...emptyProgress(), name: 'B', steps: { x: [1], y: [0] }, done: { x: '2026-12-23' }, days: ['2026-12-23'], quiz: { x: { solved: false, firstTry: false } } };
+    expect(mergeProgress(a, b)).toMatchObject({ name: 'B', steps: { x: [0, 1, 2], y: [0] }, done: { x: '2026-12-23' }, days: ['2026-12-23', '2026-12-24'], quiz: { x: { solved: true, firstTry: true } } });
   });
 });

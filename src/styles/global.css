@@ -62,6 +62,11 @@ button { cursor: pointer; }
 .top nav a:hover { text-decoration: underline; }
 .top nav a[aria-current] { border-color: var(--sun); }
 .status { margin-left: auto; display: flex; align-items: center; gap: .9rem; white-space: nowrap; }
+.avatar { display: grid; place-items: center; width: 2.2rem; height: 2.2rem; flex: none; background: var(--sun); color: var(--navy); font: 400 1.4rem/1 var(--display); text-decoration: none; box-shadow: 0 0 0 2px #fff; }
+.avatar img { width: 100%; height: 100%; object-fit: cover; display: block; }
+.avatar.big { width: 8rem; height: 8rem; font-size: 5rem; box-shadow: 0 0 0 4px var(--navy); }
+.account { display: flex; flex-wrap: wrap; gap: 1.75rem; } .account > div:last-child { flex: 1 1 16rem; } .account .row { margin: 1rem 0 .5rem; }
+form .field { margin: 0 0 1rem; } form [role=status] { margin-top: .75rem; }
 .status button { background: none; border: 0; padding: .4rem 0; text-decoration: underline; text-underline-offset: .22em; }
 
 /* Tasten wie im Spielmenü: dunkler Rand, Schatten unten rechts */
