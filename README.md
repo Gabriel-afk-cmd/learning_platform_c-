@@ -19,7 +19,9 @@ npm run build    # fertige Seite im Ordner dist
 
 1. Speichere das Video als `public/videos/<Aufgabe>.mp4`, zum Beispiel `2-3.mp4` für die Aufgabe in `src/content/courses/pong/2-3.yaml`. Die Nummern sind nur Namen, die Reihenfolge steht in `src/lib/worlds.ts`.
 2. Optional: ein Vorschaubild `2-3.jpg` und Untertitel `2-3.vtt` daneben legen.
-3. Pushen. Die Seite findet das Video beim Bauen von selbst. Es erscheint in der Aufgabe unter «Schauen», als Knopf beim Bauen, auf der Karte beim Punkt der Aufgabe und im Kino auf der Karte. Aufgaben ohne Video stehen im Kino als «Kommt noch».
+3. Pushen. Die Seite findet das Video beim Bauen von selbst. Es erscheint in der Aufgabe unter «Schauen», als Knopf beim Bauen, auf der Karte beim Punkt der Aufgabe und im Kino. Titel und Themen fürs Kino stehen in `src/content/videos.yaml`. Fehlt das Video noch, steht es dort unter «Kommt noch».
+
+Ob es ein Kino für alle Inseln oder eines pro Insel gibt, bestimmt `CINEMA` in `src/config.ts`. Mit `PUBLIC_KINO_TEST=1` gebaut, lässt sich auf der Karte umschalten.
 
 GitHub nimmt keine Dateien über 100 MB an, und die ganze Seite darf höchstens 1 GB gross sein.
 

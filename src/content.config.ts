@@ -90,6 +90,10 @@ export const collections = {
     loader: file('./src/content/resources.yaml'),
     schema: z.object({ order: z.number(), group: z.string(), title: z.string(), by: z.string(), lang: z.enum(['de', 'en']), url: z.url(), text: z.string(), topic: z.string() }),
   }),
+  videos: defineCollection({
+    loader: file('./src/content/videos.yaml'),
+    schema: z.strictObject({ title: z.string(), topics: z.array(z.string()).min(1) }),
+  }),
   goals: defineCollection({
     loader: file('./src/content/goals.yaml'),
     schema: z.object({ text: z.string(), task: z.string() }),

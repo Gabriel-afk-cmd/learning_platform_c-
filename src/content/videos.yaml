@@ -1,0 +1,28 @@
+# Wovon jedes Video handelt. Die id ist die Aufgabe, bei der es läuft. Das Kino zeigt nur Insel und Themen.
+# Liegt public/videos/<id>.mp4 bereit, läuft das Video, sonst steht der Titel unter «Kommt noch».
+- { id: "0-1", title: Dein erstes Programm, topics: [Variablen, Datentypen] }
+- { id: "0-2", title: Entscheiden mit if, topics: [if und else, Methoden] }
+- { id: "0-3", title: Klasse und Objekt, topics: [Klassen, Eigenschaften, Objekte] }
+- { id: "0-4", title: Listen und Schleifen, topics: [Listen, Schleifen] }
+- { id: "1-2", title: Ein Blazor-Projekt anlegen, topics: [Projekt, HTML-Elemente, namespace] }
+- { id: "3-6", title: Ein Spielfeld zeichnen, topics: [HTML, CSS, DOM] }
+- { id: "1-3", title: Feste Werte und Regeln, topics: [Variablen, Konstanten] }
+- { id: "1-1", title: MVVM verstehen, topics: [Model, View, ViewModel] }
+- { id: "2-1", title: Klassen sind Baupläne, topics: [Klassen, Objekte, Eigenschaften, Konstanten] }
+- { id: "2-2", title: Der Schiedsrichter im Spiel, topics: [GameEngine, Methoden, Reset, Koordinaten] }
+- { id: "3-1", title: Das ViewModel als Vermittler, topics: [ViewModel, Events, enum] }
+- { id: "3-3", title: Feld und Spiel verbinden, topics: [Canvas, Events, Methoden] }
+- { id: "2-3", title: Der Ball prallt ab, topics: [if und else, Methoden] }
+- { id: "3-2", title: Der Game-Loop, topics: [Timer, Events] }
+- { id: "1-5", title: Pong als kleines Theater, topics: [Sequenzdiagramm, Game-Loop, Tastatur und Fokus] }
+- { id: "3-4", title: Steuern mit der Tastatur, topics: [Tasten, Methoden] }
+- { id: "2-7", title: Treffer am Schläger, topics: [Kollision, if und else] }
+- { id: "2-4", title: Punkte und Sieg, topics: [Punkte zählen, public und private] }
+- { id: "1-4", title: Klassendiagramme lesen und zeichnen, topics: [UML, Klassen] }
+- { id: "4-1", title: Menü und Neustart, topics: [enum, Events, Bootstrap] }
+- { id: "2-5", title: "Ein Gegner, der selbst spielt", topics: [Computergegner, if und else] }
+- { id: "4-2", title: Einstellungen, topics: [Formulare, Listen, Schleifen] }
+- { id: "2-6", title: Spielregeln prüfen, topics: [Regeln, MVVM] }
+- { id: "4-3", title: Fehler finden und beheben, topics: [Testen, Fehlersuche] }
+- { id: "4-4", title: Den Bauplan fertigstellen, topics: [UML, Events] }
+- { id: "4-5", title: Das eigene Spiel erklären, topics: [Architektur, Prüfung] }

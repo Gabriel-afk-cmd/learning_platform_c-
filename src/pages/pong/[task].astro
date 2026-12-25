@@ -81,7 +81,7 @@ const where = (c: (typeof t.steps)[number]['code'][number]) => ({
       {t.note && <p class="note" set:html={t.note} />}
       <div class="panel-end">
         <button type="button" class="btn" data-go="bauen">Weiter zum Bauen</button>
-        {video && <a href={url('#kino')}>Alle Videos im Kino</a>}
+        {video && <a href={url(`#kino-${world.nr}`)}>Mehr Videos im Kino</a>}
         {t.refs.map((r) => <a href={refUrl(r.to)}>{r.label}</a>)}
       </div>
     </section>

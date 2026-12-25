@@ -19,6 +19,9 @@ export interface World {
 export const MAP = { width: 1280, height: 744 };
 /** Die Kinoinsel im Meer: linke obere Ecke und Grösse von kino.png */
 export const KINO = { x: 0, y: 192, width: 208, height: 200 };
+/** Die kleinen Kinos auf den Inseln: linke obere Ecke pro Welt, und die Grösse von kino-klein.png */
+export const KINOS: Point[] = [[130, 508], [418, 220], [588, 508], [788, 294], [996, 454], [1022, 122]];
+export const KINO_SMALL = { width: 88, height: 80 };
 
 export const WORLDS: World[] = [
   { nr: 1, name: 'Aufwärmen', goal: 'Vier kleine Programme zeigen dir, was du für Pong brauchst.',

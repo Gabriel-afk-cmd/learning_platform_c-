@@ -1,5 +1,6 @@
 # Zeichnet die Inselkarte nach public/karte. Aufruf: python3 tools/karte.py (braucht pillow und numpy)
 # basis.png: alle Inseln hell. nebel-<Welt>.png: liegt darüber, solange die Welt zu ist.
+# kino-klein.png: das Kino, das auf jeder Insel stehen kann.
 # kino.png: die kleine Kinoinsel, ein eigenes Bild, weil man sie anklicken kann. Ihr Platz steht in src/lib/worlds.ts.
 import math, os, random, re
 import numpy as np
@@ -182,3 +183,15 @@ for ch in 'KINO':
 for i in range(8,45,3): box(i,6,1,1,'#fff7d9'); box(i,16,1,1,'#fff7d9')
 box(12,18,2,1,'#14233f'); box(38,18,2,1,'#14233f')
 save(kino,'kino.png')
+# Kleines Kino für die Inseln
+kino=np.zeros((20,22,4),np.uint8)
+box(2,10,18,10,'#14233f'); box(3,10,16,9,'#a8323f'); box(3,10,2,9,'#7c2230'); box(17,10,2,9,'#7c2230')
+box(6,12,10,6,'#14233f'); box(7,13,8,4,'#eaf6ff'); box(10,13,1,4,'#1f6fa8'); box(11,14,1,2,'#1f6fa8')
+box(0,0,22,11,'#14233f'); box(1,1,20,9,'#ffd23f'); box(1,2,20,7,'#14233f')
+x=2
+for ch in 'KINO':
+    for j,row in enumerate(FONT[ch]):
+        for i,c in enumerate(row):
+            if c=='#': box(x+i,3+j,1,1,'#ffffff')
+    x+=len(FONT[ch][0])+1
+save(kino,'kino-klein.png')

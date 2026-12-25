@@ -1,12 +1,12 @@
 ---
 import WorldMap from '../components/WorldMap';
 import Base from '../layouts/Base.astro';
-import { findVideo, getTaskMeta } from '../lib/course';
+import { getShows, getTaskMeta } from '../lib/course';
 import { taskUrl, url } from '../lib/paths';
 
-const tasks = (await getTaskMeta()).map((t) => ({ ...t, url: taskUrl(t.id), film: findVideo(t.id) }));
+const tasks = (await getTaskMeta()).map((t) => ({ ...t, url: taskUrl(t.id) }));
 ---
 <Base music="meer">
   <h1 class="sr">Bau dein eigenes Pong: die Karte</h1>
-  <WorldMap client:load tasks={tasks} images={url('karte/x.png').replace('x.png', '')} bossUrl={url('pong/boss')} gameUrl={url('erfolge')} petUrl={url('haustier')} lookUrl={url('garderobe')} />
+  <WorldMap client:load tasks={tasks} shows={await getShows()} images={url('karte/x.png').replace('x.png', '')} bossUrl={url('pong/boss')} gameUrl={url('erfolge')} petUrl={url('haustier')} lookUrl={url('garderobe')} />
 </Base>

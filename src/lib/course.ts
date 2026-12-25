@@ -43,3 +43,13 @@ export function findVideo(id: string) {
     captions: has('vtt') ? url(`videos/${id}.vtt`) : undefined,
   };
 }
+
+/** Alle Videos des Kurses in der Reihenfolge des Wegs, auch die geplanten */
+export async function getShows() {
+  const about = new Map((await getCollection('videos')).map((v) => [v.id, v.data]));
+  return (await getTaskMeta()).map(({ id, world }) => {
+    const v = about.get(id);
+    if (!v) throw new Error(`videos.yaml: Zur Aufgabe ${id} fehlen Titel und Themen.`);
+    return { id, world, title: v.title, topics: v.topics, film: findVideo(id) };
+  });
+}
