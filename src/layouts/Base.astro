@@ -10,8 +10,8 @@ import Status from '../components/Status';
 import { SITE } from '../config';
 import { url } from '../lib/paths';
 
-interface Props { title?: string; description?: string }
-const { title, description = SITE.description } = Astro.props;
+interface Props { title?: string; description?: string; music?: 'karte' | 'meer' }
+const { title, description = SITE.description, music } = Astro.props;
 const nav = [
   { to: '', label: 'Karte', also: ['pong'] },
   { to: 'theorie', label: 'Nachschlagen', also: ['begriffe', 'hilfe'] },
@@ -22,7 +22,7 @@ const here = Astro.url.pathname;
 const active = (n: (typeof nav)[number]) => (n.to ? here.startsWith(url(n.to)) : here === url()) || n.also.some((p) => here.startsWith(url(p)));
 ---
 <!doctype html>
-<html lang="de-CH">
+<html lang="de-CH" data-ton={url('ton/')} data-musik={music}>
   <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
@@ -47,7 +47,9 @@ const active = (n: (typeof nav)[number]) => (n.to ? here.startsWith(url(n.to)) :
     <script>
       import '../scripts/copy';
       import { startSync } from '../lib/sync';
+      import { startSound } from '../lib/sound';
       startSync();
+      startSound();
     </script>
   </body>
 </html>

@@ -2,3 +2,5 @@ node_modules/
 dist/
 .astro/
 .DS_Store
+# Musik und Geräusche: Die Lizenz erlaubt sie im Spiel, aber nicht als einzelne Dateien in einem öffentlichen Repo
+public/ton/

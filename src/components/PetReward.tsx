@@ -1,7 +1,7 @@
 import { useState } from 'react';
 import { ITEMS } from '../lib/pet-art';
 import { FISH, FRIENDSHIP, changePet, feedPet, fishLeft, friendship } from '../lib/progress';
-import { beep } from '../lib/sound';
+import { play } from '../lib/sound';
 import { setProgress, useProgress } from '../lib/store';
 import { PetSprite } from './PetSprite';
 
@@ -19,7 +19,7 @@ export default function PetReward({ world }: { world?: number }) {
     const after = friendship(setProgress(feedPet).pet!);
     if (after > before) setTrick(FRIENDSHIP[after].trick!.name);
     setFed(true);
-    beep([330, 392, 523]);
+    play('fressen');
   }
   return (
     <div className="pet-reward">
@@ -28,7 +28,7 @@ export default function PetReward({ world }: { world?: number }) {
         ? <>{name} hat etwas gefunden: <b>{find}</b>. Dazu gibt es {FISH.boss} Fische.</>
         : fed ? <>{name} schnurrt. {trick ? <>Neuer Trick: <b>{trick}</b>!</> : 'Mjam!'}</> : <>Dazu gibt es einen Fisch für {name}.</>}</p>
       {world
-        ? !worn && <button type="button" className="btn quiet small" onClick={() => { setProgress((x) => changePet(x, { item: world })); beep([660, 880]); }}>Anziehen</button>
+        ? !worn && <button type="button" className="btn quiet small" onClick={() => { setProgress((x) => changePet(x, { item: world })); play('stoff'); }}>Anziehen</button>
         : !fed && fishLeft(p) > 0 && <button type="button" className="btn quiet small" onClick={feed}>Fisch geben</button>}
     </div>
   );

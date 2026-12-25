@@ -2,9 +2,10 @@ import { useEffect, useMemo, useRef, useState } from 'react';
 import { FIELD, PADDLE, newGame, step, type Game } from '../lib/game';
 import { THEMES, fireworks, paint } from '../lib/paint';
 import { PARTS, unlockedParts, type PartId } from '../lib/progress';
-import { WIN, beep } from '../lib/sound';
+import { play } from '../lib/sound';
 import { useProgress } from '../lib/store';
 
+const SOUND = { wall: 'wand', paddle: 'schlaeger', goal: 'tor', win: 'sieg' } as const;
 const SPEEDS = { langsam: 4, normal: 6, schnell: 8 } as const;
 
 /** `bare`: nur Bildschirm und Knöpfe, ohne Teileliste (im Belohnungsfenster) */
@@ -54,10 +55,7 @@ export default function PongGame({ bare = false }: { bare?: boolean }) {
       last = now;
       while (rest >= 16) {
         rest -= 16;
-        for (const s of step(game.current, rules)) {
-          if (s === 'win') beep(WIN);
-          else beep([s === 'wall' ? 220 : s === 'paddle' ? 440 : 150], 0.06);
-        }
+        for (const s of step(game.current, rules)) play(SOUND[s]);
       }
       draw();
       if (game.current.winner) { setWinner(game.current.winner); setRunning(false); return; }

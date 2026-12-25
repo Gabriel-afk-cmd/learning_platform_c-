@@ -1,7 +1,7 @@
 import { useEffect, useRef, useState } from 'react';
 import type { Face } from '../lib/pet-art';
 import { LINES, onPet, tellPet, type PetEvent } from '../lib/pet';
-import { beep } from '../lib/sound';
+import { play } from '../lib/sound';
 import { useProgress } from '../lib/store';
 import { PetSprite } from './PetSprite';
 
@@ -55,7 +55,7 @@ export default function PetBeside({ homeUrl, small = false }: { homeUrl: string;
   if (!shown) return null;
   return (
     <div ref={box} className={small ? 'pet-rail' : 'pet-head'} hidden={small && !away}>
-      <button type="button" className="pet" aria-label={`${pet.name} streicheln`} onClick={() => { tellPet('stroke'); beep([180, 160, 180], 0.05); }}>
+      <button type="button" className="pet" aria-label={`${pet.name} streicheln`} onClick={() => { tellPet('stroke'); play('schnurren'); }}>
         <span key={now?.id ?? 0} className={now && FACE[now.what] === 'froh' ? 'hop' : undefined}><PetSprite pet={pet} face={now ? FACE[now.what] : 'wach'} pose={asleep ? 'schlaeft' : 'sitzt'} />{now?.what === 'stroke' && <i className="heart" />}</span>
       </button>
       {!small && now && <p className="pet-says" aria-hidden="true">{now.line}</p>}

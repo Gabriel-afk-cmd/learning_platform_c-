@@ -1,7 +1,7 @@
 import { useEffect, useRef, useState } from 'react';
 import type { Question } from '../lib/scenes';
 import { POINTS, winBoss } from '../lib/progress';
-import { WIN, beep } from '../lib/sound';
+import { hurry, play, setMusic } from '../lib/sound';
 import { setProgress, useProgress } from '../lib/store';
 import PetReward from './PetReward';
 import { PetSprite } from './PetSprite';
@@ -28,20 +28,21 @@ export default function Boss({ world, name, taunt, questions, mapUrl, nextName }
 
   useEffect(() => { if (queue) head.current?.focus({ preventScroll: true }); }, [queue, won]);
 
-  function start() { setHits(0); setPick(null); setQueue(draw(questions)); }
+  function start() { setHits(0); setPick(null); setQueue(draw(questions)); play('monster'); setMusic('boss'); }
   function answer(i: number) {
     if (!q || pick !== null) return;
     setPick(i);
     const ok = q.options[i].ok === true;
     if (ok) setHits(hits + 1);
-    beep(ok ? [440, 880] : [220, 180]);
+    play(ok ? 'treffer' : 'abgewehrt');
+    if (ok && hits + 1 === ROUND - 1) hurry();
   }
   function go() {
     if (!queue || !q) return;
     const rest = queue.slice(1);
     setPick(null);
     setQueue(right ? rest : [...rest, { ...q, options: shuffle(q.options) }]);
-    if (right && rest.length === 0) { setProgress((x) => winBoss(x, world, new Date())); beep(WIN); }
+    if (right && rest.length === 0) { setProgress((x) => winBoss(x, world, new Date())); play('besiegt'); play('sieg', 0.7); setMusic('karte', { later: 5 }); }
   }
 
   const ball = !queue || won ? 'mid' : pick === null ? 'mid' : right ? 'hit' : 'back';

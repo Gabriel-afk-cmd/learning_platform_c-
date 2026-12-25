@@ -1,7 +1,7 @@
 import { useEffect, useState } from 'react';
 import { CHOICES, CLOTH, DYES, EYES, FIRST_LOOK, HAIR, HATS, JEWELS, METALS, SKINS, TOPS, toggleJewel, type Look } from '../lib/hero-art';
 import { changeLook, hatNeeds, ownsHat } from '../lib/progress';
-import { beep } from '../lib/sound';
+import { play } from '../lib/sound';
 import { setProgress, useProgress } from '../lib/store';
 import { PetSprite } from './PetSprite';
 import { Figure } from './sprites';
@@ -32,7 +32,7 @@ export default function Wardrobe() {
   function wear(change: Partial<Look>) {
     setProgress((x) => changeLook(x, change));
     setTurn((n) => n + 1);
-    beep([660, 880], 0.05);
+    play('stoff');
   }
   function surprise() {
     const random = Object.fromEntries(keys(CHOICES).map((k) => [k, pick(Object.keys(CHOICES[k]).filter((id) => k !== 'hat' || ownsHat(p, id as Look['hat'])))])) as unknown as Look;

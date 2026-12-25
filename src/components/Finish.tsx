@@ -1,7 +1,7 @@
 import { useEffect, useRef, useState } from 'react';
 import { BADGES, PARTS, canFinish, finishTask, ownsHat, points, taskPoints, type TaskMeta } from '../lib/progress';
 import { HATS, type Look } from '../lib/hero-art';
-import { WIN, beep } from '../lib/sound';
+import { play } from '../lib/sound';
 import { tellPet } from '../lib/pet';
 import PetReward from './PetReward';
 import PongGame from './PongGame';
@@ -39,7 +39,7 @@ export default function Finish({ task, tasks, topicCount, homeUrl, nextUrl, next
       badges: BADGES.filter((b) => !had.has(b.id) && b.earned(after, tasks, topicCount)).map((b) => b.id),
       hat: HAT_IDS.filter((id) => !ownsHat(before, id) && ownsHat(after, id)).map((id) => HATS[id].name)[0],
     });
-    beep(WIN);
+    play('fund');
     tellPet('finish');
   }
 

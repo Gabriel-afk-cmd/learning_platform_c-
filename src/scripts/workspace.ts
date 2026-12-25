@@ -1,7 +1,7 @@
 /** Steuert die Aufgabenseite: immer nur ein Teil sichtbar, Hilfe in Stufen, gemerkter Platz. */
 import { toggleStep } from '../lib/progress';
 import { tellPet } from '../lib/pet';
-import { beep } from '../lib/sound';
+import { play } from '../lib/sound';
 import { getProgress, onProgress, setProgress } from '../lib/store';
 
 const PLACE = 'pong-quest-platz';
@@ -76,7 +76,7 @@ if (root) {
         const after = setProgress((x) => toggleStep(x, id, i, new Date()));
         const left = count - (after.steps[id]?.length ?? 0);
         note.textContent = left === 0 ? 'Alle Schritte geschafft!' : `Schritt ${i + 1} geschafft! Noch ${left}.`;
-        beep([523, 784]);
+        play('muenze');
         tellPet('step');
       } else note.textContent = '';
       show(i + 1 < count ? `schritt-${i + 1}` : 'test');

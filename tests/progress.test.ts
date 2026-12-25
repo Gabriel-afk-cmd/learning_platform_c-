@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { BADGES, canFinish, changeLook, emptyProgress, feedPet, finishTask, fishLeft, friendship, mergeProgress, ownsHat, parseProgress, points, solveQuiz, streak, toggleStep, toggleTopic, unlockedParts, winBoss, type TaskMeta } from '../src/lib/progress';
+import { BADGES, FIRST_AUDIO, canFinish, changeAudio, changeLook, emptyProgress, feedPet, finishTask, fishLeft, friendship, mergeProgress, ownsHat, parseProgress, points, solveQuiz, streak, toggleStep, toggleTopic, unlockedParts, winBoss, type TaskMeta } from '../src/lib/progress';
 import { FIRST_LOOK, toggleJewel } from '../src/lib/hero-art';
 import { worldOpen } from '../src/lib/worlds';
 
@@ -136,5 +136,22 @@ describe('Eigene Figur', () => {
   it('bleibt beim Vereinen zweier Geräte erhalten', () => {
     const p = changeLook(emptyProgress(), { hair: 'bob' });
     expect(mergeProgress(emptyProgress(), p).look).toEqual(p.look);
+  });
+});
+
+describe('Ton', () => {
+  it('merkt sich Lautstärken und weist unmögliche ab', () => {
+    const p = changeAudio(emptyProgress(), { music: 20 });
+    expect(parseProgress(JSON.parse(JSON.stringify(p)))!.audio).toEqual({ ...FIRST_AUDIO, music: 20 });
+    expect(parseProgress({ version: 1, course: 2, audio: { on: true, music: 900, effects: 'laut' } })!.audio).toEqual(FIRST_AUDIO);
+  });
+  it('übernimmt den alten Schalter und fragt sonst zuerst', () => {
+    expect(parseProgress({ version: 1, course: 2, sound: true })!.audio).toEqual(FIRST_AUDIO);
+    expect(parseProgress({ version: 1, course: 2, sound: false })!.audio).toBeNull();
+  });
+  it('behält beim Vereinen die Einstellung dieses Geräts', () => {
+    const quiet = changeAudio(emptyProgress(), { on: false });
+    expect(mergeProgress(quiet, changeAudio(emptyProgress(), {})).audio).toEqual(quiet.audio);
+    expect(mergeProgress(emptyProgress(), quiet).audio).toEqual(quiet.audio);
   });
 });

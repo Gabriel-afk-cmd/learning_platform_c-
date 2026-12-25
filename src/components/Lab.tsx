@@ -1,7 +1,7 @@
 import { useEffect, useRef, useState } from 'react';
 import { BADGES, POINTS, toggleTopic } from '../lib/progress';
 import type { Check, LabData } from '../lib/scenes';
-import { WIN, beep } from '../lib/sound';
+import { play } from '../lib/sound';
 import { getProgress, setProgress, useProgress } from '../lib/store';
 
 function passes(frame: HTMLIFrameElement, c: Check): boolean {
@@ -41,7 +41,7 @@ export default function Lab({ id, lab, css }: { id: string; lab: LabData; css?: 
     const result = lab.checks.map((c) => passes(frame.current!, c));
     setOk(result);
     if (!result.every(Boolean) || solved) return;
-    beep(WIN);
+    play('fund');
     const before = getProgress();
     if (before.theory[id]) return setWon({ points: 0, badges: [] });
     const after = setProgress((p) => (p.theory[id] ? p : toggleTopic(p, id, new Date())));

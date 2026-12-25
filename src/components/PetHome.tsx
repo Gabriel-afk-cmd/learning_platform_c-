@@ -1,13 +1,13 @@
 import { useEffect, useRef, useState } from 'react';
 import { COATS, ITEMS, type Coat, type Face } from '../lib/pet-art';
 import { FISH, FRIENDSHIP, PET_NAME, changePet, feedPet, fishLeft, friendship, ownsItem, petName } from '../lib/progress';
-import { WIN, beep } from '../lib/sound';
+import { play, type Sfx } from '../lib/sound';
 import { setProgress, useProgress } from '../lib/store';
 import { WORLDS } from '../lib/worlds';
 import { COAT_IDS, PetSprite } from './PetSprite';
 
 type Act = 'stroke' | 'fish' | NonNullable<(typeof FRIENDSHIP)[number]['trick']>['id'];
-const SOUND: Record<Act, number[]> = { stroke: [180, 160, 180], fish: [330, 392, 523], sprung: [440, 880], rolle: [523, 440, 349, 440, 523], ball: [440, 220, 440, 220], tanz: WIN };
+const SOUND: Record<Act, Sfx> = { stroke: 'schnurren', fish: 'fressen', sprung: 'miau', rolle: 'miau', ball: 'schlaeger', tanz: 'fund' };
 
 function Coats({ value, onPick }: { value: Coat; onPick: (c: Coat) => void }) {
   return (
@@ -42,7 +42,7 @@ export default function PetHome() {
   function perform(what: Act, text: string) {
     setAct((a) => ({ what, id: (a?.id ?? 0) + 1 }));
     setNote(text);
-    beep(SOUND[what]);
+    play(SOUND[what]);
   }
 
   if (!ready) return <div className="pet-scene" />;
@@ -55,10 +55,10 @@ export default function PetHome() {
           <section className="sheet">
             <h2>In der Kiste raschelt etwas</h2>
             <p>Sie stand plötzlich am Strand. Zwei Ohren schauen schon heraus.</p>
-            <div className="row"><button type="button" className="btn big" onClick={() => { setOpen(true); beep([523, 659, 784]); setTimeout(() => field.current?.focus({ preventScroll: true })); }}>Kiste öffnen</button></div>
+            <div className="row"><button type="button" className="btn big" onClick={() => { setOpen(true); play('kiste'); setTimeout(() => field.current?.focus({ preventScroll: true })); }}>Kiste öffnen</button></div>
           </section>
         ) : (
-          <form className="sheet pet-form" onSubmit={(e) => { e.preventDefault(); setProgress((x) => ({ ...x, pet: { name: petName(name), coat, item: 0, fed: 0, along: true } })); setNote(''); beep(WIN); }}>
+          <form className="sheet pet-form" onSubmit={(e) => { e.preventDefault(); setProgress((x) => ({ ...x, pet: { name: petName(name), coat, item: 0, fed: 0, along: true } })); setNote(''); play('miau'); }}>
             <h2>Eine Katze! Sie will mit dir Pong bauen.</h2>
             <label className="field">Wie heisst sie?<input ref={field} type="text" maxLength={14} autoComplete="off" placeholder={PET_NAME} value={name} onChange={(e) => setName(e.target.value)} /></label>
             <Coats value={coat} onPick={setCoat} />
@@ -105,7 +105,7 @@ export default function PetHome() {
           {ITEMS.map((it, i) => {
             const nr = i + 1;
             const own = ownsItem(p, nr);
-            return <li key={it.name}><button type="button" disabled={!own} aria-pressed={pet.item === nr} onClick={() => { setProgress((x) => changePet(x, { item: nr })); beep([660, 880]); }}><PetSprite pet={{ coat: pet.coat, item: nr }} /><b>{own ? it.name : '?'}</b>{!own && <span>Boss von Welt {WORLDS[i].nr}</span>}</button></li>;
+            return <li key={it.name}><button type="button" disabled={!own} aria-pressed={pet.item === nr} onClick={() => { setProgress((x) => changePet(x, { item: nr })); play('stoff'); }}><PetSprite pet={{ coat: pet.coat, item: nr }} /><b>{own ? it.name : '?'}</b>{!own && <span>Boss von Welt {WORLDS[i].nr}</span>}</button></li>;
           })}
         </ul>
       </section>

@@ -1,9 +1,11 @@
 import { useEffect, useLayoutEffect, useRef, useState } from 'react';
 import { PARTS, taskShare, type TaskMeta } from '../lib/progress';
+import { play } from '../lib/sound';
 import { useProgress } from '../lib/store';
 import { petSeat } from '../lib/pet';
 import { PetSprite } from './PetSprite';
 import { Figure, Monster } from './sprites';
+import SoundOffer from './SoundOffer';
 import { MAP, WORLDS, worldOpen } from '../lib/worlds';
 
 type Item = TaskMeta & { url: string; video: boolean };
@@ -43,6 +45,7 @@ export default function WorldMap({ tasks, images, bossUrl, gameUrl, petUrl, look
     setFigure(old && stops.some((s) => s.id === old) ? old : here.id);
     const t = setTimeout(() => {
       setMoving(true);
+      if (old === `boss-${here.world - 1}`) play('wolken');
       setFigure(here.id);
       try { localStorage.setItem(FIGURE, here.id); } catch { /* nur eine Zugabe */ }
     }, 500);
@@ -73,6 +76,7 @@ export default function WorldMap({ tasks, images, bossUrl, gameUrl, petUrl, look
   return (
     <div className="world">
       <a className="btn quiet small wardrobe" href={lookUrl}>{figure !== null && <Figure look={p.look} crop="kopf" />}Garderobe{figure !== null && !p.look && <em>Neu</em>}</a>
+      <SoundOffer />
       <div className="world-view" ref={view}>
         <div className={moving ? 'world-map moving' : 'world-map'} style={{ width: MAP.width, height: MAP.height }}>
           <img src={`${images}basis.png`} width={MAP.width} height={MAP.height} alt="" />
@@ -97,7 +101,7 @@ export default function WorldMap({ tasks, images, bossUrl, gameUrl, petUrl, look
                           type="button" style={place(s.at)} aria-pressed={stop?.id === s.id}
                           className={`spot${s.done ? ' done' : ''}${s.id === next?.id ? ' next' : ''}${s.boss ? ' boss' : ''}`}
                           aria-label={`${s.boss ? '' : `Aufgabe ${i + 1}: `}${s.title}${s.done ? ', geschafft' : s.id === next?.id ? ', hier geht es weiter' : ''}`}
-                          onClick={() => setPicked(s.id)}
+                          onClick={() => { play('klick'); setPicked(s.id); }}
                         >{s.done ? '✓' : s.boss ? <Monster nr={w.nr} /> : i + 1}</button>
                       </li>
                     ))}

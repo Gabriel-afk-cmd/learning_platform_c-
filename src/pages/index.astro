@@ -6,7 +6,7 @@ import { taskUrl, url } from '../lib/paths';
 
 const tasks = (await getTaskMeta()).map((t) => ({ ...t, url: taskUrl(t.id), video: findVideo(t.id) !== null }));
 ---
-<Base>
+<Base music="meer">
   <h1 class="sr">Bau dein eigenes Pong: die Karte</h1>
   <WorldMap client:load tasks={tasks} images={url('karte/x.png').replace('x.png', '')} bossUrl={url('pong/boss')} gameUrl={url('erfolge')} petUrl={url('haustier')} lookUrl={url('garderobe')} />
 </Base>

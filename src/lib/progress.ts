@@ -13,7 +13,8 @@ export interface Progress {
   /** Fassung des Kurses, zu der die Schritte gehören. Ältere Stände rechnet `toSixWorlds` um. */
   course: 2;
   name: string;
-  sound: boolean;
+  /** `null`, solange noch niemand gewählt hat, ob mit oder ohne Ton gespielt wird */
+  audio: Audio | null;
   steps: Record<string, number[]>;
   quiz: Record<string, { solved: boolean; firstTry: boolean }>;
   done: Record<string, string>;
@@ -26,6 +27,10 @@ export interface Progress {
   /** Aussehen der eigenen Figur. `null`, solange nichts angepasst wurde. */
   look: Look | null;
 }
+
+/** Lautstärken von 0 bis 100 */
+export interface Audio { on: boolean; music: number; effects: number }
+export const FIRST_AUDIO: Audio = { on: true, music: 60, effects: 75 };
 
 /** Das Haustier. Verfügbare Fische, Freundschaft und Fundstücke werden berechnet, siehe `fishLeft`, `friendship` und `ownsItem`. */
 export interface Pet {
@@ -43,7 +48,7 @@ export const PET_NAME = 'Pixel';
 export const POINTS = { perHour: 100, firstTry: 25, topic: 10, boss: 50 };
 
 export const emptyProgress = (): Progress => ({
-  version: 1, course: 2, name: '', sound: false, steps: {}, quiz: {}, done: {}, theory: {}, boss: {}, days: [], pet: null, look: null,
+  version: 1, course: 2, name: '', audio: null, steps: {}, quiz: {}, done: {}, theory: {}, boss: {}, days: [], pet: null, look: null,
 });
 
 export function dayKey(d: Date): string {
@@ -60,7 +65,7 @@ export function parseProgress(raw: unknown): Progress | null {
   const strings = (v: unknown) =>
     Object.fromEntries(Object.entries(isRecord(v) ? v : {}).filter((e): e is [string, string] => typeof e[1] === 'string'));
   if (typeof raw.name === 'string') p.name = raw.name.slice(0, 20);
-  p.sound = raw.sound === true;
+  p.audio = parseAudio(raw.audio) ?? (raw.sound === true ? FIRST_AUDIO : null); // `sound` hiess der Schalter früher
   p.done = strings(raw.done);
   p.theory = strings(raw.theory);
   p.boss = strings(raw.boss);
@@ -78,6 +83,12 @@ export function parseProgress(raw: unknown): Progress | null {
   return raw.course === 2 ? p : toSixWorlds(p);
 }
 
+function parseAudio(raw: unknown): Audio | null {
+  if (!isRecord(raw)) return null;
+  const level = (v: unknown, other: number) => (typeof v === 'number' && v >= 0 && v <= 100 ? v : other);
+  return { on: raw.on === true, music: level(raw.music, FIRST_AUDIO.music), effects: level(raw.effects, FIRST_AUDIO.effects) };
+}
+export const changeAudio = (p: Progress, change: Partial<Audio>): Progress => ({ ...p, audio: { ...(p.audio ?? FIRST_AUDIO), ...change } });
 function parsePet(raw: unknown): Pet | null {
   if (!isRecord(raw)) return null;
   const count = (v: unknown) => (Number.isInteger(v) && (v as number) > 0 ? (v as number) : 0);
@@ -152,6 +163,7 @@ export function mergeProgress(mine: Progress, theirs: Progress): Progress {
     days: [...new Set([...mine.days, ...theirs.days])].sort(),
     pet: mine.pet && theirs.pet ? { ...mine.pet, fed: Math.max(mine.pet.fed, theirs.pet.fed) } : mine.pet ?? theirs.pet,
     look: mine.look ?? theirs.look,
+    audio: mine.audio ?? theirs.audio,
   };
 }
 

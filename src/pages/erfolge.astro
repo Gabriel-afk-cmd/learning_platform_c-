@@ -7,6 +7,6 @@ import Base from '../layouts/Base.astro';
 import { getTaskMeta, getTopics } from '../lib/course';
 const goals = (await getCollection('goals')).map((g) => g.data);
 ---
-<Base title="Mein Pong">
+<Base title="Mein Pong" music="karte">
   <div class="page"><Subnav group="pong" /><h1>Mein Pong</h1><PongGame client:load /><Profile client:load tasks={await getTaskMeta()} topicCount={(await getTopics()).length} goals={goals} /></div>
 </Base>
