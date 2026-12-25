@@ -92,7 +92,7 @@ export const collections = {
   }),
   videos: defineCollection({
     loader: file('./src/content/videos.yaml'),
-    schema: z.strictObject({ title: z.string(), topics: z.array(z.string()).min(1) }),
+    schema: z.strictObject({ id: z.string(), title: z.string(), topics: z.array(z.string()).min(1) }),
   }),
   goals: defineCollection({
     loader: file('./src/content/goals.yaml'),
