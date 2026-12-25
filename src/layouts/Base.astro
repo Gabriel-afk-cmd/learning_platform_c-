@@ -15,7 +15,8 @@ const { title, description = SITE.description } = Astro.props;
 const nav = [
   { to: '', label: 'Karte', also: ['pong'] },
   { to: 'theorie', label: 'Nachschlagen', also: ['begriffe', 'hilfe'] },
-  { to: 'erfolge', label: 'Mein Pong', also: ['auftrag', 'haustier'] },
+  { to: 'erfolge', label: 'Mein Pong', also: ['auftrag'] },
+  { to: 'garderobe', label: 'Garderobe', also: ['haustier'] },
 ];
 const here = Astro.url.pathname;
 const active = (n: (typeof nav)[number]) => (n.to ? here.startsWith(url(n.to)) : here === url()) || n.also.some((p) => here.startsWith(url(p)));

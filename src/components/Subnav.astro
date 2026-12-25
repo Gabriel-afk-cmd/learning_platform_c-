@@ -1,13 +1,14 @@
 ---
 import { url } from '../lib/paths';
-/** Zweite Ebene unter «Nachschlagen» und «Mein Pong» */
+/** Zweite Ebene unter «Nachschlagen», «Mein Pong» und «Garderobe» */
 const groups = {
   nachschlagen: [['theorie', 'Theorie'], ['begriffe', 'Begriffe'], ['hilfe', 'Hilfe']],
-  pong: [['erfolge', 'Mein Spiel'], ['haustier', 'Haustier'], ['auftrag', 'Ziele aus dem Auftrag']],
+  pong: [['erfolge', 'Mein Spiel'], ['auftrag', 'Ziele aus dem Auftrag']],
+  garderobe: [['garderobe', 'Figur'], ['haustier', 'Haustier']],
 };
 const { group } = Astro.props as { group: keyof typeof groups };
 const here = Astro.url.pathname;
 ---
-<nav class="subnav" aria-label={group === 'pong' ? 'Mein Pong' : 'Nachschlagen'}>
+<nav class="subnav" aria-label={{ nachschlagen: 'Nachschlagen', pong: 'Mein Pong', garderobe: 'Garderobe' }[group]}>
   {groups[group].map(([to, label]) => <a href={url(to)} aria-current={here === url(to) ? 'page' : undefined}>{label}</a>)}
 </nav>

@@ -1,13 +1,12 @@
-/** Pong-Ball mit Beinen */
-export function Figure() {
-  return (
-    <svg viewBox="0 0 12 14" shapeRendering="crispEdges">
-      <path fill="#14233f" d="M2 0h8v1h1v1h1v7h-1v1h-1v1H2v-1H1V9H0V2h1V1h1zM2 11h3v3H2zM7 11h3v3H7z" />
-      <path fill="#ffd23f" d="M2 1h8v1h1v7h-1v1H2V9H1V2h1z" />
-      <path fill="#d79a12" d="M2 9h8v1H2zM10 3h1v6h-1z" />
-      <path fill="#14233f" d="M4 3h1v3H4zM7 3h1v3H7zM5 7h2v1H5z" />
-    </svg>
-  );
+import { useMemo } from 'react';
+import { FIRST_LOOK, heroLayers, type Look } from '../lib/hero-art';
+import { runs } from '../lib/pixels';
+
+const CROPS = { ganz: '-2 -8 22 30', kopf: '-1 -4 20 17', gesicht: '1 -2 16 16' };
+/** Die eigene Figur, ganz oder nur der Kopf. `look` ist leer, solange nichts angepasst wurde. */
+export function Figure({ look, crop = 'ganz' }: { look: Look | null; crop?: keyof typeof CROPS }) {
+  const pixels = useMemo(() => heroLayers(look ?? FIRST_LOOK).flatMap(({ layer, fill, from }) => runs(layer, fill).filter((r) => from === undefined || r.y >= from)), [look]);
+  return <svg className="hero" viewBox={CROPS[crop]} shapeRendering="crispEdges" aria-hidden="true">{pixels.map((r, i) => <rect key={i} x={r.x} y={r.y} width={r.w} height="1" fill={r.c} />)}</svg>;
 }
 
 const INK = '#14233f';

@@ -1,5 +1,6 @@
 import { useEffect, useRef, useState } from 'react';
-import { BADGES, PARTS, canFinish, finishTask, points, taskPoints, type TaskMeta } from '../lib/progress';
+import { BADGES, PARTS, canFinish, finishTask, ownsHat, points, taskPoints, type TaskMeta } from '../lib/progress';
+import { HATS, type Look } from '../lib/hero-art';
 import { WIN, beep } from '../lib/sound';
 import { tellPet } from '../lib/pet';
 import PetReward from './PetReward';
@@ -7,8 +8,9 @@ import PongGame from './PongGame';
 import { getProgress, setProgress, useProgress } from '../lib/store';
 
 interface Props { task: TaskMeta; tasks: TaskMeta[]; topicCount: number; homeUrl: string; nextUrl: string; nextTitle: string }
-interface Reward { points: number; total: number; badges: string[] }
+interface Reward { points: number; total: number; badges: string[]; hat?: string }
 
+const HAT_IDS = Object.keys(HATS) as Look['hat'][];
 const COLORS = ['#ffd23f', '#7ed063', '#ffffff', '#4fb4d8', '#e4483f'];
 /** Feste Verteilung, damit die Pixel den ganzen Bildschirm füllen */
 const BITS = Array.from({ length: 46 }, (_, i) => ({
@@ -35,6 +37,7 @@ export default function Finish({ task, tasks, topicCount, homeUrl, nextUrl, next
       points: taskPoints(after, task),
       total: points(after, tasks),
       badges: BADGES.filter((b) => !had.has(b.id) && b.earned(after, tasks, topicCount)).map((b) => b.id),
+      hat: HAT_IDS.filter((id) => !ownsHat(before, id) && ownsHat(after, id)).map((id) => HATS[id].name)[0],
     });
     beep(WIN);
     tellPet('finish');
@@ -70,7 +73,7 @@ export default function Finish({ task, tasks, topicCount, homeUrl, nextUrl, next
             <h2 id="reward-title">{part ? `Du hast «${part.name}» gefunden!` : 'Geschafft!'}</h2>
             {part && <p className="reward-part">{part.text}</p>}
             <PongGame bare />
-            <p><b>+{reward.points} Punkte</b>, zusammen {reward.total}.{reward.badges.map((id) => ` Neues Abzeichen: ${BADGES.find((x) => x.id === id)!.name}.`)}</p>
+            <p><b>+{reward.points} Punkte</b>, zusammen {reward.total}.{reward.badges.map((id) => ` Neues Abzeichen: ${BADGES.find((x) => x.id === id)!.name}.`)}{reward.hat && ` Neu in der Garderobe: ${reward.hat}.`}</p>
             <PetReward />
             <div className="row">
               <a className="btn" href={homeUrl}>Weiter auf der Karte</a>

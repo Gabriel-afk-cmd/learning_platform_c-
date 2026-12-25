@@ -15,7 +15,7 @@ const readFigure = () => { try { return localStorage.getItem(FIGURE); } catch { 
 const px = (n: number, of: number) => `${(n / of) * 100}%`;
 const place = ([x, y]: [number, number]) => ({ left: px(x, MAP.width), top: px(y, MAP.height) });
 
-export default function WorldMap({ tasks, images, bossUrl, gameUrl, petUrl }: { tasks: Item[]; images: string; bossUrl: string; gameUrl: string; petUrl: string }) {
+export default function WorldMap({ tasks, images, bossUrl, gameUrl, petUrl, lookUrl }: { tasks: Item[]; images: string; bossUrl: string; gameUrl: string; petUrl: string; lookUrl: string }) {
   const p = useProgress();
   const view = useRef<HTMLDivElement>(null);
   const [picked, setPicked] = useState<string | null>(null);
@@ -72,6 +72,7 @@ export default function WorldMap({ tasks, images, bossUrl, gameUrl, petUrl }: { 
 
   return (
     <div className="world">
+      <a className="btn quiet small wardrobe" href={lookUrl}>{figure !== null && <Figure look={p.look} crop="kopf" />}Garderobe{figure !== null && !p.look && <em>Neu</em>}</a>
       <div className="world-view" ref={view}>
         <div className={moving ? 'world-map moving' : 'world-map'} style={{ width: MAP.width, height: MAP.height }}>
           <img src={`${images}basis.png`} width={MAP.width} height={MAP.height} alt="" />
@@ -105,7 +106,7 @@ export default function WorldMap({ tasks, images, bossUrl, gameUrl, petUrl }: { 
               </li>
             ))}
           </ol>
-          <span className="figure" style={place(spot.at)} aria-hidden="true"><Figure /></span>
+          <span className="figure" style={place(spot.at)} aria-hidden="true"><Figure look={p.look} /></span>
         </div>
       </div>
       <section className="world-panel" aria-live="polite">

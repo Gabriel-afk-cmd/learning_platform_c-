@@ -1,3 +1,4 @@
+import { CHOICES, FIRST_LOOK, HATS, JEWELS, type Look } from './hero-art';
 import { COATS, ITEMS, type Coat } from './pet-art';
 
 /**
@@ -22,6 +23,8 @@ export interface Progress {
   /** Lerntage als JJJJ-MM-TT, aufsteigend */
   days: string[];
   pet: Pet | null;
+  /** Aussehen der eigenen Figur. `null`, solange nichts angepasst wurde. */
+  look: Look | null;
 }
 
 /** Das Haustier. Verfügbare Fische, Freundschaft und Fundstücke werden berechnet, siehe `fishLeft`, `friendship` und `ownsItem`. */
@@ -40,7 +43,7 @@ export const PET_NAME = 'Pixel';
 export const POINTS = { perHour: 100, firstTry: 25, topic: 10, boss: 50 };
 
 export const emptyProgress = (): Progress => ({
-  version: 1, course: 2, name: '', sound: false, steps: {}, quiz: {}, done: {}, theory: {}, boss: {}, days: [], pet: null,
+  version: 1, course: 2, name: '', sound: false, steps: {}, quiz: {}, done: {}, theory: {}, boss: {}, days: [], pet: null, look: null,
 });
 
 export function dayKey(d: Date): string {
@@ -71,6 +74,7 @@ export function parseProgress(raw: unknown): Progress | null {
     p.days = [...new Set(raw.days.filter((d): d is string => typeof d === 'string' && /^\d{4}-\d\d-\d\d$/.test(d)))].sort();
   }
   p.pet = parsePet(raw.pet);
+  p.look = parseLook(raw.look);
   return raw.course === 2 ? p : toSixWorlds(p);
 }
 
@@ -84,6 +88,17 @@ function parsePet(raw: unknown): Pet | null {
     item: item <= ITEMS.length ? item : 0, fed: count(raw.fed), along: raw.along !== false,
   };
 }
+/** Unbekannte Angaben fallen auf das erste Aussehen zurück. */
+function parseLook(raw: unknown): Look | null {
+  if (!isRecord(raw)) return null;
+  const picks = Object.entries(CHOICES).map(([key, list]) => [key, typeof raw[key] === 'string' && Object.hasOwn(list, raw[key]) ? raw[key] : FIRST_LOOK[key as keyof Look]]);
+  const jewels = Array.isArray(raw.jewels) ? [...new Set(raw.jewels)].filter((id) => typeof id === 'string' && Object.hasOwn(JEWELS, id)) : [];
+  return { ...(Object.fromEntries(picks) as Look), jewels: jewels as Look['jewels'] };
+}
+export const changeLook = (p: Progress, change: Partial<Look>): Progress => ({ ...p, look: { ...(p.look ?? FIRST_LOOK), ...change } });
+/** Besondere Hüte liegen erst nach so vielen Aufgaben im Schrank. */
+export const hatNeeds = (id: Look['hat']): number => (HATS[id] as { tasks?: number }).tasks ?? 0;
+export const ownsHat = (p: Progress, id: Look['hat']) => Object.keys(p.done).length >= hatNeeds(id);
 export const petName = (name: string) => name.trim().slice(0, 14) || PET_NAME;
 
 /** Schritte, die beim Umbau auf sechs Welten in eine andere Aufgabe gewandert sind: alt nach neu */
@@ -136,6 +151,7 @@ export function mergeProgress(mine: Progress, theirs: Progress): Progress {
     done: early(mine.done, theirs.done), theory: early(mine.theory, theirs.theory), boss: early(mine.boss, theirs.boss),
     days: [...new Set([...mine.days, ...theirs.days])].sort(),
     pet: mine.pet && theirs.pet ? { ...mine.pet, fed: Math.max(mine.pet.fed, theirs.pet.fed) } : mine.pet ?? theirs.pet,
+    look: mine.look ?? theirs.look,
   };
 }
 

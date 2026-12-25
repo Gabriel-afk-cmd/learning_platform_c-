@@ -48,7 +48,7 @@ export default function Boss({ world, name, taunt, questions, mapUrl, nextName }
   return (
     <div className="boss-round">
       <div className="arena" role="img" aria-label={`Du spielst gegen den Boss. Er hat noch ${ROUND - hits} von ${ROUND} Leben.`}>
-        <span className="arena-me"><Figure /></span>
+        <span className="arena-me"><Figure look={p.look} /></span>
         {p.pet?.along && <span className={`arena-pet${right || won ? ' hop' : ''}`}><PetSprite pet={p.pet} face={right || won ? 'froh' : pick !== null ? 'staunt' : 'wach'} /></span>}
         <i className={`arena-ball ${ball}`} />
         <span className={`arena-boss${won ? ' out' : right ? ' ouch' : ''}`}><Monster nr={world} /></span>

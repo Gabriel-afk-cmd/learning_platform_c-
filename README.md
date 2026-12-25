@@ -48,6 +48,7 @@ Bei Testfragen steht `ok: true` bei der richtigen Antwort. Die Seite verschiebt 
 - `src/lib/paint.ts`: Aussehen des Spiels und seiner Teile
 - `tools/karte.py`: zeichnet die Bilder der Inselkarte neu (`python tools/karte.py`, braucht Pillow)
 - `tools/loesungen.py`: baut das Pong aus allen Lösungen im Kurs und kompiliert nach jedem Schritt (`python tools/loesungen.py <leerer Ordner>`, braucht PyYAML und das .NET SDK). Nach jeder Änderung an einer Lösung ausführen.
+- `src/lib/hero-art.ts`: die eigene Figur mit allen Frisuren, Kleidern, Hüten, Farben und dem Schmuck. Ein neuer Eintrag erscheint von selbst in der Garderobe.
 - `src/lib/pet-art.ts`: die Pixelbilder des Haustiers, seine Fellfarben und Fundstücke
 - `src/lib/pet.ts`: Reaktionen und Sprüche des Haustiers, Platz auf der Karte. Name, Fell und Fische liegen beim Fortschritt.
 - `src/lib/store.ts`: einzige Stelle, die den Fortschritt liest und speichert

@@ -1,7 +1,9 @@
 import { useRef, useState, type FormEvent } from 'react';
 import { photoUrl, setAccount, squarePhoto, useAccount } from '../lib/account';
 import { setProgress, useProgress } from '../lib/store';
+import { url } from '../lib/paths';
 import { leave } from '../lib/sync';
+import { Figure } from './sprites';
 
 const post = (path: string, body: object) => fetch(`/api/auth/${path}`, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(body) });
 
@@ -50,7 +52,7 @@ export default function Account() {
   return (
     <>
       <section className="sheet account">
-        <div className="avatar big">{photo ? <img src={photo} alt="Dein Foto" /> : <span aria-hidden="true">{(p.name || account?.username || '?')[0].toUpperCase()}</span>}</div>
+        <div className="avatar big">{photo ? <img src={photo} alt="Dein Foto" /> : <Figure look={p.look} crop="gesicht" />}</div>
         <div>
           <h2>Dein Profil</h2>
           <label className="field">So begrüsst dich die Seite.
@@ -59,8 +61,10 @@ export default function Account() {
           <div className="row">
             <button type="button" className="btn" onClick={() => file.current?.click()}>{photo ? 'Anderes Foto wählen' : 'Foto hochladen'}</button>
             {photo && <button type="button" className="btn quiet" onClick={() => void removePhoto()}>Foto entfernen</button>}
+            <a className="btn quiet" href={url('garderobe')}>Figur anpassen</a>
             <input ref={file} type="file" accept="image/*" hidden onChange={(e) => { const f = e.target.files?.[0]; if (f) void upload(f); e.target.value = ''; }} />
           </div>
+          {!photo && <p>Ohne Foto siehst du hier deine Figur.</p>}
           <p role="status">{photoNote}</p>
         </div>
       </section>

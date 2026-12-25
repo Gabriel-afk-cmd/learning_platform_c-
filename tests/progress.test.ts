@@ -1,5 +1,6 @@
 import { describe, expect, it } from 'vitest';
-import { BADGES, canFinish, emptyProgress, feedPet, finishTask, fishLeft, friendship, mergeProgress, parseProgress, points, solveQuiz, streak, toggleStep, toggleTopic, unlockedParts, winBoss, type TaskMeta } from '../src/lib/progress';
+import { BADGES, canFinish, changeLook, emptyProgress, feedPet, finishTask, fishLeft, friendship, mergeProgress, ownsHat, parseProgress, points, solveQuiz, streak, toggleStep, toggleTopic, unlockedParts, winBoss, type TaskMeta } from '../src/lib/progress';
+import { FIRST_LOOK, toggleJewel } from '../src/lib/hero-art';
 import { worldOpen } from '../src/lib/worlds';
 
 const now = new Date(2026, 11, 23, 12);
@@ -114,5 +115,26 @@ describe('Haustier', () => {
     const here = { ...emptyProgress(), pet: { ...pet, fed: 2 } };
     expect(mergeProgress(emptyProgress(), here).pet).toEqual(here.pet);
     expect(mergeProgress(here, { ...here, pet: { ...pet, name: 'Alt', fed: 5 } }).pet).toEqual({ ...pet, fed: 5 });
+  });
+});
+
+describe('Eigene Figur', () => {
+  it('überlebt Speichern und Laden, unbekannte Teile fallen zurück', () => {
+    const p = changeLook(emptyProgress(), { hair: 'lang', jewels: ['kette', 'brille'] });
+    expect(parseProgress(JSON.parse(JSON.stringify(p)))).toEqual(p);
+    expect(parseProgress({ version: 1, course: 2, look: { hair: 'toString', skin: 'braun', jewels: ['kette', 'kette', 4, 'valueOf'] } })!.look).toEqual({ ...FIRST_LOOK, skin: 'braun', jewels: ['kette'] });
+    expect(parseProgress({ version: 1, course: 2 })!.look).toBeNull();
+  });
+  it('trägt nur eine Brille und bekommt Hüte für geschaffte Aufgaben', () => {
+    expect(toggleJewel(['kette', 'brille'], 'sonnenbrille')).toEqual(['kette', 'sonnenbrille']);
+    expect(toggleJewel(['kette'], 'kette')).toEqual([]);
+    const done = Object.fromEntries(Array.from({ length: 5 }, (_, i) => [`x${i}`, '2026']));
+    expect(ownsHat(emptyProgress(), 'kopfhoerer')).toBe(false);
+    expect(ownsHat({ ...emptyProgress(), done }, 'kopfhoerer')).toBe(true);
+    expect(ownsHat({ ...emptyProgress(), done }, 'helm')).toBe(false);
+  });
+  it('bleibt beim Vereinen zweier Geräte erhalten', () => {
+    const p = changeLook(emptyProgress(), { hair: 'bob' });
+    expect(mergeProgress(emptyProgress(), p).look).toEqual(p.look);
   });
 });

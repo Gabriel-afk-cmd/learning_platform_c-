@@ -1,3 +1,5 @@
+import type { Layer } from './pixels';
+
 /**
  * Das Haustier als Pixelbild. Ein Zeichen ist ein Pixel, ein Punkt ist leer:
  * o = Umriss, a = Fell, b = Flecken, w = heller Bauch, k = dunkel, g = Augen, p = Rosa, c = Halsband, y = Ballanhänger
@@ -32,8 +34,7 @@ oaaaaawppwaaabbo
 ..oaaaawwaaaabo.
 ..oowwoaaowwobo.
 ...oooooooooooo.`;
-/** Augen und Mund liegen über dem Gesicht: x, y und Zeilen */
-export type Layer = [x: number, y: number, rows: string];
+/** Augen und Mund liegen über dem Gesicht. */
 export const FACES = {
   wach: [[3, 6, 'hk\nkk\ngk'], [11, 6, 'hk\nkk\ngk'], [7, 10, 'kk']],
   zu: [[3, 7, 'kkk'], [10, 7, 'kkk'], [7, 10, 'kk']],
@@ -90,12 +91,7 @@ export const ITEMS: { name: string; layers: Layer[] }[] = [
   { name: 'Krone', layers: [[3, -3, 'oo..oo..oo\noyooyyooyo\noyyyyyyyyo\noyryysyyro\noxxxxxxxxo\noooooooooo']] },
 ];
 
-export interface Run { x: number; y: number; w: number; c: string }
-/** Fasst waagrechte Stücke gleicher Farbe zusammen, sonst entstehen Fugen zwischen den Pixeln. */
-export function runs([x, y, rows]: Layer, coat: Coat): Run[] {
-  const fill: Record<string, string> = { ...COMMON, ...COATS[coat] };
-  return rows.split('\n').flatMap((row, i) => [...row.matchAll(/([^.])\1*/g)].map((m) => ({ x: x + m.index, y: y + i, w: m[0].length, c: fill[m[1]] })));
-}
+export const petColors = (coat: Coat): Record<string, string> => ({ ...COMMON, ...COATS[coat] });
 export const BODY: Layer = [0, 0, SIT.trim()];
 export const SLEEP: Layer = [0, 0, LOAF.trim()];
 export const CRATE: Layer = [0, 0, BOX.trim()];
