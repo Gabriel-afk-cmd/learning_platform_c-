@@ -2,7 +2,7 @@
 
 Eine Lernplattform auf Deutsch: In sechs Welten und 26 Aufgaben entsteht ein Pong mit Blazor, C# und MVVM. Den Rahmen bildet ein Auftrag mit acht Zielen: MVVM verstehen, die Architektur planen und das Spiel umsetzen. Die Aufgabenseite passt neben den Editor: Sie zeigt immer nur einen Schritt, Hilfe kommt in Stufen, und die Lösung steht zuletzt. Jede Aufgabe baut ein neues Teil in das Spiel auf der Seite «Mein Pong» ein. Die Startseite ist eine Inselkarte. Jede der sechs Welten endet mit einer Bossrunde, die alles nochmals abfragt und die nächste Brücke öffnet.
 
-Es gibt keinen Server und kein Login. Der Fortschritt liegt nur im Browser der lernenden Person und lässt sich auf der Seite «Mein Pong» als Datei sichern.
+Auf GitHub Pages gibt es keinen Server und kein Login: Der Fortschritt liegt nur im Browser der lernenden Person und lässt sich auf der Seite «Mein Pong» als Datei sichern.
 
 ## Starten
 
@@ -49,6 +49,8 @@ Bei Testfragen steht `ok: true` bei der richtigen Antwort. Die Seite verschiebt 
 - `tools/karte.py`: zeichnet die Bilder der Inselkarte neu (`python tools/karte.py`, braucht Pillow)
 - `tools/loesungen.py`: baut das Pong aus allen Lösungen im Kurs und kompiliert nach jedem Schritt (`python tools/loesungen.py <leerer Ordner>`, braucht PyYAML und das .NET SDK). Nach jeder Änderung an einer Lösung ausführen.
 - `src/lib/store.ts`: einzige Stelle, die den Fortschritt liest und speichert
+- `src/lib/sync.ts`: Abgleich mit dem eigenen Server, nur mit `PUBLIC_SYNC=1` gebaut
+- `server/server.mjs`: Webserver für den Betrieb zu Hause, mit Zugriffsliste und Spielständen
 - `src/components/experiments/`: Experimente unter «Schauen»
 - `src/scripts/workspace.ts`: Ablauf der Aufgabenseite
 - `src/components/`: interaktive Teile in React
@@ -58,4 +60,6 @@ Bei Testfragen steht `ok: true` bei der richtigen Antwort. Die Seite verschiebt 
 
 **GitHub Pages:** In den Repository-Einstellungen unter «Pages» als Quelle «GitHub Actions» wählen. Danach baut und veröffentlicht `.github/workflows/deploy.yml` die Seite bei jedem Push auf `main`.
 
-**Eigener Server:** `npm run build` ausführen und den Inhalt von `dist` auf einen beliebigen Webserver kopieren. Liegt die Seite in einem Unterordner, vorher `BASE_PATH` setzen, in PowerShell: `$env:BASE_PATH="/ordner"`.
+**Mac mini zu Hause, nur für freigegebene Konten:** Anleitung in [mac/README.md](mac/README.md).
+
+**Anderer Server:** `npm run build` ausführen und den Inhalt von `dist` auf einen beliebigen Webserver kopieren. Liegt die Seite in einem Unterordner, vorher `BASE_PATH` setzen, in PowerShell: `$env:BASE_PATH="/ordner"`.

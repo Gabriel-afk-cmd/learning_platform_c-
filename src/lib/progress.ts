@@ -91,6 +91,24 @@ function toSixWorlds(p: Progress): Progress {
   return { ...p, steps, done, quiz };
 }
 
+/** Vereint zwei Spielstände, zum Beispiel von zwei Geräten. Nichts Geschafftes geht verloren. */
+export function mergeProgress(mine: Progress, theirs: Progress): Progress {
+  const early = (a: Record<string, string>, b: Record<string, string>) => {
+    const out = { ...b };
+    for (const [k, v] of Object.entries(a)) if (!out[k] || v < out[k]) out[k] = v;
+    return out;
+  };
+  const steps = { ...theirs.steps };
+  for (const [id, list] of Object.entries(mine.steps)) steps[id] = [...new Set([...(steps[id] ?? []), ...list])].sort((a, b) => a - b);
+  const quiz = { ...theirs.quiz };
+  for (const [id, q] of Object.entries(mine.quiz)) if (!quiz[id]?.solved) quiz[id] = q;
+  return {
+    ...mine, name: mine.name || theirs.name, steps, quiz,
+    done: early(mine.done, theirs.done), theory: early(mine.theory, theirs.theory), boss: early(mine.boss, theirs.boss),
+    days: [...new Set([...mine.days, ...theirs.days])].sort(),
+  };
+}
+
 export function touchDay(p: Progress, now: Date): Progress {
   const key = dayKey(now);
   return p.days.includes(key) ? p : { ...p, days: [...p.days, key].sort() };

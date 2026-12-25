@@ -1,6 +1,7 @@
 import { useRef, useState } from 'react';
 import { BADGES, emptyProgress, parseProgress, points, streak, type TaskMeta } from '../lib/progress';
 import { canSave, setProgress, useProgress } from '../lib/store';
+import { SYNC } from '../lib/sync';
 
 interface Goal { text: string; task: string }
 
@@ -30,7 +31,7 @@ export default function Profile({ tasks, topicCount, goals }: { tasks: TaskMeta[
     <>
       <section className="sheet">
         <h2>Dein Name</h2>
-        <label className="field">So begrüsst dich die Seite. Der Name bleibt in diesem Browser.
+        <label className="field">So begrüsst dich die Seite. {SYNC ? 'Der Name wird mit deinem Fortschritt gespeichert.' : 'Der Name bleibt in diesem Browser.'}
           <input type="text" maxLength={20} autoComplete="off" value={p.name} onChange={(e) => setProgress((x) => ({ ...x, name: e.target.value }))} />
         </label>
         <p className="tally"><span><b>{points(p, tasks)}</b> Punkte</span><span><b>{done}</b> von {tasks.length} Aufgaben</span><span><b>{Object.keys(p.theory).length}</b> von {topicCount} Themen</span><span><b>{streak(p, new Date())}</b> Lerntage in Folge</span></p>
@@ -50,7 +51,7 @@ export default function Profile({ tasks, topicCount, goals }: { tasks: TaskMeta[
       </section>
       <section className="sheet">
         <h2>Fortschritt sichern</h2>
-        <p>Dein Fortschritt liegt nur in diesem Browser. Mit einer Sicherung nimmst du ihn auf ein anderes Gerät mit.</p>
+        <p>{SYNC ? 'Dein Fortschritt wird unter deinem Konto auf dem Server gespeichert und ist auf jedem deiner Geräte da.' : 'Dein Fortschritt liegt nur in diesem Browser. Mit einer Sicherung nimmst du ihn auf ein anderes Gerät mit.'}</p>
         {!canSave() && <p className="warn">Dieser Browser erlaubt das Speichern nicht. Lade eine Sicherung herunter, bevor du die Seite schliesst.</p>}
         <div className="row">
           <button type="button" className="btn" onClick={save}>Sicherung herunterladen</button>

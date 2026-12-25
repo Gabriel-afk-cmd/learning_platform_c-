@@ -43,6 +43,10 @@ const active = (n: (typeof nav)[number]) => (n.to ? here.startsWith(url(n.to)) :
       <Status client:load />
     </header>
     <main id="inhalt"><slot /></main>
-    <script>import '../scripts/copy';</script>
+    <script>
+      import '../scripts/copy';
+      import { startSync } from '../lib/sync';
+      startSync();
+    </script>
   </body>
 </html>

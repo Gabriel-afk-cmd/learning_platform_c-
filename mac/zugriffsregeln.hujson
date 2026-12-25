@@ -1,0 +1,9 @@
+// Tailscale-Adminkonsole, Seite «Access controls»: den ganzen Inhalt hiermit ersetzen.
+{
+  "grants": [
+    // Du selbst erreichst alle deine Geräte.
+    {"src": ["autogroup:owner"], "dst": ["*"], "ip": ["*"]},
+    // Wer ein geteiltes Gerät bekommen hat, erreicht darauf nur die Webseite, kein SSH und keine Bildschirmfreigabe.
+    {"src": ["autogroup:shared"], "dst": ["*"], "ip": ["tcp:443"]},
+  ],
+}

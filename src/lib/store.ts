@@ -2,7 +2,8 @@ import { useSyncExternalStore } from 'react';
 import { emptyProgress, parseProgress, type Progress } from './progress';
 
 const KEY = 'pong-quest-v1';
-const EVENT = 'pong-quest-change';
+/** Ereignis nach jeder Änderung in diesem Tab */
+export const CHANGE = 'pong-quest-change';
 const EMPTY = emptyProgress();
 
 let cache: { raw: string | null; value: Progress } | undefined;
@@ -29,7 +30,7 @@ export function setProgress(change: (p: Progress) => Progress): Progress {
   const raw = JSON.stringify(next);
   memory = raw;
   if (!blocked) { try { localStorage.setItem(KEY, raw); } catch { blocked = true; } }
-  window.dispatchEvent(new Event(EVENT));
+  window.dispatchEvent(new Event(CHANGE));
   return next;
 }
 
@@ -37,9 +38,9 @@ export const canSave = () => { if (typeof window === 'undefined') return true; r
 
 /** Ruft `cb` bei jeder Änderung auf, auch aus einem anderen Tab. */
 export function onProgress(cb: () => void) {
-  window.addEventListener(EVENT, cb);
+  window.addEventListener(CHANGE, cb);
   window.addEventListener('storage', cb);
-  return () => { window.removeEventListener(EVENT, cb); window.removeEventListener('storage', cb); };
+  return () => { window.removeEventListener(CHANGE, cb); window.removeEventListener('storage', cb); };
 }
 
 export const useProgress = () => useSyncExternalStore(onProgress, getProgress, () => EMPTY);
