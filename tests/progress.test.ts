@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { BADGES, canFinish, emptyProgress, finishTask, mergeProgress, parseProgress, points, solveQuiz, streak, toggleStep, toggleTopic, unlockedParts, winBoss, type TaskMeta } from '../src/lib/progress';
+import { BADGES, canFinish, emptyProgress, feedPet, finishTask, fishLeft, friendship, mergeProgress, parseProgress, points, solveQuiz, streak, toggleStep, toggleTopic, unlockedParts, winBoss, type TaskMeta } from '../src/lib/progress';
 import { worldOpen } from '../src/lib/worlds';
 
 const now = new Date(2026, 11, 23, 12);
@@ -91,5 +91,28 @@ describe('Zwei Geräte', () => {
     const a = { ...emptyProgress(), steps: { x: [0, 2] }, done: { x: '2026-12-24' }, days: ['2026-12-24'], quiz: { x: { solved: true, firstTry: true } } };
     const b = { ...emptyProgress(), name: 'B', steps: { x: [1], y: [0] }, done: { x: '2026-12-23' }, days: ['2026-12-23'], quiz: { x: { solved: false, firstTry: false } } };
     expect(mergeProgress(a, b)).toMatchObject({ name: 'B', steps: { x: [0, 1, 2], y: [0] }, done: { x: '2026-12-23' }, days: ['2026-12-23', '2026-12-24'], quiz: { x: { solved: true, firstTry: true } } });
+  });
+});
+
+describe('Haustier', () => {
+  const pet = { name: 'Mia', coat: 'nacht' as const, item: 0, fed: 0, along: true };
+  it('frisst nur verdiente Fische und wird dabei zutraulicher', () => {
+    let p = winBoss({ ...finishTask(ready(), task, now), pet }, 1, now);
+    expect(fishLeft(p)).toBe(3);
+    for (let i = 0; i < 5; i++) p = feedPet(p);
+    expect(p.pet!.fed).toBe(3);
+    expect(friendship(p.pet!)).toBe(1);
+    expect(feedPet(emptyProgress())).toEqual(emptyProgress());
+  });
+  it('überlebt Speichern und Laden, kaputte Angaben werden ersetzt', () => {
+    const p = { ...emptyProgress(), pet: { ...pet, item: 2, fed: 4, along: false } };
+    expect(parseProgress(JSON.parse(JSON.stringify(p)))).toEqual(p);
+    expect(parseProgress({ version: 1, course: 2, pet: { name: '  ', coat: 'toString', item: 99, fed: -1 } })!.pet).toEqual({ name: 'Pixel', coat: 'honig', item: 0, fed: 0, along: true });
+    expect(parseProgress({ version: 1, course: 2 })!.pet).toBeNull();
+  });
+  it('bleibt beim Vereinen zweier Geräte erhalten', () => {
+    const here = { ...emptyProgress(), pet: { ...pet, fed: 2 } };
+    expect(mergeProgress(emptyProgress(), here).pet).toEqual(here.pet);
+    expect(mergeProgress(here, { ...here, pet: { ...pet, name: 'Alt', fed: 5 } }).pet).toEqual({ ...pet, fed: 5 });
   });
 });

@@ -1,6 +1,8 @@
 import { useEffect, useLayoutEffect, useRef, useState } from 'react';
 import { PARTS, taskShare, type TaskMeta } from '../lib/progress';
 import { useProgress } from '../lib/store';
+import { petSeat } from '../lib/pet';
+import { PetSprite } from './PetSprite';
 import { Figure, Monster } from './sprites';
 import { MAP, WORLDS, worldOpen } from '../lib/worlds';
 
@@ -13,7 +15,7 @@ const readFigure = () => { try { return localStorage.getItem(FIGURE); } catch { 
 const px = (n: number, of: number) => `${(n / of) * 100}%`;
 const place = ([x, y]: [number, number]) => ({ left: px(x, MAP.width), top: px(y, MAP.height) });
 
-export default function WorldMap({ tasks, images, bossUrl, gameUrl }: { tasks: Item[]; images: string; bossUrl: string; gameUrl: string }) {
+export default function WorldMap({ tasks, images, bossUrl, gameUrl, petUrl }: { tasks: Item[]; images: string; bossUrl: string; gameUrl: string; petUrl: string }) {
   const p = useProgress();
   const view = useRef<HTMLDivElement>(null);
   const [picked, setPicked] = useState<string | null>(null);
@@ -75,6 +77,11 @@ export default function WorldMap({ tasks, images, bossUrl, gameUrl }: { tasks: I
           <img src={`${images}basis.png`} width={MAP.width} height={MAP.height} alt="" />
           {WORLDS.filter((w) => w.nr > 1).map((w) => <img key={w.nr} className={clear(w.nr) ? 'fog gone' : 'fog'} src={`${images}nebel-${w.nr}.png`} width={MAP.width} height={MAP.height} alt="" />)}
           <img className="sky" src={`${images}wolken.png`} width={MAP.width} height={MAP.height} alt="" />
+          {figure !== null && (
+            <a className="map-pet" href={petUrl} style={place(petSeat(spot.at, stops.map((s) => s.at)))} aria-label={p.pet ? `${p.pet.name}, dein Haustier, besuchen` : 'Eine Kiste raschelt. Nachschauen'}>
+              {p.pet ? <PetSprite pet={p.pet} /> : <><b aria-hidden="true">Miau?</b><PetSprite pose="kiste" /></>}
+            </a>
+          )}
           <ol>
             {WORLDS.map((w) => (
               <li key={w.nr}>

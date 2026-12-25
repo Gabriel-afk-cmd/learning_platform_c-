@@ -1,5 +1,6 @@
 /** Steuert die Aufgabenseite: immer nur ein Teil sichtbar, Hilfe in Stufen, gemerkter Platz. */
 import { toggleStep } from '../lib/progress';
+import { tellPet } from '../lib/pet';
 import { beep } from '../lib/sound';
 import { getProgress, onProgress, setProgress } from '../lib/store';
 
@@ -76,6 +77,7 @@ if (root) {
         const left = count - (after.steps[id]?.length ?? 0);
         note.textContent = left === 0 ? 'Alle Schritte geschafft!' : `Schritt ${i + 1} geschafft! Noch ${left}.`;
         beep([523, 784]);
+        tellPet('step');
       } else note.textContent = '';
       show(i + 1 < count ? `schritt-${i + 1}` : 'test');
     }
@@ -83,6 +85,7 @@ if (root) {
       const box = el.closest<HTMLElement>('[data-help]')!;
       const tips = [...box.querySelectorAll<HTMLElement>('ol > li')];
       const hidden = tips.filter((t) => t.hidden);
+      tellPet(hidden.length > 0 ? 'tip' : 'solution');
       if (hidden.length > 0) hidden[0].hidden = false;
       else { const s = box.querySelector<HTMLElement>('.solution')!; s.hidden = false; s.focus({ preventScroll: true }); el.hidden = true; }
       if (hidden.length === 1) el.textContent = 'Lösung zeigen';

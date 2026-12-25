@@ -1,6 +1,7 @@
 import { useState } from 'react';
 import type { Question } from '../lib/scenes';
 import { solveQuiz } from '../lib/progress';
+import { tellPet } from '../lib/pet';
 import { beep } from '../lib/sound';
 import { setProgress, useProgress } from '../lib/store';
 
@@ -28,6 +29,7 @@ export default function Quiz({ questions, taskId }: { questions: Question[]; tas
     setTried(next);
     const ok = options[n][o].ok === true;
     beep(ok ? [660, 880] : [220, 180]);
+    tellPet(ok ? 'right' : 'wrong');
     const all = questions.every((_, k) => (next[k] ?? []).some((x) => options[k][x].ok));
     if (all && taskId) {
       const firstTry = questions.every((_, k) => next[k].length === 1);

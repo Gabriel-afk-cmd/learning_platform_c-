@@ -65,7 +65,7 @@ export default function Profile({ tasks, topicCount, goals }: { tasks: TaskMeta[
         </div>
         {asking && (
           <div className="warn">
-            <p>Wirklich alles löschen? Punkte, Abzeichen und dein Spiel gehen verloren.</p>
+            <p>Wirklich alles löschen? Punkte, Abzeichen und dein Spiel gehen verloren{p.pet && `, und ${p.pet.name} zieht aus`}.</p>
             <div className="row">
               <button type="button" className="btn quiet" onClick={() => setAsking(false)}>Abbrechen</button>
               <button type="button" className="btn" onClick={() => { setProgress(emptyProgress); setAsking(false); setNote('Alles zurückgesetzt.'); }}>Alles löschen</button>

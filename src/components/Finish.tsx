@@ -1,6 +1,8 @@
 import { useEffect, useRef, useState } from 'react';
 import { BADGES, PARTS, canFinish, finishTask, points, taskPoints, type TaskMeta } from '../lib/progress';
 import { WIN, beep } from '../lib/sound';
+import { tellPet } from '../lib/pet';
+import PetReward from './PetReward';
 import PongGame from './PongGame';
 import { getProgress, setProgress, useProgress } from '../lib/store';
 
@@ -35,6 +37,7 @@ export default function Finish({ task, tasks, topicCount, homeUrl, nextUrl, next
       badges: BADGES.filter((b) => !had.has(b.id) && b.earned(after, tasks, topicCount)).map((b) => b.id),
     });
     beep(WIN);
+    tellPet('finish');
   }
 
   const todo = [
@@ -68,6 +71,7 @@ export default function Finish({ task, tasks, topicCount, homeUrl, nextUrl, next
             {part && <p className="reward-part">{part.text}</p>}
             <PongGame bare />
             <p><b>+{reward.points} Punkte</b>, zusammen {reward.total}.{reward.badges.map((id) => ` Neues Abzeichen: ${BADGES.find((x) => x.id === id)!.name}.`)}</p>
+            <PetReward />
             <div className="row">
               <a className="btn" href={homeUrl}>Weiter auf der Karte</a>
             </div>

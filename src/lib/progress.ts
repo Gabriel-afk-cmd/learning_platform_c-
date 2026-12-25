@@ -1,3 +1,5 @@
+import { COATS, ITEMS, type Coat } from './pet-art';
+
 /**
  * Fortschritt, Punkte und Abzeichen.
  * Gespeichert wird nur, was die Person getan hat. Punkte, Abzeichen und Spielteile
@@ -19,12 +21,26 @@ export interface Progress {
   boss: Record<string, string>;
   /** Lerntage als JJJJ-MM-TT, aufsteigend */
   days: string[];
+  pet: Pet | null;
 }
+
+/** Das Haustier. Verfügbare Fische, Freundschaft und Fundstücke werden berechnet, siehe `fishLeft`, `friendship` und `ownsItem`. */
+export interface Pet {
+  name: string;
+  coat: Coat;
+  /** Getragenes Fundstück: Nummer der Welt, 0 für keines */
+  item: number;
+  /** Bisher verfütterte Fische */
+  fed: number;
+  /** Sitzt es in Aufgaben und Bossrunden daneben? */
+  along: boolean;
+}
+export const PET_NAME = 'Pixel';
 
 export const POINTS = { perHour: 100, firstTry: 25, topic: 10, boss: 50 };
 
 export const emptyProgress = (): Progress => ({
-  version: 1, course: 2, name: '', sound: false, steps: {}, quiz: {}, done: {}, theory: {}, boss: {}, days: [],
+  version: 1, course: 2, name: '', sound: false, steps: {}, quiz: {}, done: {}, theory: {}, boss: {}, days: [], pet: null,
 });
 
 export function dayKey(d: Date): string {
@@ -54,8 +70,21 @@ export function parseProgress(raw: unknown): Progress | null {
   if (Array.isArray(raw.days)) {
     p.days = [...new Set(raw.days.filter((d): d is string => typeof d === 'string' && /^\d{4}-\d\d-\d\d$/.test(d)))].sort();
   }
+  p.pet = parsePet(raw.pet);
   return raw.course === 2 ? p : toSixWorlds(p);
 }
+
+function parsePet(raw: unknown): Pet | null {
+  if (!isRecord(raw)) return null;
+  const count = (v: unknown) => (Number.isInteger(v) && (v as number) > 0 ? (v as number) : 0);
+  const item = count(raw.item);
+  return {
+    name: petName(typeof raw.name === 'string' ? raw.name : ''),
+    coat: typeof raw.coat === 'string' && Object.hasOwn(COATS, raw.coat) ? (raw.coat as Coat) : 'honig',
+    item: item <= ITEMS.length ? item : 0, fed: count(raw.fed), along: raw.along !== false,
+  };
+}
+export const petName = (name: string) => name.trim().slice(0, 14) || PET_NAME;
 
 /** Schritte, die beim Umbau auf sechs Welten in eine andere Aufgabe gewandert sind: alt nach neu */
 const MOVED: Record<string, string[]> = {
@@ -106,6 +135,7 @@ export function mergeProgress(mine: Progress, theirs: Progress): Progress {
     ...mine, name: mine.name || theirs.name, steps, quiz,
     done: early(mine.done, theirs.done), theory: early(mine.theory, theirs.theory), boss: early(mine.boss, theirs.boss),
     days: [...new Set([...mine.days, ...theirs.days])].sort(),
+    pet: mine.pet && theirs.pet ? { ...mine.pet, fed: Math.max(mine.pet.fed, theirs.pet.fed) } : mine.pet ?? theirs.pet,
   };
 }
 
@@ -151,6 +181,27 @@ export function winBoss(p: Progress, world: number, now: Date): Progress {
   if (p.boss[world]) return p;
   return touchDay({ ...p, boss: { ...p.boss, [world]: now.toISOString() } }, now);
 }
+
+/** Eine Aufgabe bringt einen Fisch, ein Boss zwei. */
+export const FISH = { task: 1, boss: 2 };
+export const fishLeft = (p: Progress) =>
+  Math.max(0, Object.keys(p.done).length * FISH.task + Object.keys(p.boss).length * FISH.boss - (p.pet?.fed ?? 0));
+
+export function feedPet(p: Progress): Progress {
+  return p.pet && fishLeft(p) > 0 ? { ...p, pet: { ...p.pet, fed: p.pet.fed + 1 } } : p;
+}
+export const changePet = (p: Progress, change: Partial<Pet>): Progress => (p.pet ? { ...p, pet: { ...p.pet, ...change } } : p);
+export const ownsItem = (p: Progress, item: number) => !!p.boss[item];
+
+/** Stufen der Freundschaft nach verfütterten Fischen. Im ganzen Kurs gibt es 38. */
+export const FRIENDSHIP = [
+  { from: 0, name: 'Neugierig', trick: null },
+  { from: 2, name: 'Zutraulich', trick: { id: 'sprung', name: 'Hochspringen' } },
+  { from: 8, name: 'Gute Freunde', trick: { id: 'rolle', name: 'Purzelbaum' } },
+  { from: 18, name: 'Beste Freunde', trick: { id: 'ball', name: 'Pong spielen' } },
+  { from: 32, name: 'Unzertrennlich', trick: { id: 'tanz', name: 'Siegestanz' } },
+] as const;
+export const friendship = (pet: Pet) => FRIENDSHIP.reduce((n, s, i) => (pet.fed >= s.from ? i : n), 0);
 
 /** Themen mit Übung. Der Test vergleicht die Liste mit den Dateien in src/content/theory. */
 export const LAB_TOPICS = ['bootstrap', 'css', 'formulare', 'html-elemente', 'html-klassen', 'layout', 'responsive', 'textformatierung'];

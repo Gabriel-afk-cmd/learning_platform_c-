@@ -3,6 +3,7 @@ import type { GetStaticPaths } from 'astro';
 import { Code } from 'astro:components';
 import Experiment from '../../components/Experiment';
 import Finish from '../../components/Finish';
+import PetBeside from '../../components/PetBeside';
 import Preview from '../../components/Preview';
 import Quiz from '../../components/Quiz';
 import TopicBody from '../../components/TopicBody.astro';
@@ -45,6 +46,7 @@ const where = (c: (typeof t.steps)[number]['code'][number]) => ({
   <article class="work" data-task={task.id} data-steps={t.steps.length}>
     <header class={`work-head island-${world.nr}`}>
       <a class="btn quiet small" href={url()}>Zur Karte</a>
+      <PetBeside client:load homeUrl={url('haustier')} />
       <Preview client:load task={meta} />
     </header>
     <div class="frame">
@@ -57,6 +59,7 @@ const where = (c: (typeof t.steps)[number]['code'][number]) => ({
         <button type="button" data-go="bauen">Bauen</button>
         <button type="button" data-go="test">Prüfen</button>
       </nav>
+      <PetBeside client:load homeUrl={url('haustier')} small />
       <div class="rail-steps" hidden>
         <span>Schritt</span>
         {t.steps.map((s, i) => <button type="button" data-go={`schritt-${i}`} aria-label={`Schritt ${i + 1}: ${s.do}`}>{i + 1}</button>)}

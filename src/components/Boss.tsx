@@ -3,6 +3,8 @@ import type { Question } from '../lib/scenes';
 import { POINTS, winBoss } from '../lib/progress';
 import { WIN, beep } from '../lib/sound';
 import { setProgress, useProgress } from '../lib/store';
+import PetReward from './PetReward';
+import { PetSprite } from './PetSprite';
 import { Figure, Monster } from './sprites';
 
 const ROUND = 5;
@@ -47,6 +49,7 @@ export default function Boss({ world, name, taunt, questions, mapUrl, nextName }
     <div className="boss-round">
       <div className="arena" role="img" aria-label={`Du spielst gegen den Boss. Er hat noch ${ROUND - hits} von ${ROUND} Leben.`}>
         <span className="arena-me"><Figure /></span>
+        {p.pet?.along && <span className={`arena-pet${right || won ? ' hop' : ''}`}><PetSprite pet={p.pet} face={right || won ? 'froh' : pick !== null ? 'staunt' : 'wach'} /></span>}
         <i className={`arena-ball ${ball}`} />
         <span className={`arena-boss${won ? ' out' : right ? ' ouch' : ''}`}><Monster nr={world} /></span>
         <span className="lives">{Array.from({ length: ROUND }, (_, i) => <i key={i} className={i < ROUND - hits ? 'on' : undefined} />)}</span>
@@ -63,6 +66,7 @@ export default function Boss({ world, name, taunt, questions, mapUrl, nextName }
         <div className="boss-text">
           <h2 ref={head} tabIndex={-1}>{name} ist besiegt!</h2>
           <p className="lead">{nextName ? `Die Wolken über «${nextName}» verziehen sich.` : 'Das war der letzte Boss. Du hast Pong von Anfang bis Schluss selbst gebaut.'} Dafür gibt es {POINTS.boss} Punkte.</p>
+          <PetReward world={world} />
           <div className="row"><a className="btn big" href={mapUrl}>Weiter auf der Karte</a><button type="button" className="btn quiet" onClick={start}>Nochmals antreten</button></div>
         </div>
       )}

@@ -1,5 +1,7 @@
 import type { Progress } from './progress';
 
+/** Punkt auf der Karte: x, y */
+export type Point = [number, number];
 /** Die sechs Welten auf der Karte. Alle Masse in Pixeln auf der Karte (1280 × 744). */
 export interface World {
   nr: number; name: string; goal: string;

@@ -3,7 +3,7 @@ import { url } from '../lib/paths';
 /** Zweite Ebene unter «Nachschlagen» und «Mein Pong» */
 const groups = {
   nachschlagen: [['theorie', 'Theorie'], ['begriffe', 'Begriffe'], ['hilfe', 'Hilfe']],
-  pong: [['erfolge', 'Mein Spiel'], ['auftrag', 'Ziele aus dem Auftrag']],
+  pong: [['erfolge', 'Mein Spiel'], ['haustier', 'Haustier'], ['auftrag', 'Ziele aus dem Auftrag']],
 };
 const { group } = Astro.props as { group: keyof typeof groups };
 const here = Astro.url.pathname;
