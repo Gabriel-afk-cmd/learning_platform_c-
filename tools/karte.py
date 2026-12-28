@@ -1,7 +1,6 @@
 # Zeichnet die Inselkarte nach public/karte. Aufruf: python3 tools/karte.py (braucht pillow und numpy)
 # basis.png: alle Inseln hell. nebel-<Welt>.png: liegt darüber, solange die Welt zu ist.
-# kino-klein.png: das Kino, das auf jeder Insel stehen kann.
-# kino.png: die kleine Kinoinsel, ein eigenes Bild, weil man sie anklicken kann. Ihr Platz steht in src/lib/worlds.ts.
+# kino.png: das Kino, das auf jeder Insel steht. Ein eigenes Bild, weil man es anklicken kann. Die Plätze stehen in src/lib/worlds.ts.
 import math, os, random, re
 import numpy as np
 from PIL import Image
@@ -157,33 +156,9 @@ for w,clouds in SKY.items():
 sky=np.zeros((H,W,4),np.uint8)
 for x,y,s in ((14,24,.8),(150,26,.6),(100,176,.7)): cloud(sky,x,y,s)
 save(sky,'wolken.png')
-# Kinoinsel
-KW,KH=52,50
-kino=np.zeros((KH,KW,4),np.uint8)
-ky,kx=np.mgrid[0:KH,0:KW]
-def kshape(rx,ry,dy=0): return np.hypot((kx-26)/rx,(ky-37-dy)/ry)<1+.06*np.sin(3*np.arctan2(ky-37,kx-26)+1)
-def fill(m,c): kino[m]=[*hexc(c),255]
 def box(x,y,w,h,c): kino[y:y+h,x:x+w]=[*hexc(c),255]
-fill(kshape(24,11.5),'#4fb4d8'); fill(kshape(20,8.5,3),'#d8f3fa')
-for d in (3,2,1): fill(kshape(20,8.5,d),'#c98a45')
-fill(kshape(20,8.5),'#e9bf68'); fill(kshape(18,7),'#f4d58a')
-box(9,19,34,20,'#14233f'); box(10,20,32,18,'#a8323f'); box(10,20,32,1,'#d9534f')
-for x in (12,38): box(x,23,2,15,'#7c2230')
-box(16,23,20,10,'#14233f'); box(17,24,18,8,'#eaf6ff')
-for i in range(4): box(24+i,25+i,1,7-2*i,'#1f6fa8')
-box(22,34,8,4,'#14233f'); box(23,35,6,3,'#ffd23f'); box(24,38,4,4,'#d9534f')
-box(6,5,40,13,'#14233f'); box(7,6,38,11,'#ffd23f'); box(9,8,34,7,'#14233f')
 FONT={'K':('#..#','#.#.','##..','#.#.','#..#'),'I':('###','.#.','.#.','.#.','###'),'N':('#..#','##.#','#.##','#..#','#..#'),'O':('.##.','#..#','#..#','#..#','.##.')}
-x=16
-for ch in 'KINO':
-    for j,row in enumerate(FONT[ch]):
-        for i,c in enumerate(row):
-            if c=='#': box(x+i,9+j,1,1,'#ffffff')
-    x+=len(FONT[ch][0])+1+(ch!='O')
-for i in range(8,45,3): box(i,6,1,1,'#fff7d9'); box(i,16,1,1,'#fff7d9')
-box(12,18,2,1,'#14233f'); box(38,18,2,1,'#14233f')
-save(kino,'kino.png')
-# Kleines Kino für die Inseln
+# Das Kino, das auf jeder Insel steht
 kino=np.zeros((20,22,4),np.uint8)
 box(2,10,18,10,'#14233f'); box(3,10,16,9,'#a8323f'); box(3,10,2,9,'#7c2230'); box(17,10,2,9,'#7c2230')
 box(6,12,10,6,'#14233f'); box(7,13,8,4,'#eaf6ff'); box(10,13,1,4,'#1f6fa8'); box(11,14,1,2,'#1f6fa8')
@@ -194,4 +169,4 @@ for ch in 'KINO':
         for i,c in enumerate(row):
             if c=='#': box(x+i,3+j,1,1,'#ffffff')
     x+=len(FONT[ch][0])+1
-save(kino,'kino-klein.png')
+save(kino,'kino.png')

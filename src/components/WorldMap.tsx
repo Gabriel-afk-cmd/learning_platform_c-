@@ -6,10 +6,8 @@ import { petSeat } from '../lib/pet';
 import { PetSprite } from './PetSprite';
 import { Figure, Monster } from './sprites';
 import Cinema, { type Show, type Visit } from './Cinema';
-import CinemaSwitch from './CinemaSwitch';
 import SoundOffer from './SoundOffer';
-import { CINEMA, CINEMA_TEST, type CinemaPlace } from '../config';
-import { KINO, KINO_SMALL, KINOS, MAP, WORLDS, worldOpen } from '../lib/worlds';
+import { KINO, KINOS, MAP, WORLDS, worldOpen } from '../lib/worlds';
 
 type Item = TaskMeta & { url: string };
 interface Stop { id: string; world: number; title: string; url: string; at: [number, number]; done: boolean; boss: boolean; task?: Item }
@@ -17,8 +15,6 @@ interface Stop { id: string; world: number; title: string; url: string; at: [num
 /** Wo die Figur zuletzt stand. So läuft sie nach einer Aufgabe sichtbar weiter. */
 const FIGURE = 'pong-quest-figur';
 const readFigure = () => { try { return localStorage.getItem(FIGURE); } catch { return null; } };
-/** Gewählte Variante in der Testversion */
-const PLACE = 'pong-quest-kino-test';
 const px = (n: number, of: number) => `${(n / of) * 100}%`;
 const place = ([x, y]: [number, number]) => ({ left: px(x, MAP.width), top: px(y, MAP.height) });
 
@@ -30,9 +26,8 @@ export default function WorldMap({ tasks, shows, images, bossUrl, gameUrl, petUr
   /** Erst nach dem Laden wird bewegt, sonst würden bei jedem Besuch alle Wolken nochmals wegziehen */
   const [moving, setMoving] = useState(false);
 
-  const [cinema, setCinema] = useState<CinemaPlace>(CINEMA);
-  const [visit, setVisit] = useState<Visit>({ count: 0, start: null, world: null });
-  const toCinema = (world: number, start: string | null = null, place = cinema) => setVisit((v) => ({ count: v.count + 1, start, world: place === 'inseln' ? world : null }));
+  const [visit, setVisit] = useState<Visit>({ count: 0, start: null, world: 1 });
+  const toCinema = (world: number, start: string | null = null) => setVisit((v) => ({ count: v.count + 1, start, world }));
   const hasFilm = (id: string) => shows.some((s) => s.id === id && s.film);
 
   const stops: Stop[] = WORLDS.flatMap((w) => {
@@ -70,13 +65,10 @@ export default function WorldMap({ tasks, shows, images, bossUrl, gameUrl, petUr
   }, [here.id]);
 
   useEffect(() => {
-    let place = CINEMA;
-    if (CINEMA_TEST) { try { place = localStorage.getItem(PLACE) === 'inseln' ? 'inseln' : 'meer'; } catch { /* bleibt bei A */ } }
-    setCinema(place);
     // Der Link «Mehr Videos im Kino» aus einer Aufgabe führt direkt in den Saal
     const world = Number(/^#kino-([1-6])$/.exec(location.hash)?.[1]);
     if (!world) return;
-    toCinema(world, null, place);
+    toCinema(world);
     history.replaceState(null, '', location.pathname + location.search);
   }, []);
 
@@ -98,7 +90,6 @@ export default function WorldMap({ tasks, shows, images, bossUrl, gameUrl, petUr
     <div className="world">
       <div className="map-tools">
         <a className="btn quiet small wardrobe" href={lookUrl}>{figure !== null && <Figure look={p.look} crop="kopf" />}Garderobe{figure !== null && !p.look && <em>Neu</em>}</a>
-        {cinema === 'meer' && <button type="button" className="btn quiet small to-cinema" onClick={() => { play('klick'); toCinema(world.nr); }}>Kino</button>}
       </div>
       <SoundOffer />
       <div className="world-view" ref={view}>
@@ -106,8 +97,7 @@ export default function WorldMap({ tasks, shows, images, bossUrl, gameUrl, petUr
           <img src={`${images}basis.png`} width={MAP.width} height={MAP.height} alt="" />
           {WORLDS.filter((w) => w.nr > 1).map((w) => <img key={w.nr} className={clear(w.nr) ? 'fog gone' : 'fog'} src={`${images}nebel-${w.nr}.png`} width={MAP.width} height={MAP.height} alt="" />)}
           <img className="sky" src={`${images}wolken.png`} width={MAP.width} height={MAP.height} alt="" />
-          {cinema === 'meer' && <button type="button" className="map-cinema" style={{ left: KINO.x, top: KINO.y }} aria-label="Kino: alle Videos ansehen" onClick={() => { play('klick'); toCinema(world.nr); }}><img src={`${images}kino.png`} width={KINO.width} height={KINO.height} alt="" /></button>}
-          {figure !== null && (
+            {figure !== null && (
             <a className="map-pet" href={petUrl} style={place(petSeat(spot.at, stops.map((s) => s.at)))} aria-label={p.pet ? `${p.pet.name}, dein Haustier, besuchen` : 'Eine Kiste raschelt. Nachschauen'}>
               {p.pet ? <PetSprite pet={p.pet} /> : <><b aria-hidden="true">Miau?</b><PetSprite pose="kiste" /></>}
             </a>
@@ -118,9 +108,9 @@ export default function WorldMap({ tasks, shows, images, bossUrl, gameUrl, petUr
                 {worldOpen(w.nr, p)
                   ? <h2 className="world-label" style={place(w.label)}>{w.nr} {w.name}</h2>
                   : <h2><button type="button" className="world-label" style={place(w.label)} aria-pressed={shown === `welt-${w.nr}`} onClick={() => setPicked(`welt-${w.nr}`)}>{w.nr} {w.name}</button></h2>}
-                {cinema === 'inseln' && worldOpen(w.nr, p) && (
-                  <button type="button" className="map-cinema small" style={{ left: KINOS[w.nr - 1][0], top: KINOS[w.nr - 1][1] }} aria-label={`Kino: Videos zur Insel ${w.name}`} onClick={() => { play('klick'); toCinema(w.nr); }}>
-                    <img src={`${images}kino-klein.png`} width={KINO_SMALL.width} height={KINO_SMALL.height} alt="" />
+                {worldOpen(w.nr, p) && (
+                  <button type="button" className="map-cinema" style={{ left: KINOS[w.nr - 1][0], top: KINOS[w.nr - 1][1] }} aria-label={`Kino: Videos zur Insel ${w.name}`} onClick={() => { play('klick'); toCinema(w.nr); }}>
+                    <img src={`${images}kino.png`} width={KINO.width} height={KINO.height} alt="" />
                   </button>
                 )}
                 {worldOpen(w.nr, p) && (
@@ -155,7 +145,6 @@ export default function WorldMap({ tasks, shows, images, bossUrl, gameUrl, petUr
         </div>
       </section>
       <Cinema shows={shows} visit={visit} suggest={here.id} />
-      {CINEMA_TEST && <CinemaSwitch place={cinema} change={(place) => { play('klick'); setCinema(place); try { localStorage.setItem(PLACE, place); } catch { /* gilt nur bis zum Neuladen */ } }} />}
     </div>
   );
 }
