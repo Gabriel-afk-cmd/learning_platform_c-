@@ -35,9 +35,10 @@ mkdirSync(BAU, { recursive: true });
 
 // ---------------------------------------------------------------- Sprechtext
 
-/** Deutschland schreibt ß, und die Stimme spricht es damit sicher richtig: `s` überschreibt den gesprochenen Text */
+/** Gesprochen wird der Untertitel ohne «», mit «C Sharp» und mit ß, damit die Stimme lange Vokale trifft. «else» würde sonst wie der Vorname gelesen. `s` ersetzt das ganz. */
+function sprich(t) { return t.replace(/[«»]/g, '').replace(/C#/g, 'C Sharp').replace(/\belse\b/g, 'Els').replace(/\b(h|H)eiss/g, '$1eiß').replace(/\b(w|W)eiss/g, '$1eiß').replace(/\b(g|G)r([oö])ss/g, '$1r$2ß').replace(/Spass/g, 'Spaß').replace(/Fuss/g, 'Fuß').replace(/\b(a|A)uss(en|er)/g, '$1uß$2'); }
 if (befehl === 'text') {
-  const text = zeilen.map((z) => z.s ?? z.t).join(' <break time="1.5s" />\n\n');
+  const text = zeilen.map((z) => z.s ?? sprich(z.t)).join(' <break time="1.5s" />\n\n');
   console.log(text); console.error(`\n${zeilen.length} Zeilen, ${text.length} Zeichen, etwa ${Math.round(text.length / 2 / 10) * 10} Credits`);
 }
 
@@ -67,7 +68,10 @@ function ton() {
   const roh = ff(['-i', STIMME, '-ac', '1', '-ar', String(RATE), '-f', 'f32le', '-']);
   const pcm = new Float32Array(roh.buffer, roh.byteOffset, roh.length / 4), still = pausen(pcm);
   // Zwischen zwei Zeilen steht im Sprechtext eine Pause von 1.5 s. Dazu kommt die natürliche Pause am Satzende.
-  const gross = still.filter(([a, b]) => b - a > 1.3 && a > 0.3 && b < pcm.length / RATE - 0.3);
+  let gross = still.filter(([a, b]) => b - a > 1.3 && a > 0.3 && b < pcm.length / RATE - 0.3);
+  // Manchmal macht die Stimme auch mitten in einer Zeile eine lange Pause. Sie fällt weg, wenn sie deutlich kürzer ist als alle anderen.
+  const laenge = ([a, b]) => b - a, sortiert = [...gross].sort((x, y) => laenge(y) - laenge(x)), n = zeilen.length - 1;
+  if (gross.length > n && laenge(sortiert[n - 1]) > laenge(sortiert[n]) * 1.08) gross = gross.filter((g) => laenge(g) >= laenge(sortiert[n - 1]));
   if (gross.length !== zeilen.length - 1) throw new Error(`Die Stimme hat ${gross.length + 1} Teile, der Film ${zeilen.length} Zeilen. Grosse Pausen enden bei ${gross.map((g) => g[1].toFixed(1)).join(', ')}`);
   const teile = zeilen.map((_, i) => [i ? gross[i - 1][1] : still[0]?.[0] === 0 ? still[0][1] : 0, i < gross.length ? gross[i][0] : pcm.length / RATE]);
 

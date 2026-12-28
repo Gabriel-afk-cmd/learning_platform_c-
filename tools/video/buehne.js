@@ -17,11 +17,14 @@ export const feder = (x) => { x = klemm(x); return x === 0 || x === 1 ? x : 1 + 
 export const misch = (a, b, x) => a + (b - a) * x;
 
 const WORT = /(\/\/.*)|(\$?"[^"]*"?)|\b(\d+(?:\.\d+)?)\b|\b(int|double|string|bool|var|public|private|class|new|void|return|if|else|for|foreach|while|in|const|static|get|set|true|false|null|using|namespace|enum|event|this|override|async|await)\b|\b([A-Z]\w*)\b/g;
-function faerbe(zeile) {
+const HTML = /("[^"]*")|(<\/?\w+|\/?>)|(@\w+)|\b(\w+)(?==)/g, CSS = /(\/\*.*)|(^\s*\.\w+)|([\w-]+)(?=:)|(\b\d+(?:px|%)?)/g;
+const FARBEN = { cs: [WORT, '#8a96b0', '#ffb37a', '#f7cd45', '#8fb8ff', '#6fe3c0'], html: [HTML, '#ffb37a', '#8fb8ff', '#f7cd45', '#6fe3c0'], css: [CSS, '#8a96b0', '#6fe3c0', '#8fb8ff', '#f7cd45'] };
+function faerbe(zeile, art) {
+  const [regel, ...farben] = FARBEN[art];
   const teile = []; let ab = 0;
-  for (const m of zeile.matchAll(WORT)) {
+  for (const m of zeile.matchAll(regel)) {
     if (m.index > ab) teile.push([zeile.slice(ab, m.index), '#e8edf8']);
-    teile.push([m[0], m[1] ? '#8a96b0' : m[2] ? '#ffb37a' : m[3] ? '#f7cd45' : m[4] ? '#8fb8ff' : '#6fe3c0']);
+    teile.push([m[0], farben[m.slice(1).findIndex(Boolean)]]);
     ab = m.index + m[0].length;
   }
   if (ab < zeile.length) teile.push([zeile.slice(ab), '#e8edf8']);
@@ -42,7 +45,8 @@ export function buehne(c) {
     b.form(x, y, w, h, r); c.fillStyle = farbe; c.fill();
     if (dicke) { c.lineWidth = dicke; c.strokeStyle = rand; c.stroke(); }
   };
-  b.schrift = (g, { code = false, dicke = 600 } = {}) => { c.font = `${code ? (dicke > 600 ? 700 : 400) : dicke} ${g}px "${code ? CODE : RUND}"`; };
+  // Der winzige Buchstabenabstand schaltet Ligaturen ab. Sonst würde aus >= das Zeichen ≥, das man so nicht tippen kann.
+  b.schrift = (g, { code = false, dicke = 600 } = {}) => { c.font = `${code ? (dicke > 600 ? 700 : 400) : dicke} ${g}px "${code ? CODE : RUND}"`; c.letterSpacing = code ? '0.02px' : '0px'; };
   b.breite = (t, g, o) => { b.schrift(g, o); return c.measureText(t).width; };
   b.text = (t, x, y, { g = 44, farbe = F.tinte, mitte = false, rechts = false, code = false, dicke = 600 } = {}) => {
     b.schrift(g, { code, dicke }); c.fillStyle = farbe; c.textAlign = mitte ? 'center' : rechts ? 'right' : 'left'; c.textBaseline = 'middle'; c.fillText(t, x, y);
@@ -66,7 +70,7 @@ export function buehne(c) {
    * Codefenster. `zeilen` sind Texte. tippen: 0 bis 1 über alle Zeichen, Standard ganz da.
    * marke: [{ zeile, wort, p, farbe }] hinterlegt ein Wort, ohne `wort` die ganze Zeile.
    */
-  b.code = (x, y, w, h, { datei, zeilen, g = 38, tippen = 1, marke = [], cursor = false, abstand = 1.65 }) => {
+  b.code = (x, y, w, h, { datei, zeilen, g = 38, tippen = 1, marke = [], cursor = false, abstand = 1.65, art = datei?.endsWith('.css') ? 'css' : datei?.endsWith('.razor') ? 'html' : 'cs' }) => {
     b.karte(x, y, w, h, { farbe: F.nacht, dicke: 0 });
     let oben = y + 34;
     if (datei) { const bw = b.breite(datei, 28, { code: true }) + 36; b.form(x + 28, y + 22, bw, 48, 8); c.fillStyle = F.nacht2; c.fill(); b.text(datei, x + 46, y + 47, { g: 28, farbe: '#dfe6f7', code: true }); oben = y + 92; }
@@ -80,12 +84,14 @@ export function buehne(c) {
       }
       if (rest <= 0) return;
       let s = 0;
-      for (const [t, farbe] of faerbe(z)) { const teil = t.slice(0, Math.max(0, rest)); if (teil) b.text(teil, x0 + s * zw, cy, { g, farbe, code: true }); s += t.length; rest -= t.length; }
+      for (const [t, farbe] of faerbe(z, art)) { const teil = t.slice(0, Math.max(0, rest)); if (teil) b.text(teil, x0 + s * zw, cy, { g, farbe, code: true }); s += t.length; rest -= t.length; }
       ende = [x0 + (z.length + Math.min(0, rest)) * zw, cy];
     });
     if (cursor) { c.fillStyle = F.gelb; c.fillRect(ende[0] + 4, ende[1] - g * 0.6, 4, g * 1.2); }
     return { zw, zh, x0, y: (i) => oben + zh * (i + 0.5) };
   };
+  /** Anteil der Zeichen in den ersten n Zeilen, für `tippen` */
+  b.anteil = (zeilen, n) => zeilen.slice(0, n).join('').length / zeilen.join('').length;
   /** Terminal. zeilen: [{ t, p, ein }], ein = eingetippter Befehl (sonst Ausgabe), p = 0 bis 1 */
   b.terminal = (x, y, w, h, zeilen, { g = 38, titel = 'Terminal' } = {}) => {
     b.karte(x, y, w, h, { farbe: '#10151f', dicke: 0 });
@@ -117,8 +123,20 @@ export function buehne(c) {
     for (const d of [-1, 1]) { c.save(); c.translate(x + (d * w) / 2, y - h / 2); c.rotate(d * misch(Math.PI, 0.7, deckel)); c.fillStyle = '#e8b06c'; b.form(d > 0 ? 0 : -w * 0.42, -10, w * 0.42, 16, 5); c.fill(); c.stroke(); c.restore(); }
     if (name) { const g = Math.min(w * 0.13, (w * 0.8) / (name.length * 0.62)); b.form(x - w * 0.43, y - h * 0.2, w * 0.86, h * 0.46, 8); c.fillStyle = '#fff'; c.fill(); b.text(name, x, y + h * 0.04, { g, mitte: true, code: true, dicke: 700 }); }
     if (typ) b.schild(typ, x, y + h * 0.5, { farbe: F.hellblau, g: w * 0.1, code: true }); };
+  /** Figuren, die in mehreren Videos vorkommen */
+  b.ordner = (x, y, w, name, farbe = F.gelb) => { const h = w * 0.66; c.lineWidth = 6; c.strokeStyle = F.tinte; b.form(x - w / 2, y - h * 0.62, w * 0.45, h * 0.4, 12); c.fillStyle = '#e0a92a'; c.fill(); c.stroke(); b.form(x - w / 2, y - h / 2, w, h, 14); c.fillStyle = farbe; c.fill(); c.stroke(); if (name) b.text(name, x, y + h * 0.05, { g: Math.min(w * 0.125, (w * 0.86) / (name.length * 0.62)), mitte: true, code: true, dicke: 700 }); };
+  b.browser = (x, y, w, h, adresse, { farbe = '#fff' } = {}) => { b.karte(x, y, w, h, { farbe }); b.form(x + 3, y + 3, w - 6, 74, [17, 17, 0, 0]); c.fillStyle = '#d3dae6'; c.fill(); [F.rot, F.gelb, F.gruen].forEach((f, i) => { c.fillStyle = f; c.beginPath(); c.arc(x + 36 + i * 34, y + 40, 10, 0, 7); c.fill(); }); b.form(x + 150, y + 15, w - 180, 50, 25); c.fillStyle = '#fff'; c.fill(); b.text(adresse, x + 180, y + 42, { g: 32, code: true }); };
+  /** Tastaturtaste. t ist ein Buchstabe, 'auf' oder 'ab'. druck: 0 oben, 1 gedrückt */
+  b.taste = (x, y, s, t, druck = 0) => { const d = 14 * (1 - druck); b.form(x - s / 2, y - s / 2 + 14, s, s, 18); c.fillStyle = F.tinte; c.fill(); b.form(x - s / 2, y - s / 2 + 14 - d, s, s, 18); c.fillStyle = druck > 0.5 ? F.gelb : '#fff'; c.fill(); c.lineWidth = 5; c.strokeStyle = F.tinte; c.stroke(); const m = y + 14 - d; if (t === 'auf') b.pfeil(x, m + s * 0.25, x, m - s * 0.25); else if (t === 'ab') b.pfeil(x, m - s * 0.25, x, m + s * 0.25); else b.text(t, x, m + 3, { g: s * 0.5, mitte: true, dicke: 700 }); };
+  b.bauplan = (x, y, w, h, name, zeilen = [], { g = 40 } = {}) => { b.karte(x, y, w, h, { farbe: F.blau, rand: '#12306f' }); c.save(); b.form(x, y, w, h, 20); c.clip(); c.strokeStyle = 'rgb(255 255 255 / .13)'; c.lineWidth = 2; for (let i = 40; i < Math.max(w, h); i += 40) { c.beginPath(); c.moveTo(x + i, y); c.lineTo(x + i, y + h); c.moveTo(x, y + i); c.lineTo(x + w, y + i); c.stroke(); } c.restore(); if (name) b.text(name, x + w / 2, y + 58, { g: g * 1.25, farbe: '#fff', mitte: true, dicke: 700 }); zeilen.forEach((z, i) => b.text(z, x + w / 2, y + 140 + i * g * 1.6, { g, farbe: '#fff', mitte: true, code: true })); };
+  /** Wartepunkte bei der kleinen Frage, p von 0 bis 1 */
+  b.warten = (p, x, y) => { if (p > 0 && p < 1.01) for (let i = 0; i < 3; i++) { c.fillStyle = p > (i + 0.4) / 3.2 ? F.pink : '#b4c6c2'; c.beginPath(); c.arc(x + (i - 1) * 60, y, 18, 0, 7); c.fill(); } };
+  /** Szene «Alles auf einen Blick»: karten = [[Fortschritt, Text, zeichne(x)]] */
+  b.blick = (karten) => karten.forEach(([p, s, zeichne], i) => { const x = 370 + i * 590; b.pop(p, x, 460, () => { b.karte(x - 260, 200, 520, 520); b.text(s, x, 640, { g: Math.min(44, 470 / (s.length * 0.53)), mitte: true }); zeichne(x); }); });
+  /** Schlussszene. mitte() zeichnet zwischen y = 320 und 700 */
+  b.dran = (t, auf, mitte) => { b.pop(Math.max(0.3, auf(0, 0.6)), 960, 210, () => b.text('Jetzt bist du dran!', 960, 210, { g: 120, mitte: true, dicke: 700 })); b.pop(auf(0.18, 0.5), 960, 520, mitte); b.schlaeger(330, 520, 300, F.pink, { blick: [1, 0], zu: b.blinzelt(t, 1) }); b.schlaeger(1590, 520, 300, F.gruen, { blick: [-1, 0], zu: b.blinzelt(t, 2) }); b.ball(960, 825 - Math.abs(Math.sin(t * 3.2)) * 45, 58, { zu: b.blinzelt(t) }); b.text('Stimme: ElevenLabs (elevenlabs.io)', 1880, 40, { g: 24, rechts: true, farbe: '#6b7a86', dicke: 500 }); };
   /** Runder Wert */
-  b.ball0 = (x, y, r, t) => { c.fillStyle = F.gelb; c.beginPath(); c.arc(x, y, r, 0, 7); c.fill(); c.lineWidth = 5; c.strokeStyle = F.tinte; c.stroke(); b.text(String(t), x, y + 3, { g: r * 1.25, mitte: true, dicke: 700 }); };
+  b.ball0 = (x, y, r, t) => { c.fillStyle = F.gelb; c.beginPath(); c.arc(x, y, r, 0, 7); c.fill(); c.lineWidth = 5; c.strokeStyle = F.tinte; c.stroke(); b.text(String(t), x, y + 3, { g: r * (String(t).length > 2 ? 0.85 : 1.25), mitte: true, dicke: 700 }); };
   return b;
 }
 

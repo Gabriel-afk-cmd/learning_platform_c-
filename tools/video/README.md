@@ -2,7 +2,7 @@
 
 Ein Lernvideo ist eine Datei `filme/<Aufgabe>.js` (Sprechtext und Szenen) plus eine Stimme von ElevenLabs. Vorlage: `filme/0-1.js`.
 
-1. `filme/<Aufgabe>.js` schreiben. `t` ist der Untertitel, `s` der gesprochene Text, falls er anders lautet («C Sharp», ß statt ss). `pause` hält nach der Zeile zusätzlich an.
+1. `filme/<Aufgabe>.js` schreiben. `t` ist der Untertitel, `s` der gesprochene Text, falls er anders lautet («dot net run»). «C Sharp» und ß statt ss macht das Werkzeug selbst. `pause` hält nach der Zeile zusätzlich an.
 2. `node tools/video/film.mjs text <Aufgabe>` gibt den Sprechtext aus. Damit eine einzige Aufnahme machen: Stimme «Lukas Brandt» (`pzRegoXBZ4b8y5gN3hCp`), Modell `eleven_multilingual_v2`. Die Pausen von 1.5 s müssen drinbleiben, daran erkennt das Werkzeug die Zeilen.
 3. Aufnahme als `$VIDEO_ORDNER/<Aufgabe>/stimme.mp3` ablegen (Standard: `/mnt/project-files/videos`), nicht im Repo.
 4. `film.mjs ton <Aufgabe>`: Zeitplan und Tonspur.
